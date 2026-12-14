@@ -1,0 +1,4 @@
+HUD-Vorschau: Positionen, Größen, Texte und Farben stammen aus dem echten GUI-Baum von Visite.luau
+(roblox/hudbild.luau läuft das Client-Skript in Lune und schreibt die Elemente als JSON,
+blender/hud_vorschau.py zeichnet sie als HTML über ein Blender-Rendering der Notaufnahme).
+Kein Roblox-Screenshot: Schriftbreite und Hintergrund weichen ab, Waffe und Zombies fehlen im Bild.

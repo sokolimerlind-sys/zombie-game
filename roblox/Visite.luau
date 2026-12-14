@@ -130,24 +130,67 @@ side.BackgroundColor3=col("07090C") side.BackgroundTransparency=.06
 local sideClose=button(side,"Schließen",398,14,104,30,slate,white)
 local sideBody=new("Frame",side,{Position=off(0,52),Size=off(520,384),BackgroundTransparency=1})
 local sideMode=nil
-local top,ts=dock(hud,.5,0,0,14,318,64)
-local waveText=text(top,"",9,6,300,27,21,white,center)
-local detail=text(top,"",9,34,300,23,14,mint,center)
-local stats,ss=dock(hud,0,1,18,-20,272,95)
-local life=text(stats,"",14,8,117,25,20,white)
-local money=text(stats,"",122,8,135,25,21,gold,right)
-box(stats,14,40,244,10,slate,5)
-local hpBar=box(stats,14,40,244,10,mint,5)
-local perks=text(stats,"",14,58,244,27,13,gray)
-local gear,gs=dock(hud,1,1,-18,-20,240,95)
-local weapon=text(gear,"",12,8,215,25,20,white,right)
-box(gear,12,40,216,10,slate,5)
-local magBar=box(gear,12,40,0,10,gold,5)
-local thermal=text(gear,"",12,58,216,27,14,gray,right)
+-- THE BLACKOUT HUD: keine Kästen, nur Schrift mit Schatten wie bei großen Shootern.
+-- Welle oben links, Kompass oben mittig, Leben unten links, Munition unten rechts.
+local look={accent=col("E5483A"),segs={}}
+function look.bare(f)
+ f.BackgroundTransparency=1
+ for _,o in f:GetChildren() do if o:IsA("UIStroke") or o:IsA("UICorner") then o:Destroy() end end
+ return f
+end
+function look.shade(t,f) t.TextStrokeTransparency=.55 t.TextStrokeColor3=col("000000") if f then t.FontFace=f end return t end
+local top,ts=dock(hud,0,0,18,60,300,64)
+look.bare(top)
+box(top,0,6,4,44,look.accent)
+local waveText=look.shade(text(top,"",14,0,280,34,30,white),OSWALD)
+local detail=look.shade(text(top,"",14,36,280,20,15,col("FF9A8C")),OSWALD_L)
+local stats,ss=dock(hud,0,1,18,-20,300,95)
+look.bare(stats)
+look.cross=look.shade(text(stats,"+",8,2,30,44,40,look.accent,center),OSWALD)
+local life=look.shade(text(stats,"",40,2,120,44,40,white),OSWALD)
+local money=look.shade(text(stats,"",160,14,128,26,20,gold,right),OSWALD)
+local hpBar=box(stats,14,50,0,8,white)
+hpBar.Visible=false
+for k=1,5 do
+ local back=box(stats,14+(k-1)*38,52,34,7,col("000000"))
+ back.BackgroundTransparency=.55
+ look.segs[k]=box(back,0,0,34,7,white)
+end
+local perks=look.shade(text(stats,"",14,66,280,22,14,col("C8D2D0")),OSWALD_L)
+local gear,gs=dock(hud,1,1,-18,-20,300,95)
+look.bare(gear)
+look.ammoIcon=new("Frame",gear,{Position=off(16,14),Size=off(24,26),BackgroundTransparency=1})
+for k=0,2 do box(look.ammoIcon,k*8,0,4,26,look.accent) end
+local weapon=look.shade(text(gear,"",44,0,244,50,46,white,right),OSWALD)
+local magBar=box(gear,12,40,0,8,gold)
+magBar.Visible=false
+local thermal=look.shade(text(gear,"",12,54,276,22,15,col("C8D2D0"),right),OSWALD_L)
+look.mode=look.shade(text(gear,"",12,74,276,18,12,gray,right),OSWALD_L)
+-- Kompass: Himmelsrichtungen laufen mit der Blickrichtung (Norden = -Z)
+look.compass=new("Frame",hud,{Size=off(360,30),AnchorPoint=V2(.5,0),Position=UDim2.new(.5,0,0,12),BackgroundTransparency=1,ClipsDescendants=true})
+look.cs=new("UIScale",look.compass,{Scale=1})
+look.strip=new("Frame",look.compass,{Size=off(3*1080,30),BackgroundTransparency=1})
+do
+ local names={[0]="N",[45]="NO",[90]="O",[135]="SO",[180]="S",[225]="SW",[270]="W",[315]="NW"}
+ for d=0,1080-15,15 do
+  local n=names[d%360]
+  if n then
+   look.shade(text(look.strip,n,d*3-20,0,40,18,if #n==1 then 17 else 13,if n=="N" then look.accent else white,center),OSWALD)
+  else
+   local tk=box(look.strip,d*3,6,2,7,white) tk.BackgroundTransparency=.45
+  end
+ end
+ local mark=box(look.compass,179,20,2,9,look.accent)
+end
+-- Mitteltext oben (Countdown) und Nachlade-Hinweis neben dem Fadenkreuz
+look.center=look.shade(text(hud,"",0,0,420,28,22,white,center),OSWALD)
+look.center.AnchorPoint=V2(.5,0)
+look.reload=look.shade(text(hud,"",0,0,200,20,15,white,center),OSWALD)
+look.reload.AnchorPoint=V2(.5,.5) look.reload.Position=UDim2.new(.5,-120,.5,70)
 -- Kein Radar mehr: nur der Raumname oben rechts
 local roomDock,rs=dock(hud,1,0,-18,14,190,30)
-local room=text(roomDock,"",8,3,174,24,15,white,right)
-room.TextStrokeTransparency=.48
+local room=look.shade(text(roomDock,"",8,3,174,24,16,white,right),OSWALD)
+look.bare(roomDock)
 -- Aktive Power-ups
 local boostLine=text(hud,"",0,0,420,24,16,gold,center)
 boostLine.AnchorPoint=V2(.5,0) boostLine.TextStrokeTransparency=.35
@@ -165,10 +208,12 @@ local moneyPop=text(hud,"",0,0,132,28,17,gold,center)
 moneyPop.AnchorPoint=V2(.5,.5) moneyPop.Position=UDim2.new(.5,0,.5,34)
 moneyPop.TextStrokeTransparency=.4
 local alert,als=dock(overlay,.5,0,0,91,460,40)
-local note=text(alert,"",6,2,448,36,17,white,center)
+local note=look.shade(text(alert,"",6,2,448,36,22,white,center),OSWALD)
+look.bare(alert)
 alert.Visible=false
 local helper,hs=dock(hud,.5,1,0,-16,355,36)
-local hint=text(helper,"",7,1,341,34,15,mint,center)
+local hint=look.shade(text(helper,"",7,1,341,34,16,mint,center),OSWALD_L)
+look.bare(helper)
 local shoot,shootText=button(hud,"PULS",0,0,86,86,mint,ink)
 shoot.AnchorPoint=V2(1,.5) shoot.Position=UDim2.new(1,-22,.57,0)
 round(shoot,43)
@@ -180,7 +225,7 @@ shoot.Visible=touch swap.Visible=touch
 local function layout()
  local size=overlay.AbsoluteSize
  local k=math.clamp(math.min(size.X/1000,size.Y/680),.59,1.14)
- ts.Scale=k ss.Scale=k gs.Scale=k rs.Scale=k als.Scale=math.min(k,(size.X-24)/460) hs.Scale=k
+ ts.Scale=k ss.Scale=k gs.Scale=k rs.Scale=k als.Scale=math.min(k,(size.X-24)/460) hs.Scale=k look.cs.Scale=k
  local wide=size.X>=1000
  sideScale.Scale=math.clamp(math.min((size.X-26)/520,(size.Y-74)/436,if wide then size.X*.4/520 else 9),.44,1.15)
  side.Position=UDim2.new(if wide then .76 else .5,0,.5,16)
@@ -192,9 +237,12 @@ local function layout()
  intro.BackgroundTransparency=if roomy then 1 else .12
  is.Scale=math.clamp(math.min((size.Y-40)/640,(if roomy then (if wide then size.X*.44 else size.X*.6) else size.X-20)/540),.4,1.2)
  version.Visible=size.Y>420
- boostLine.Position=UDim2.new(.5,0,0,math.floor((if size.X<760 then 47 else 13)+70*k))
- top.Position=UDim2.new(.5,0,0,if size.X<760 then 47 else 13)
- alert.Position=UDim2.new(.5,0,0,if size.X<760 then 92 else math.floor(17+67*k))
+ local cy=if size.X<760 then 47 else 12
+ look.compass.Position=UDim2.new(.5,0,0,cy)
+ look.center.Position=UDim2.new(.5,0,0,math.floor(cy+38*k))
+ boostLine.Position=UDim2.new(.5,0,0,math.floor(cy+68*k))
+ top.Position=UDim2.new(0,14,0,if size.X<760 then 84 else 60)
+ alert.Position=UDim2.new(.5,0,0,math.floor(cy+92*k))
  roomDock.Position=UDim2.new(1,-12,0,if size.X<760 then 47 else 13)
  stats.Position=UDim2.new(0,12,1,-13)
  gear.Position=UDim2.new(1,-12,1,-13)
@@ -493,8 +541,9 @@ runButton.Activated:Connect(function() sprint(not running) end)
 diveButton.Activated:Connect(dive)
 lampButton.Activated:Connect(function() lightOn=not lightOn end)
 local track,trackerScale=dock(hud,0,0,14,53,236,48)
-local tracking=text(track,"",10,2,216,21,13,gold)
-local motion=text(track,"",10,23,216,23,13,gray)
+local tracking=look.shade(text(track,"",4,2,226,21,13,gold),OSWALD_L)
+local motion=look.shade(text(track,"",4,23,226,23,13,gray),OSWALD_L)
+look.bare(track)
 local function feedback(cam,dt,t)
  local c=me.Character
  local h=c and c:FindFirstChildOfClass("Humanoid")
@@ -523,6 +572,7 @@ local function feedback(cam,dt,t)
  tracking.Text="KISTE   /   "..P.rooms[pad.room].name
  motion.Text=if delay>.01 then string.format("Hechtsprung   /   %.1f s",delay) elseif running then "SPRINT   /   Hechtsprung bereit" else (if touch then "750 CR   /   Kiste" else "R  Nachladen    V  Messer    F  Licht")
  trackerScale.Scale=ts.Scale
+ track.Position=UDim2.new(0,14,0,math.floor(top.Position.Y.Offset+70*ts.Scale))
  track.Visible=overlay.AbsoluteSize.X>560
  return dip
 end
@@ -553,24 +603,32 @@ local function update()
   if not lobby and not second.Visible then keys.Visible=true keys.Text="Wiederbelebung im Shop derzeit nicht verfügbar." end
   stack()
  else
-  life.Text=m.hp.." / "..m.max.." LP"
+  life.Text=tostring(m.hp)
   money.Text=m.credits.." CR"
-  hpBar.Size=off(244*m.hp/m.max,10)
-  hpBar.BackgroundColor3=if m.hp<40 then red else mint
+  -- fünf Segmente: jedes steht für ein Fünftel der Lebenspunkte
+  for k,sg in look.segs do
+   local f=math.clamp(m.hp/m.max*5-(k-1),0,1)
+   sg.Size=off(math.floor(34*f+.5),7)
+   sg.BackgroundColor3=if m.hp<40 then look.accent else white
+  end
+  look.cross.TextColor3=if m.hp<40 then red else look.accent
   local names={}
   for _,cfg in P.machines do if m.perks[cfg.id] then table.insert(names,cfg.name) end end
   perks.Text=if #names>0 then table.concat(names,"  ·  ") else medal.."   /   "..m.kills.." Abschüsse"
   local g=P.guns[m.gun]
-  weapon.Text=g.name.."   /   Stufe "..m.level
-  weapon.TextColor3=col(g.color)
   local mag,cap=m.mag or 0,m.cap or g.mag
   local reloading=(m.reloading or 0)>0
-  magBar.Size=off(216*mag/math.max(1,cap),10)
-  magBar.BackgroundColor3=if mag==0 then red elseif mag<=cap*.25 then gold else col(g.color)
   local stock=tostring(m.orbs or 0)
   grenadeText.Text="Impuls "..stock
-  thermal.Text=(if reloading then "NACHLADEN …" else mag.." / "..(m.res or 0)).."    /    "..(if touch then "" elseif Input.GamepadEnabled then "LB  " else "G  ").."Impuls ×"..stock
-  thermal.TextColor3=if reloading then gold elseif mag==0 and (m.res or 0)==0 then red else gray
+  -- große Munitionszahl: Magazin / Vorrat
+  weapon.Text=mag.."  /  "..(m.res or 0)
+  weapon.TextColor3=if mag==0 then red elseif mag<=cap*.25 then gold else white
+  look.ammoIcon.Visible=not reloading
+  look.ammoIcon.Position=off(math.max(4,288-#weapon.Text*17-32),14)
+  thermal.Text=string.upper(g.name).."   ·   STUFE "..m.level
+  thermal.TextColor3=col(g.color)
+  look.mode.Text=(if touch then "" elseif Input.GamepadEnabled then "LB  " else "G  ").."IMPULS ×"..stock
+  look.reload.Text=if reloading then "NACHLADEN" else ""
   shootText.Text=if reloading then "LÄDT" elseif mag==0 then "LEER" else "FEUER"
   local skin=P.skins[1]
   for _,k in P.skins do if k.id==m.skin then skin=k end end
@@ -905,6 +963,7 @@ event.OnClientEvent:Connect(function(action,...)
   update()
   if refresh then openSide("skins") end
   if sideMode and ((a.phase=="fight" or a.phase=="pause") and a.alive or (a.phase=="lobby" and lastPhase~="lobby")) then openSide(nil) end
+  if lastPhase=="fight" and a.phase=="pause" and a.alive then show("WELLE "..string.format("%02d",a.wave).." GESCHAFFT",white,3) end
   lastPhase=a.phase
   cameraMode()
   if data.phase=="pause" then wipe() end
@@ -1065,12 +1124,17 @@ Run:BindToRenderStep("Nachtschicht",Enum.RenderPriority.Camera.Value+2,function(
   local waitTime=math.max(0,math.ceil(m.ends-t))
   local zone=P.rooms[P.room(cam.CFrame.X,cam.CFrame.Z)]
   room.Text=zone.name room.TextColor3=col(zone.color)
+  local lv=cam.CFrame.LookVector
+  local heading=math.deg(math.atan2(lv.X,-lv.Z))%360
+  look.strip.Position=off(math.floor(180-(heading+360)*3),0)
   if m.phase=="pause" then
-   waveText.Text="WELLE  "..(m.wave+1).."   /   "..waitTime.." s"
+   waveText.Text=string.format("WELLE %02d",m.wave)
    detail.Text=if m.wave==0 then "BEREIT MACHEN" else "VERSORGUNGSPAUSE"
+   look.center.Text=if m.wave==0 then "ERSTE WELLE IN "..waitTime else "NÄCHSTE WELLE IN "..waitTime
   else
-   waveText.Text="WELLE   "..m.wave
-   detail.Text=if m.wave%5==0 then "KOLOSS   /   "..m.left.." ÜBRIG" else m.left.." VON "..m.total.." ÜBRIG"
+   waveText.Text=string.format("WELLE %02d",m.wave)
+   detail.Text=(if m.wave%5==0 then "KOLOSS   ·   " else "")..m.left.." INFIZIERTE"
+   look.center.Text=""
   end
   local bl={}
   local b=m.boosts or {}
