@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nachtschicht – Klinik 13</title>
+<meta name="claude:search" content="Ein düsteres Ego-Shooter-Horrorspiel im Browser: In einer verlassenen Klinik verbarrikadiert man Fenster, überlebt endlose Wellen von Infizierten, kauft Türen, Perks und Waffen aus einer Zufallskiste. Dunkle 3D-Grafik mit Taschenlampe, Nebel, Lichtkegeln und Filmkorn, im Stil eines Zombie-Wellenmodus.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@500;600&family=Rock+Salt&display=swap" rel="stylesheet">
+<style>
+:root{--red:#b3140f;--blood:#6e0806;--gold:#ffcb72;--mint:#a2c0b4;--ink:#e6efe9;--dim:#8a9a94;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#020304;color:var(--ink);font:16px/1.45 "Barlow",system-ui,sans-serif;overflow:hidden;user-select:none}
+canvas#view{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:crosshair}
+.cond{font-family:"Barlow Condensed","Arial Narrow",sans-serif}
+
+/* Ladebildschirm */
+#loading{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:#020304;transition:opacity 1.2s}
+#loading.done{opacity:0;pointer-events:none}
+#loading p{font:600 18px "Barlow Condensed",sans-serif;letter-spacing:.04em;color:var(--dim)}
+#loading b{display:block;font:400 34px "Rock Salt",cursive;color:#7e0b08;margin-bottom:10px;text-align:center}
+
+/* Menü */
+#menu{position:fixed;inset:0;z-index:20;display:none;align-items:center;padding:clamp(16px,6vw,90px);background:linear-gradient(90deg,rgba(2,3,4,.94) 0%,rgba(2,3,4,.7) 38%,rgba(2,3,4,0) 70%)}
+#menu.on{display:flex}
+.panel{max-width:520px;width:100%}
+#tag{font:600 15px "Barlow Condensed",sans-serif;color:var(--red);letter-spacing:.02em;margin:0 0 4px}
+#title{font:700 clamp(52px,9vw,104px)/.9 "Barlow Condensed",sans-serif;margin:0;color:#ece6e1;text-shadow:0 0 30px rgba(179,20,15,.35),0 2px 0 #000}
+#title::after{content:"";display:block;width:84px;height:4px;background:var(--red);margin:18px 0 16px;box-shadow:0 0 14px var(--red)}
+#caption{color:#b9c4bf;font-size:17px;max-width:44ch;margin:0 0 14px}
+#record{color:var(--gold);font:600 18px "Barlow Condensed",sans-serif;margin:0}
+#sub{color:var(--mint);font:500 16px "Barlow Condensed",sans-serif;margin:2px 0 22px}
+#start{all:unset;cursor:pointer;display:inline-block;padding:14px 34px;min-height:44px;background:var(--red);color:#fff;font:700 22px "Barlow Condensed",sans-serif;letter-spacing:.02em;box-shadow:0 0 0 1px #e0423a inset,0 0 30px rgba(179,20,15,.45);transition:background .15s,transform .15s}
+#start:hover{background:#d01d16;transform:translateY(-1px)}
+#start:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin-top:26px;font-size:14px;color:var(--dim);max-width:420px}
+.keys kbd{font:600 14px "Barlow Condensed",sans-serif;color:var(--ink);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);padding:1px 7px;border-radius:3px;white-space:nowrap}
+#mobile{display:none;margin-top:16px;color:var(--gold);font-size:15px}
+#mobile.on{display:block}
+
+/* Spielanzeige */
+#hud{position:fixed;inset:0;z-index:10;pointer-events:none;display:none}
+#hud.on{display:block}
+#wave{position:absolute;left:clamp(14px,3vw,34px);top:clamp(10px,2.4vw,26px)}
+#waveNum{font:400 clamp(52px,7vw,84px)/1 "Rock Salt",cursive;color:#8d0c08;text-shadow:0 0 18px rgba(160,10,6,.6),0 0 2px #000}
+#wave.flash #waveNum{animation:wflash 2.4s ease-out}
+@keyframes wflash{0%{color:#fff;text-shadow:0 0 40px #ff2a1a}25%{color:#ff3a2a}100%{color:#8d0c08}}
+#waveInfo{font:600 15px "Barlow Condensed",sans-serif;color:#c9b7b2;margin-top:4px;letter-spacing:.03em}
+#radarBox{position:absolute;right:clamp(12px,2.5vw,28px);top:clamp(12px,2.5vw,26px);text-align:center}
+#radar{display:block;width:140px;height:140px}
+#room{font:700 14px "Barlow Condensed",sans-serif;margin-top:4px;text-shadow:0 0 6px #000}
+#stats{position:absolute;left:clamp(14px,3vw,34px);bottom:clamp(14px,3vw,30px);width:min(290px,42vw)}
+#credits{font:700 34px/1 "Barlow Condensed",sans-serif;color:var(--gold);text-shadow:0 0 12px rgba(255,180,80,.35)}
+#credits::after{content:" CR";font-size:18px;color:#a8875a}
+.bar{height:6px;background:rgba(255,255,255,.08);margin:8px 0 4px;overflow:hidden}
+.bar i{display:block;height:100%;width:100%;background:#cfd9d4;transition:width .2s}
+#hpBar.low{background:#c3271e;box-shadow:0 0 10px #c3271e}
+#hpText{font:600 14px "Barlow Condensed",sans-serif;color:#b8c3be}
+#perks{display:flex;gap:6px;margin-top:8px}
+#perks i{display:grid;place-items:center;width:26px;height:26px;font:700 14px "Barlow Condensed",sans-serif;font-style:normal;color:#0a0a0a;background:var(--c);box-shadow:0 0 10px var(--c)}
+#gear{position:absolute;right:clamp(14px,3vw,34px);bottom:clamp(14px,3vw,30px);width:min(270px,42vw);text-align:right}
+#weapon{font:700 24px/1 "Barlow Condensed",sans-serif;text-shadow:0 0 10px rgba(0,0,0,.8)}
+#level,#thermal{font:600 14px "Barlow Condensed",sans-serif;color:#97a6a0}
+#gear .bar i{margin-left:auto}
+#orbs{display:flex;gap:5px;justify-content:flex-end;margin-top:6px}
+#orbs b{width:12px;height:12px;border-radius:50%;border:1px solid #3d6f7a}
+#orbs b.on{background:#71e4fc;box-shadow:0 0 8px #71e4fc;border-color:#71e4fc}
+#cross{position:absolute;left:50%;top:50%;width:0;height:0}
+#cross i{position:absolute;width:8px;height:2px;background:rgba(235,240,238,.85);left:-4px;top:-1px}
+#cross i:nth-child(1){transform:translateX(-10px)}#cross i:nth-child(2){transform:translateX(10px)}
+#cross i:nth-child(3){transform:rotate(90deg) translateX(-10px)}#cross i:nth-child(4){transform:rotate(90deg) translateX(10px)}
+#cross.hit{transform:rotate(45deg)}#cross.hit i{background:#ff4a3a}#cross.crit i{background:var(--gold)}
+#dmg{position:absolute;left:50%;top:calc(50% - 46px);transform:translateX(-50%);font:700 20px "Barlow Condensed",sans-serif;color:#fff;opacity:0;transition:opacity .3s;text-shadow:0 0 6px #000}
+#dmg.on{opacity:1;transition:none}#dmg.crit{color:var(--gold)}
+#money{position:absolute;left:50%;top:calc(50% + 34px);transform:translateX(-50%);font:700 20px "Barlow Condensed",sans-serif;color:var(--gold);opacity:0;text-shadow:0 0 6px #000}
+#money.pop{animation:pop .9s ease-out}
+@keyframes pop{0%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-18px)}}
+#note{position:absolute;left:50%;top:18%;transform:translateX(-50%);font:700 clamp(20px,3vw,30px) "Barlow Condensed",sans-serif;text-align:center;opacity:0;transition:opacity .5s;text-shadow:0 0 14px #000,0 0 3px #000;white-space:nowrap}
+#note.on{opacity:1;transition:opacity .1s}
+#prompt{position:absolute;left:50%;top:calc(50% + 70px);transform:translateX(-50%);display:none;align-items:center;gap:12px;padding:8px 14px;background:rgba(4,6,7,.72);border-left:3px solid var(--red)}
+#prompt.on{display:flex}
+#ring{--p:0;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--gold) calc(var(--p)*360deg),rgba(255,255,255,.12) 0);font:700 15px "Barlow Condensed",sans-serif;flex:none}
+#ring span{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#0a0d0e}
+#promptText{font:700 18px/1.1 "Barlow Condensed",sans-serif}
+#promptSub{font:500 14px "Barlow Condensed",sans-serif;color:var(--dim)}
+#hint{position:absolute;left:50%;bottom:clamp(90px,14vh,130px);transform:translateX(-50%);font:600 16px "Barlow Condensed",sans-serif;color:var(--mint);opacity:0;transition:opacity .4s;text-shadow:0 0 8px #000;white-space:nowrap}
+#hint.on{opacity:.9}
+#boss{position:absolute;left:50%;top:clamp(14px,3vw,30px);transform:translateX(-50%);width:min(420px,50vw);display:none;text-align:center}
+#boss.on{display:block}
+#boss p{margin:0 0 4px;font:700 16px "Barlow Condensed",sans-serif;color:#d76a5c;letter-spacing:.06em}
+#boss .bar{height:8px}#bossBar{background:#a0140e!important;box-shadow:0 0 12px #a0140e}
+#pause{position:fixed;inset:0;z-index:30;display:none;place-items:center;background:rgba(2,3,4,.6);cursor:pointer}
+#pause.on{display:grid}
+#pause p{font:700 30px "Barlow Condensed",sans-serif;text-align:center}
+#pause span{display:block;font:500 16px "Barlow",sans-serif;color:var(--dim)}
+@media (max-width:640px){#radar{width:100px;height:100px}#note{white-space:normal;width:90vw}#hint{white-space:normal;width:90vw;text-align:center}}
+@media (prefers-reduced-motion:reduce){#wave.flash #waveNum,#money.pop{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="view"></canvas>
+
+<div id="loading"><div><b>Klinik 13</b><p id="loadText">Grafik wird geladen …</p></div></div>
+
+<section id="menu">
+  <div class="panel">
+    <p id="tag">Klinik 13  /  Durchbruch</p>
+    <h1 id="title">NACHTSCHICHT</h1>
+    <p id="caption">Sie kommen durch die Isolationsfenster. Verbarrikadiere die Öffnungen und überlebe die Nacht.</p>
+    <p id="record"></p>
+    <p id="sub"></p>
+    <button id="start">Schicht beginnen</button>
+    <div class="keys">
+      <kbd>W A S D</kbd><span>Gehen, Umschalt zum Sprinten</span>
+      <kbd>Maus</kbd><span>Umsehen und feuern</span>
+      <kbd>E halten</kbd><span>Bretter, Kiste, Automaten, Schleusen</span>
+      <kbd>G</kbd><span>Impulsgranate</span>
+      <kbd>C</kbd><span>Im Sprint nach vorne hechten</span>
+      <kbd>Q / 1–7</kbd><span>Waffe wechseln</span>
+      <kbd>F</kbd><span>Taschenlampe</span>
+    </div>
+    <p id="mobile">Dieses Spiel braucht Maus und Tastatur. Öffne es am besten am Computer.</p>
+  </div>
+</section>
+
+<div id="hud">
+  <div id="wave"><div id="waveNum">1</div><div id="waveInfo"></div></div>
+  <div id="boss"><p>DER PFÖRTNER</p><div class="bar"><i id="bossBar"></i></div></div>
+  <div id="radarBox"><canvas id="radar" width="140" height="140"></canvas><div id="room"></div></div>
+  <div id="stats"><div id="credits">100</div><div class="bar"><i id="hpBar"></i></div><div id="hpText"></div><div id="perks"></div></div>
+  <div id="gear"><div id="weapon"></div><div id="level"></div><div class="bar"><i id="heat"></i></div><div id="thermal"></div><div id="orbs"></div></div>
+  <div id="cross"><i></i><i></i><i></i><i></i></div>
+  <div id="dmg"></div>
+  <div id="money"></div>
+  <div id="note"></div>
+  <div id="hint"></div>
+  <div id="prompt"><div id="ring"><span>E</span></div><div><div id="promptText"></div><div id="promptSub"></div></div></div>
+</div>
+
+<div id="pause"><p>Pausiert<span>Klicken zum Weiterspielen</span></p></div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/shaders/CopyShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/EffectComposer.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/RenderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/ShaderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+<script src="js/plan.js"></script>
+<script src="js/kit.js"></script>
+<script src="js/map.js"></script>
+<script src="js/actors.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
