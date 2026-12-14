@@ -28,7 +28,11 @@ NEU IN VERSION 4
   • Waffenskins: freispielbar oder per Game Pass für Robux.
   • Schichtbericht nach dem Tod mit zwei Bestenlisten:
     „Legit“ und „Mit Käufen“ (Läufe mit gekaufter Wiederbelebung).
-  • Future-Beleuchtung mit Echtzeitschatten und leichter Tiefenunschärfe.
+  • Future-Beleuchtung: jede Deckenlampe und die Taschenlampe werfen echte
+    Schatten. Dazu Dunst in der Luft, schwebender Staub im Licht,
+    eingetrocknetes Blut und Schleifspuren am Boden, leichte Tiefenunschärfe.
+  • Neues Hauptmenü im Stil großer Shooter: großer flackernder Titel,
+    Menüleisten mit rotem Balken, Schichtbericht im selben Look.
 
 PC
   WASD                 Gehen

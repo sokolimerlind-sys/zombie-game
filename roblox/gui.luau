@@ -13,6 +13,8 @@ r.implementMethod("Instance","WaitForChild",function(o,k) return o[k] end)
 r.implementMethod("Instance","GetPropertyChangedSignal",function() return sig end)
 r.implementProperty("GuiObject","InputBegan",function() return signal() end)
 r.implementProperty("GuiButton","Activated",function() return signal() end)
+r.implementProperty("GuiObject","MouseEnter",function() return signal() end)
+r.implementProperty("GuiObject","MouseLeave",function() return signal() end)
 r.implementMethod("Sound","Play",function() end)
 r.implementMethod("Workspace","BulkMoveTo",function(_,parts,cf) assert(#parts==#cf) for i,p in parts do p.CFrame=cf[i] end end)
 local ev={OnClientEvent=signal(),FireServer=function() end}

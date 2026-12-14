@@ -30,9 +30,11 @@ l.EnvironmentDiffuseScale=.23
 l.EnvironmentSpecularScale=.35
 -- Future: echtzeitige Schatten aller Lampen, Taschenlampe inklusive
 pcall(function() l.Technology=E.Technology.Future end)
-new("BloomEffect",l,"Nachglühen",{Intensity=.26,Size=28,Threshold=1.25})
+new("BloomEffect",l,"Nachglühen",{Intensity=.32,Size=30,Threshold=1.1})
 new("DepthOfFieldEffect",l,"Tiefe",{FarIntensity=.16,NearIntensity=0,FocusDistance=26,InFocusRadius=34})
-new("ColorCorrectionEffect",l,"Film",{Contrast=.135,Saturation=-.27,TintColor=col("E6F4FF")})
+new("ColorCorrectionEffect",l,"Film",{Contrast=.18,Saturation=-.32,Brightness=-.02,TintColor=col("DCEBF0")})
+-- Dunst in der Luft: die Ferne versinkt im Dunkeln
+new("Atmosphere",l,"Dunst",{Density=.42,Offset=.18,Color=col("1A252D"),Decay=col("090D12"),Glare=0,Haze=1.8})
 local map=group(w,"Klinik13")
 local rooms=group(map,"Stationen")
 local gates=group(map,"Schleusen")
@@ -209,6 +211,24 @@ for i,room in P.rooms do
    tile.Reflectance=.055
   end
  end
+ -- Eingetrocknetes Blut und Schleifspuren auf dem Boden
+ for n=1,7 do
+  local x,z=rng(-26,26),rng(-26,26)
+  local size=2+rng()*3.5
+  box(p,"Blutfleck",f*C.new(x,.02,z)*C.Angles(0,rng()*6.28,math.pi/2),.03,size,size*(.6+rng()*.5),({"2A0605","220404","330807"})[rng(3)],"Glass",false,"Cylinder").Transparency=.12
+  if n%2==0 then
+   local len=4+rng()*7
+   box(p,"Schleifspur",f*C.new(x,.015,z)*C.Angles(0,rng()*6.28,0)*C.new(0,0,len/2),.7+rng()*.5,.02,len,"260504","Glass").Transparency=.3
+  end
+ end
+ -- Schwebender Staub, nur im Licht sichtbar
+ local dust=box(p,"Staub",f*C.new(0,7,0),56,12,56,ink,"SmoothPlastic")
+ dust.Transparency=1 dust.CastShadow=false
+ new("ParticleEmitter",dust,"Partikel",{Shape=E.ParticleEmitterShape.Box,ShapeStyle=E.ParticleEmitterShapeStyle.Volume,
+  Texture="rbxasset://textures/particles/sparkles_main.dds",Rate=14,Lifetime=rb.NumberRange.new(9,14),Speed=rb.NumberRange.new(.05,.25),
+  SpreadAngle=V2(180,180),Size=rb.NumberSequence.new(.05),LightInfluence=1,LightEmission=0,Brightness=1.4,
+  Transparency=rb.NumberSequence.new({rb.NumberSequenceKeypoint.new(0,1),rb.NumberSequenceKeypoint.new(.3,.55),rb.NumberSequenceKeypoint.new(.7,.55),rb.NumberSequenceKeypoint.new(1,1)}),
+  Color=rb.ColorSequence.new(col("C8D2D4")),RotSpeed=rb.NumberRange.new(-20,20)})
  for j=-2,2 do
   box(p,"Träger",f*C.new(12*j,16.75,0),.55,.65,60,steel,"Metal")
   box(p,"Profil",f*C.new(0,16.56,12*j),60,.47,.47,steel,"Metal")
@@ -228,7 +248,8 @@ for i,room in P.rooms do
     local power=if a==1 and b==1 then .62 elseif a==0 and b==0 then 1.15 elseif (a+b+i)%3==0 then 0 else .54
     local h=if a==1 and b==1 then red elseif power==0 then "2F3A40" elseif a==0 and b==0 then pale else "708F9D"
     local strip=box(p,if a==1 and b==1 then "Flackerlicht" else "Lichtband",q*C.new(0,-.36,j*.85),7.6,.15,.53,h,if power==0 then "Metal" else "Neon")
-    if j==0 and power>0 then local light=lamp(strip,h,power,26,true) light.Shadows=a==0 and b==0 end
+    -- Future-Licht: jede Deckenlampe wirft echte Schatten
+    if j==0 and power>0 then local light=lamp(strip,h,power,26,true) light.Shadows=true end
    end
   end
  end

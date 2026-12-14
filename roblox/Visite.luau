@@ -51,8 +51,22 @@ local ui=new("ScreenGui",me:WaitForChild("PlayerGui"),{Name="Nachtschicht",Reset
 local full=scale(1,1)
 local overlay=new("Frame",ui,{Size=full,BackgroundTransparency=1})
 local hud=new("Frame",overlay,{Size=full,BackgroundTransparency=1,Visible=false})
-local menu=new("Frame",overlay,{Size=full,BackgroundColor3=ink,BackgroundTransparency=.42})
-new("UIGradient",menu,{Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,0),NumberSequenceKeypoint.new(.6,.58),NumberSequenceKeypoint.new(1,.8)})})
+local sound
+-- Hauptmenü: dunkler Verlauf von links, rechts bleibt die Klinik sichtbar
+local kp=NumberSequenceKeypoint.new
+local OSWALD=Font.fromName("Oswald",Enum.FontWeight.Bold)
+local OSWALD_L=Font.fromName("Oswald",Enum.FontWeight.Regular)
+local TYPE=Font.fromName("SpecialElite")
+local blood=col("B01E16")
+local function face(t,f) t.FontFace=f return t end
+local menu=new("Frame",overlay,{Size=full,BackgroundColor3=col("020304"),BackgroundTransparency=0})
+new("UIGradient",menu,{Transparency=NumberSequence.new({kp(0,.03),kp(.34,.18),kp(.62,.8),kp(1,.97)})})
+local floorShade=new("Frame",menu,{Size=full,BackgroundColor3=col("020304"),BorderSizePixel=0})
+new("UIGradient",floorShade,{Rotation=90,Transparency=NumberSequence.new({kp(0,1),kp(.55,1),kp(1,.25)})})
+local redGlow=new("Frame",menu,{Size=full,BackgroundColor3=col("3A0705"),BorderSizePixel=0})
+new("UIGradient",redGlow,{Rotation=-40,Transparency=NumberSequence.new({kp(0,.5),kp(.4,.9),kp(.65,1),kp(1,1)})})
+local version=face(text(menu,"VERSION 4.0   ·   SOLO UND KOOP BIS 4 SPIELER",0,0,420,18,13,col("59605F"),Enum.TextXAlignment.Right),TYPE)
+version.AnchorPoint=V2(1,1) version.Position=UDim2.new(1,-24,1,-16)
 local flash=new("Frame",overlay,{Size=full,BackgroundColor3=red,BackgroundTransparency=1})
 local function dock(parent,ax,ay,x,y,w,h,c)
  local f=box(parent,0,0,w,h,c or ink,10)
@@ -61,24 +75,52 @@ local function dock(parent,ax,ay,x,y,w,h,c)
  stroke(f,slate,.06)
  return f,new("UIScale",f,{Scale=1})
 end
-local intro,is=dock(menu,.5,.5,0,8,508,436)
-box(intro,25,26,38,10,mint)
-box(intro,39,12,10,38,mint)
-local tag=text(intro,"K L I N I K    1 3     /     D U R C H B R U C H",78,17,397,28,14,mint)
-local title=text(intro,"NACHTSCHICHT",23,60,460,60,49,white)
-local caption=text(intro,"Überlebe die Wellen. Kaufe Schleusen und Perks mit Credits. Im OP verstärkst du deine Ausrüstung.",25,126,454,58,18,gray)
-local record=text(intro,"",25,193,455,28,16,gold)
-local sub=text(intro,"",25,222,455,40,15,mint)
-local primary,primaryText=button(intro,"Schicht beginnen",25,271,458,50,mint,ink)
-local second,secondText=button(intro,"",25,330,458,41,slate,white)
+local intro=new("Frame",menu,{Size=off(540,580),AnchorPoint=V2(0,.5),Position=UDim2.new(0,64,.5,0),BackgroundColor3=col("050709"),BackgroundTransparency=1,BorderSizePixel=0})
+round(intro,12)
+local is=new("UIScale",intro,{Scale=1})
+box(intro,0,30,3,112,blood)
+local tag=face(text(intro,"KLINIK 13   ·   STATION FÜR INFEKTIONSKRANKHEITEN",20,24,500,20,15,col("8E9A9C")),TYPE)
+local ghost=face(text(intro,"NACHTSCHICHT",23,47,510,100,96,blood),OSWALD)
+ghost.TextTransparency=.4
+local title=face(text(intro,"NACHTSCHICHT",18,42,510,100,96,col("ECEFEA")),OSWALD)
+local caption=face(text(intro,"",20,150,480,48,17,col("A9B3B4")),TYPE)
+local record=face(text(intro,"",20,206,480,24,19,gold),OSWALD)
+local sub=face(text(intro,"",20,232,480,22,16,col("7FA69A")),OSWALD_L)
+box(intro,20,268,420,1,col("2C3336"))
+-- Menüpunkte als Leisten: roter Balken links, wächst beim Darüberfahren
+local function menuButton(str,h,hot)
+ local b=new("TextButton",intro,{Text="",Size=off(420,h),BackgroundColor3=if hot then col("74100B") else col("0B0E12"),BackgroundTransparency=if hot then .04 else .28,BorderSizePixel=0,AutoButtonColor=false,Selectable=false})
+ local bar=box(b,0,0,3,h,if hot then col("FF5A45") else blood)
+ local label=face(text(b,str,22,0,350,h,if hot then 27 else 21,if hot then col("FFF1EA") else col("D9DFDD")),OSWALD)
+ face(text(b,"›",370,0,36,h,30,if hot then col("FFF1EA") else col("6D777A"),Enum.TextXAlignment.Right),OSWALD)
+ local rest=b.BackgroundTransparency
+ b.MouseEnter:Connect(function()
+  ease(b,.14,{BackgroundTransparency=if hot then 0 else .06}) ease(bar,.14,{Size=off(9,h)}) ease(label,.14,{Position=off(32,0)})
+  sound("clickfast.wav",.08,1.6)
+ end)
+ b.MouseLeave:Connect(function() ease(b,.2,{BackgroundTransparency=rest}) ease(bar,.2,{Size=off(3,h)}) ease(label,.2,{Position=off(22,0)}) end)
+ return b,label
+end
+local primary,primaryText=menuButton("SCHICHT BEGINNEN",58,true)
+local second,secondText=menuButton("",46,false)
 second.Visible=false
-local keys=text(intro,"",25,329,458,42,14,gray,center)
-local lockerButton=button(intro,"Waffenskins",25,382,220,38,slate,gold)
-local boardButton=button(intro,"Bestenliste",263,382,220,38,slate,mint)
+local lockerButton=menuButton("WAFFENSKINS",46,false)
+local boardButton=menuButton("BESTENLISTE",46,false)
+local keys=face(text(intro,"",20,0,440,40,14,col("6F7A7C")),TYPE)
+local function stack()
+ local y=284
+ for _,b in {primary,second,lockerButton,boardButton} do
+  if b.Visible then b.Position=off(20,y) y+=b.Size.Y.Offset+8 end
+ end
+ keys.Position=off(20,y+10)
+end
+stack()
 -- Seitenfenster für Score-Bildschirm und Skin-Spind
 local side,sideScale=dock(menu,.5,.5,0,8,520,436)
 side.Visible=false
-local sideTitle=text(side,"",22,14,380,30,24,white)
+local sideTitle=face(text(side,"",24,12,360,34,28,col("ECEFEA")),OSWALD)
+box(side,10,16,3,26,blood)
+side.BackgroundColor3=col("07090C") side.BackgroundTransparency=.06
 local sideClose=button(side,"Schließen",398,14,104,30,slate,white)
 local sideBody=new("Frame",side,{Position=off(0,52),Size=off(520,384),BackgroundTransparency=1})
 local sideMode=nil
@@ -131,15 +173,18 @@ shoot.Visible=touch swap.Visible=touch
 local function layout()
  local size=overlay.AbsoluteSize
  local k=math.clamp(math.min(size.X/1000,size.Y/680),.59,1.14)
- is.Scale=math.clamp(math.min((size.X-26)/508,(size.Y-74)/389),.44,1.15)
- intro.Position=UDim2.new(if size.X>900 then .34 else .5,0,.5,16)
  ts.Scale=k ss.Scale=k gs.Scale=k rs.Scale=k als.Scale=math.min(k,(size.X-24)/460) hs.Scale=k
- sideScale.Scale=math.clamp(math.min((size.X-26)/520,(size.Y-74)/436),.44,1.15)
  local wide=size.X>=1000
- side.Position=UDim2.new(if wide then .74 else .5,0,.5,16)
+ sideScale.Scale=math.clamp(math.min((size.X-26)/520,(size.Y-74)/436,if wide then size.X*.4/520 else 9),.44,1.15)
+ side.Position=UDim2.new(if wide then .76 else .5,0,.5,16)
  intro.Visible=wide or not side.Visible
- is.Scale=math.clamp(math.min((size.X-26)/508,(size.Y-74)/436),.44,if wide then math.min(1.15,(size.X*.46)/508) else 1.15)
- if wide then intro.Position=UDim2.new(.3,0,.5,16) end
+ -- Breit: Menü links wie bei großen Shootern; schmal: mittig auf dunkler Karte
+ local roomy=size.X>=760
+ intro.AnchorPoint=if roomy then V2(0,.5) else V2(.5,.5)
+ intro.Position=if roomy then UDim2.new(0,math.floor(math.clamp(size.X*.05,24,90)),.5,0) else UDim2.new(.5,0,.5,0)
+ intro.BackgroundTransparency=if roomy then 1 else .12
+ is.Scale=math.clamp(math.min((size.Y-40)/580,(if roomy then (if wide then size.X*.44 else size.X*.6) else size.X-20)/540),.4,1.2)
+ version.Visible=size.Y>420
  boostLine.Position=UDim2.new(.5,0,0,math.floor((if size.X<760 then 47 else 13)+70*k))
  top.Position=UDim2.new(.5,0,0,if size.X<760 then 47 else 13)
  alert.Position=UDim2.new(.5,0,0,if size.X<760 then 92 else math.floor(17+67*k))
@@ -160,7 +205,7 @@ local function show(str,c,duration)
  alert.Visible=true
  task.delay(duration or 2.4,function() if msgId==n then alert.Visible=false end end)
 end
-local function sound(file,volume,speed)
+sound=function(file,volume,speed)
  local s=new("Sound",ui,{SoundId="rbxasset://sounds/"..file,Volume=volume,PlaybackSpeed=speed})
  s:Play() game:GetService("Debris"):AddItem(s,3)
 end
@@ -480,19 +525,20 @@ local function update()
   held=false running=false speedBlend=0 diveStart=-100
   local lobby=m.phase=="lobby"
   local over=m.phase=="over"
-  tag.Text=if lobby then "K L I N I K    1 3     /     D U R C H B R U C H" else "K L I N I K    1 3     /     W E L L E    "..m.wave
+  tag.Text=if lobby then "KLINIK 13   ·   STATION FÜR INFEKTIONSKRANKHEITEN" else "KLINIK 13   ·   PROTOKOLL WELLE "..m.wave
   title.Text=if lobby then "NACHTSCHICHT" elseif over then "SCHICHTENDE" else "AUSGEFALLEN"
-  caption.Text=if lobby then "Sie kommen durch die Isolationsfenster. Verbarrikadiere die Öffnungen und überlebe die Nacht." elseif over then "Dein Team ist gefallen. Starte gratis neu oder kehre mit deiner Ausrüstung in diese Welle zurück." else "Überlebt dein Team die Welle, kehrst du kostenlos zurück. Mit einem Impuls kannst du sofort weiterspielen."
-  record.Text=medal.."    /    Rekord   "..m.best.." Wellen"
-  sub.Text=if lobby then "Kopftreffer ×2,25    /    2 Impulsgranaten zum Start" else m.kills.." Abschüsse    /    "..m.credits.." CR    /    "..m.tokens.." Impulse"
+  ghost.Text=title.Text
+  caption.Text=if lobby then "Sie kommen durch die Fenster. Verbarrikadiere sie und überlebe die Nacht." elseif over then "Dein Team ist gefallen. Starte neu oder kehre mit deiner Ausrüstung zurück." else "Überlebt dein Team die Welle, kehrst du zurück. Mit einem Impuls sofort."
+  record.Text=string.upper(medal).."   ·   REKORD "..m.best.." "..(if m.best==1 then "WELLE" else "WELLEN")
+  sub.Text=if lobby then "Kopftreffer ×2,25   ·   Messer, Power-ups, 2 Granaten" else m.kills.." Abschüsse   ·   "..m.credits.." CR   ·   "..m.tokens.." Impulse"
   primary.Visible=lobby or over
-  primaryText.Text=if m.loading then "Figur wird geladen …" elseif lobby then "Schicht beginnen" else "Neue Schicht  ·  kostenlos"
-  keys.Text=if touch then "Links laufen  ·  Rechts umsehen  ·  FEUER halten" else "Shift Sprint  ·  C Hechten  ·  E Aktion  ·  R Nachladen  ·  V Messer  ·  G Granate  ·  F Licht"
+  primaryText.Text=if m.loading then "FIGUR WIRD GELADEN …" elseif lobby then "SCHICHT BEGINNEN" else "NEUE SCHICHT  ·  KOSTENLOS"
+  keys.Text=if touch then "Links laufen  ·  Rechts umsehen  ·  FEUER halten" else "WASD Laufen  ·  Shift Sprint  ·  C Hechten  ·  E Aktion  ·  R Nachladen  ·  V Messer  ·  G Granate  ·  F Licht"
   keys.Visible=lobby
   second.Visible=not lobby and (m.demo or m.tokens>0 or price~=nil)
-  second.Position=off(25,if over then 330 else 273)
-  secondText.Text=if m.busy then "Einlösen …" elseif m.tokens>0 then "Wiederbeleben  ·  1 Impuls nutzen" elseif m.demo then "Impuls testen  ·  Studio  ·  0 Robux" else "1 Wiederbelebung kaufen  ·  "..tostring(price).." Robux"
+  secondText.Text=if m.busy then "EINLÖSEN …" elseif m.tokens>0 then "WIEDERBELEBEN  ·  1 IMPULS NUTZEN" elseif m.demo then "IMPULS TESTEN  ·  STUDIO  ·  0 ROBUX" else "WIEDERBELEBUNG KAUFEN  ·  "..tostring(price).." ROBUX"
   if not lobby and not second.Visible then keys.Visible=true keys.Text="Wiederbelebung im Shop derzeit nicht verfügbar." end
+  stack()
  else
   life.Text=m.hp.." / "..m.max.." LP"
   money.Text=m.credits.." CR"
@@ -694,11 +740,12 @@ end
 -- Seitenfenster: Score nach dem Tod mit zwei Bestenlisten, oder Skin-Spind
 local scoreData=nil
 local lastSkinKey=""
+local lastPhase=nil
 local openSide
 local function clearSide() for _,o in sideBody:GetChildren() do o:Destroy() end end
 local function boardTable(x,title,list,empty)
  local f=box(sideBody,x,150,232,224,col("10161A"),8)
- text(f,title,10,6,212,20,15,gold)
+ face(text(f,string.upper(title),10,5,212,22,16,gold),OSWALD)
  if #list==0 then text(f,empty,10,34,212,40,13,gray) return end
  text(f,"#",10,30,20,16,12,gray) text(f,"Name",32,30,110,16,12,gray)
  text(f,"Wellen",140,30,44,16,12,gray,right) text(f,"Kills",184,30,40,16,12,gray,right)
@@ -721,7 +768,7 @@ local function renderScore()
   local y=4+math.floor((i-1)/3)*64
   local f=box(sideBody,x,y,152,56,col("10161A"),8)
   text(f,v[1],10,6,132,16,12,gray)
-  text(f,tostring(v[2]),10,24,132,28,24,white)
+  face(text(f,tostring(v[2]),10,22,132,30,26,white),OSWALD)
  end
  text(sideBody,if sc.paid then "Dieser Lauf zählt zu  ·  Mit Käufen (Wiederbelebung gekauft)" else "Dieser Lauf zählt zu  ·  Legit",22,128,476,18,13,if sc.paid then gold else mint)
  boardTable(22,"Bestenliste  ·  Legit",sc.legit or {},"Noch keine Einträge.")
@@ -774,7 +821,8 @@ event.OnClientEvent:Connect(function(action,...)
   data=a
   update()
   if refresh then openSide("skins") end
-  if sideMode and (a.phase=="fight" or a.phase=="pause") and a.alive then openSide(nil) end
+  if sideMode and ((a.phase=="fight" or a.phase=="pause") and a.alive or (a.phase=="lobby" and lastPhase~="lobby")) then openSide(nil) end
+  lastPhase=a.phase
   cameraMode()
   if data.phase=="pause" then wipe() end
  elseif action=="note" then show(a)
@@ -914,6 +962,10 @@ Run:BindToRenderStep("Nachtschicht",Enum.RenderPriority.Camera.Value+2,function(
   bounce.Enabled=true
   bounce.Brightness=.88
   if data and data.phase=="lobby" then idle(cam,dt) end
+  -- Titel flackert wie eine kaputte Leuchtschrift
+  local n=math.noise(time*2.3,.5)
+  title.TextTransparency=if n>.36 then .35 else 0
+  ghost.Position=off(23+math.noise(time*7,1.1)*5,47)
   Input.MouseBehavior=Enum.MouseBehavior.Default
   Input.MouseIconEnabled=true
  else
