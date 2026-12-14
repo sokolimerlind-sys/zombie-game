@@ -1,0 +1,16 @@
+TEXTUREN – Nachtschicht 4.0 THE BLACKOUT
+
+Quelle: ambientCG (https://ambientcg.com), Lizenz: CC0 1.0 Universal
+(gemeinfrei, auch kommerziell, keine Namensnennung nötig; siehe https://docs.ambientcg.com/license/).
+Format: 1K JPG. Normalmaps im OpenGL-Format (wie Roblox es erwartet).
+
+Ordner            Einsatz im Spiel                  Quelle
+Tiles054          Bodenfliesen Flur/Räume           https://ambientcg.com/view?id=Tiles054
+Tiles133B         Wandfliesen (unterer Wandteil)    https://ambientcg.com/view?id=Tiles133B
+PaintedPlaster012 Wandputz, abgeplatzt (oben)       https://ambientcg.com/view?id=PaintedPlaster012
+Concrete046       Decke, Beton                      https://ambientcg.com/view?id=Concrete046
+Metal021          Rostige Rohre und Metall          https://ambientcg.com/view?id=Metal021
+Fabric030         Stoff (Kleidung, Vorhänge)        https://ambientcg.com/view?id=Fabric030
+
+Dateien je Ordner: _Color (Farbe), _NormalGL (Normal), _Roughness (Rauheit),
+_Metalness (nur Metall), _AmbientOcclusion (falls vorhanden), .png (Vorschau).
