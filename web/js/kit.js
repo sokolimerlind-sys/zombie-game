@@ -188,7 +188,7 @@ class Batch {
     for (const key in groups) {
       const items = groups[key].map((p) => {
         const sz = p.shape === "Ball" ? new THREE.Vector3().setScalar(Math.min(p.size.x, p.size.y, p.size.z)) : p.size;
-        return { shape: p.shape, m: M(this.inv, p.cf, new THREE.Matrix4().makeScale(sz.x, sz.y, sz.z)), world: this.origin, color: p.color, glow: key === "Neon" ? (p.glow ?? opts.glow ?? 2.4) * (1 - (p.transparency || 0) * 0.6) : 1 };
+        return { shape: p.shape, m: M(this.inv, p.cf, new THREE.Matrix4().makeScale(sz.x, sz.y, sz.z)), world: this.origin, color: p.color, glow: key === "Neon" ? (p.glow ?? opts.glow ?? 1.8) * (1 - (p.transparency || 0) * 0.6) : 1 };
       });
       const geo = KIT.merge(items, { worldUV: key !== "Neon", uvScale: key === "Marble" || key === "Wet" ? 6 : key === "Fabric" ? 3 : key === "Wood" || key === "WoodPlanks" ? 4 : 8 });
       const mat = opts.materials ? opts.materials(key) : KIT.material(key, { fog: opts.fog });

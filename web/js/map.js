@@ -41,7 +41,7 @@ function buildClinic(scene) {
     p.batch.signs.push({ cf, w: width, h: height, d: 0.16, text: str, color: c || white, bg: bg || ink });
     return b;
   }
-  function cross(p, cf, s, c) { box(p, "Plus", cf, s, s * 0.33, 0.09, c, "Neon"); box(p, "Plus", cf, s * 0.33, s, 0.1, c, "Neon"); }
+  function cross(p, cf, s, c) { box(p, "Plus", cf, s, s * 0.33, 0.09, c, "Neon").glow = 1.1; box(p, "Plus", cf, s * 0.33, s, 0.1, c, "Neon").glow = 1.1; }
   function pulse(p, cf, h, k) {
     const pts = [[-2, 0], [-1, 0], [-0.7, 0.35], [-0.45, -0.5], [0, 1], [0.36, -0.76], [0.68, 0], [2, 0]];
     for (let i = 1; i < pts.length; i++) {

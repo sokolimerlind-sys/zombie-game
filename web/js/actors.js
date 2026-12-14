@@ -1,274 +1,385 @@
-// Infizierte, Ausrüstung und der Stoffbär. Nachbau von Infizierte.luau mit Skinned Meshes:
-// jede Figur besteht aus wenigen Meshes, deren Knochen pro Bild gesetzt werden.
-const BONES = ["Rumpf", "Kopf", "Kiefer", "Arm-1", "Hand-1", "Bein-1", "Fuss-1", "Arm1", "Hand1", "Bein1", "Fuss1"];
-const I = {};
-const _variants = {};
+// Ausrüstung für die Ego-Perspektive und die Kiste.
+// Waffen bestehen aus gefasten Profilen (ExtrudeGeometry), runden Läufen und echten Visieren.
+// Alles wird pro Material zu einer Geometrie zusammengeführt, damit nur wenige Draw Calls entstehen.
 
-I.materials = (() => {
-  const sk = KIT.maps.skin, fa = KIT.maps.fabric, me = KIT.maps.metal;
+const GUNTEX = (() => {
+  const rep = (t, r) => { const c = t.clone(); c.needsUpdate = true; c.repeat.set(r, r); return c; };
   return {
-    Skin: new THREE.MeshStandardMaterial({ vertexColors: true, map: sk.color, bumpMap: sk.data, bumpScale: 0.05, roughness: 0.48, metalness: 0, envMapIntensity: 0.9 }),
-    Fabric: new THREE.MeshStandardMaterial({ vertexColors: true, map: fa.color, bumpMap: fa.data, bumpScale: 0.04, roughness: 0.95, envMapIntensity: 0.4 }),
-    Metal: new THREE.MeshStandardMaterial({ vertexColors: true, map: me.color, roughnessMap: me.data, roughness: 0.6, metalness: 0.5, envMapIntensity: 0.8 }),
-    Glow: new THREE.MeshBasicMaterial({ vertexColors: true }),
+    metal: rep(KIT.maps.metal.data, 2), metalC: rep(KIT.maps.metal.color, 2),
+    grip: rep(KIT.maps.concrete.data, 5), wood: rep(KIT.maps.wood.color, 1.2), woodD: rep(KIT.maps.wood.data, 1.2),
+    cloth: rep(KIT.maps.fabric.data, 4), clothC: rep(KIT.maps.fabric.color, 4),
   };
 })();
-for (const k in I.materials) I.materials[k].skinning = true;
-
-function variant(id, kind) {
-  const v = id % 4, key = kind * 10 + v;
-  if (_variants[key]) return _variants[key];
-  const boss = kind === 3, fast = kind === 2;
-  const k = boss ? 1.32 : 1;
-  const col = KIT.col;
-  // Fahle, kranke Haut statt der hellen Roblox-Töne
-  const skin = boss ? "4A4440" : fast ? "6E5A4C" : ["5C6352", "525E58", "68665A", "5E5A4E"][v];
-  const cloth = boss ? "221E20" : fast ? "4A2420" : ["39413D", "2A3A3C", "4A4944", "2C3E46"][v];
-  const eyes = boss ? "FF2A10" : fast ? "FF7A24" : "FFE2A0";
-  const black = "070506", rust = "3E1A16", bone = "9C8C70", blood = "3A0606";
-  const items = { Skin: [], Fabric: [], Metal: [], Glow: [] };
-  const width = boss ? 2.26 : fast ? 1.31 : 1.53;
-  function bit(b, x, y, z, w, h, d, c, lit, angle, angleX, mat) {
-    const cf = M(C(x * k, y * k, z * k), A(angleX || 0, 0, angle || 0));
-    const block = mat === "Metal" || mat === "CorrodedMetal" || (b === "Rumpf" && d < 0.1);
-    const bucket = lit ? "Glow" : mat === "Fabric" ? "Fabric" : mat === "Metal" || mat === "CorrodedMetal" || mat === "Rubber" ? "Metal" : "Skin";
-    items[bucket].push({ shape: block ? "Block" : "Egg", m: M(cf, new THREE.Matrix4().makeScale(w * k, h * k, d * k)), color: col(c), glow: lit ? 6 : 1, bone: BONES.indexOf(b), uvx: 2, uvy: 2 });
-  }
-  const rag = (b, x, y, z, w, h, d, c, ang) => bit(b, x, y, z, w, h, d, c, false, ang, 0, "Fabric");
-  rag("Rumpf", 0, 0.25, 0, width, 1.78, 1.07, cloth);
-  rag("Rumpf", 0, -0.61, 0.045, width * 0.83, 1.08, 0.94, "1C2122");
-  bit("Rumpf", 0, 1.01, 0, 0.57, 1.03, 0.58, skin);
-  for (const s of [-1, 1]) {
-    rag("Rumpf", s * 0.484, 0.631, 0.014, 0.99, 0.67, 0.91, cloth, -s * 0.251);
-    rag("Rumpf", s * 0.317, 0.327, 0.282, 0.674, 1.52, 0.694, cloth, -s * 0.18);
-    rag("Rumpf", s * 0.26, 0.59, -0.429, 0.19, 0.82, 0.16, "6E6B60", s * -0.53);
-    rag("Rumpf", s * width * 0.275, -0.52, 0, 0.56, 1.28 + v * 0.061, 0.89, cloth, s * 0.09);
-    rag("Rumpf", s * 0.21, -0.51, -0.381, 0.52, 0.83 + v * 0.095, 0.17, cloth, s * -0.07);
-  }
-  bit("Rumpf", -0.37, 0.4, -0.494, 0.42, 0.3, 0.06, bone, false, -0.17);
-  bit("Rumpf", -0.37, 0.41, -0.54, 0.31, 0.05, 0.045, rust, false, -0.17);
-  for (let j = 0; j <= 3; j++) rag("Rumpf", 0.1 + 0.081 * j, 0.43 - j * 0.145, -0.515 + j * 0.023, 0.165, 0.42, 0.058, j % 2 === 0 ? blood : "1A0F10", 0.31);
-  // Blut auf Brust und Kinn
-  bit("Rumpf", -0.15, 0.75, -0.52, 0.55, 0.7, 0.09, blood, false, 0.2);
-  bit("Rumpf", 0.25, 0.1, -0.53, 0.35, 0.9, 0.08, "2A0404", false, -0.1);
-  // Tiefe, asymmetrische Augenhöhlen und separater Kiefer
-  bit("Kopf", 0, 0.18, 0, 1.14, 1.28, 1.16, skin);
-  bit("Kopf", 0, 0.38, 0.06, 1.13, 0.97, 1.16, skin);
-  bit("Kopf", 0, -0.28, 0.13, 0.91, 0.74, 0.87, "3C4036");
-  bit("Kopf", 0, -0.301, -0.47, 0.72, 0.68, 0.31, black, false, -0.08);
-  bit("Kiefer", 0, -0.125, -0.09, 0.77, 0.32, 0.82, "4A473C", false, -0.086);
-  bit("Kiefer", 0, -0.2, -0.38, 0.6, 0.16, 0.3, blood, false, -0.08);
-  for (let j = 1; j <= 5; j++) {
-    if ((id + j) % 4 !== 1) bit("Kopf", j * 0.14 - 0.42, -0.128, -0.616, 0.109, 0.13 + (j % 3) * 0.039, 0.08, bone, false, 0.07 * j - 0.21);
-    if ((id + j) % 3 !== 0) bit("Kiefer", j * 0.14 - 0.42, -0.012, -0.453, 0.098, 0.126, 0.089, bone, false, -0.045 * j);
-  }
-  for (const s of [-1, 1]) {
-    bit("Kopf", s * 0.311, -0.214, -0.256, 0.247, 0.628, 0.491, "4A4A40", false, -s * 0.38);
-    bit("Kopf", s * 0.261, 0.148, -0.48, 0.56, 0.446, 0.223, "1E1A19", false, s * 0.2);
-    bit("Kopf", s * 0.263, 0.135, -0.539, 0.452, 0.287, 0.17, black, false, s * 0.19);
-    const tiny = s === 1 && v === 1;
-    bit("Kopf", s * 0.256, 0.13, -0.625, tiny ? 0.044 : 0.08, tiny ? 0.05 : 0.07, 0.055, eyes, true, s * 0.16);
-    bit("Kopf", s * 0.284, 0.316, -0.493, 0.535, 0.146, 0.245, "3A3B30", false, s * 0.245);
-    bit("Kopf", s * 0.401, -0.122, -0.391, 0.26, 0.4, 0.32, skin, false, -s * 0.33);
-    bit("Kopf", s * 0.416, -0.146, -0.526, 0.054, 0.23, 0.041, blood, false, -s * 0.17);
-    bit("Kopf", s * 0.563, 0.013, -0.009, 0.136, 0.3, 0.21, "403828");
-  }
-  bit("Kopf", 0, 0.015, -0.575, 0.163, 0.244, 0.152, "1E201A", false, 0.12);
-  bit("Kopf", -0.23, 0.48, -0.508, 0.066, 0.36, 0.055, blood, false, 0.51);
-  if (boss) {
-    bit("Kopf", 0, 0.643, 0.04, 1.56, 0.35, 1.36, "1A1C1E", false, -0.04, 0, "CorrodedMetal");
-    bit("Kopf", 0, 0.463, -0.68, 1.61, 0.14, 0.35, "2A2F31", false, -0.04, 0, "Metal");
-    for (let j = -2; j <= 2; j++) bit("Kopf", j * 0.206, -0.29, -0.74, 0.083, 0.69, 0.083, "2A2D2B", false, -0.07, 0, "Metal");
-  } else if (v === 0 || fast) {
-    rag("Kopf", 0, 0.506, 0.031, 1.15, 0.42, 1.21, "6A6452", -0.098);
-    rag("Kopf", 0.29, 0.529, -0.458, 0.29, 0.19, 0.121, blood, -0.091);
-  } else if (v === 2) {
-    rag("Kopf", 0, 0.666, 0.06, 1.16, 0.54, 1.23, "23302F", -0.103);
-    rag("Kopf", -0.496, 0.368, 0.06, 0.2, 0.77, 0.84, "243030", -0.192);
-  } else {
-    bit("Kopf", 0, 0.618, 0.13, 1.16, 0.614, 1.139, "171513", false, -0.099);
-    bit("Kopf", -0.415, 0.451, -0.262, 0.232, 0.493, 0.33, "1C1A18", false, 0.18);
-    bit("Kopf", 0.483, 0.29, 0.219, 0.2, 0.84, 0.64, "171513", false, -0.1);
-  }
-  for (const s of [-1, 1]) {
-    const arm = "Arm" + s, fore = "Hand" + s;
-    rag(arm, 0, -0.45, 0, 0.512, 1.52, 0.62, cloth);
-    rag(arm, 0, -0.938, 0, 0.448, 0.345, 0.479, "262823", s * 0.071);
-    bit(fore, 0, -0.5, 0, 0.398, 1.39, 0.462, skin);
-    bit(fore, 0, -1.06, -0.068, 0.423, 0.594, 0.412, skin);
-    bit(fore, -s * 0.208, -1.178, -0.214, 0.123, 0.36, 0.158, skin, false, -s * 0.59, 0.37);
-    for (let j = -1; j <= 1; j++) bit(fore, j * 0.135, -1.392, -0.139, 0.101, 0.55, 0.147, "3E3A30", false, 0.093 * j, 0.23);
-    rag(fore, 0, -0.31, 0, 0.422, 0.208, 0.469, s === 1 ? bone : rust, 0.125 * s);
-    bit(fore, 0, -0.75, -0.2, 0.3, 0.5, 0.1, blood, false, 0.1 * s);
-    const leg = "Bein" + s, foot = "Fuss" + s;
-    rag(leg, 0, -0.48, 0, 0.692, 1.467, 0.773, "1A262C");
-    rag(foot, 0, -0.385, 0, 0.54, 1.294, 0.631, "1C282D");
-    bit(foot, 0, -0.878, -0.14, 0.63, 0.469, 1.149, "0E1114", false, 0, 0, "Rubber");
-    if (boss) {
-      bit("Rumpf", s * 1.14, 0.91, 0, 0.96, 0.8, 1.4, "3E3229", false, -s * 0.27, 0.1, "CorrodedMetal");
-      bit("Rumpf", s * 0.46, 0.05, -0.578, 0.92, 0.17, 0.154, "1A1F1E", false, s * 0.4, 0, "Metal");
-      bit("Rumpf", s * 1.17, 1.29, 0, 0.57, 0.122, 1.1, "6A3A1A", false, -s * 0.23, 0, "Metal");
-    }
-  }
-  const geos = {};
-  for (const b in items) if (items[b].length) geos[b] = KIT.merge(items[b], { skin: true });
-  return (_variants[key] = { geos, k, width });
+const _gm = {};
+function gunMat(key, color) {
+  const id = key + (color || "");
+  if (_gm[id]) return _gm[id];
+  const T = GUNTEX;
+  const std = (o) => new THREE.MeshStandardMaterial(Object.assign({ fog: false, envMapIntensity: 1.5 }, o));
+  const m = {
+    steel: () => std({ color: 0x2c2e30, metalness: 0.75, roughness: 0.36, roughnessMap: T.metal, bumpMap: T.metal, bumpScale: 0.002 }),
+    bare: () => std({ color: 0x6d6c68, metalness: 0.9, roughness: 0.28, roughnessMap: T.metal }),
+    alu: () => std({ color: 0x232527, metalness: 0.55, roughness: 0.48, roughnessMap: T.metal, bumpMap: T.metal, bumpScale: 0.0015 }),
+    poly: () => std({ color: new THREE.Color("#" + (color || "17181A")), metalness: 0, roughness: 0.62, bumpMap: T.grip, bumpScale: 0.0025, envMapIntensity: 1.1 }),
+    wood: () => std({ color: 0x8a5a36, map: T.wood, roughness: 0.48, bumpMap: T.woodD, bumpScale: 0.002, envMapIntensity: 1.2 }),
+    rubber: () => std({ color: 0x0c0c0d, roughness: 0.9, bumpMap: T.grip, bumpScale: 0.003 }),
+    dark: () => std({ color: 0x040405, roughness: 0.8 }),
+    brass: () => std({ color: 0xa07a3a, metalness: 0.9, roughness: 0.3 }),
+    glass: () => new THREE.MeshPhysicalMaterial({ color: 0x0a1418, metalness: 0.1, roughness: 0.04, transparent: true, opacity: 0.55, envMapIntensity: 2.5, fog: false, clearcoat: 1 }),
+    glove: () => std({ color: 0x1c1d1e, map: T.clothC, roughness: 0.82, bumpMap: T.cloth, bumpScale: 0.004, envMapIntensity: 0.8 }),
+    leather: () => std({ color: 0x2a2420, roughness: 0.55, bumpMap: T.grip, bumpScale: 0.002, envMapIntensity: 1 }),
+    sleeve: () => std({ color: 0x272a26, map: T.clothC, roughness: 0.95, bumpMap: T.cloth, bumpScale: 0.006, envMapIntensity: 0.6 }),
+    paint: () => std({ color: new THREE.Color("#" + color), roughness: 0.6, metalness: 0.1 }),
+    glow: () => new THREE.MeshBasicMaterial({ color: new THREE.Color("#" + color).multiplyScalar(2.6), fog: false, toneMapped: false }),
+  }[key]();
+  return (_gm[id] = m);
 }
 
-I.new = function (scene, id, kind, p) {
-  const vt = variant(id, kind);
-  const v = id % 4, boss = kind === 3, fast = kind === 2, k = vt.k, width = vt.width;
-  const root = new THREE.Group();
-  const bones = BONES.map((n) => { const b = new THREE.Bone(); b.name = n; b.matrixAutoUpdate = false; root.add(b); return b; });
-  const skeleton = new THREE.Skeleton(bones, bones.map(() => new THREE.Matrix4()));
-  const meshes = [];
-  for (const key in vt.geos) {
-    const mesh = new THREE.SkinnedMesh(vt.geos[key], I.materials[key]);
-    mesh.bind(skeleton, new THREE.Matrix4());
-    mesh.frustumCulled = false;
-    mesh.castShadow = key !== "Glow";
-    mesh.receiveShadow = key !== "Glow";
-    root.add(mesh); meshes.push(mesh);
+function mergeGeos(list) {
+  const geos = list.map((g) => (g.index ? g.toNonIndexed() : g));
+  let n = 0; for (const g of geos) n += g.attributes.position.count;
+  const P = new Float32Array(n * 3), N = new Float32Array(n * 3), U = new Float32Array(n * 2);
+  let o = 0;
+  for (const g of geos) {
+    P.set(g.attributes.position.array, o * 3);
+    N.set(g.attributes.normal.array, o * 3);
+    if (g.attributes.uv) U.set(g.attributes.uv.array, o * 2);
+    o += g.attributes.position.count;
   }
-  scene.add(root);
-  const a = { id, kind, root, bones, meshes, k, pos: p.clone(), goal: p.clone(), rot: 0, yaw: 0, phase: id * 0.768, stage: 0, blend: 0, timer: 0, health: 1 };
-  a.setPose = function (pose) {
-    BONES.forEach((n, i) => { if (pose[n]) { bones[i].matrix.copy(pose[n]); bones[i].matrixWorldNeedsUpdate = true; } });
+  const out = new THREE.BufferGeometry();
+  out.setAttribute("position", new THREE.BufferAttribute(P, 3));
+  out.setAttribute("normal", new THREE.BufferAttribute(N, 3));
+  out.setAttribute("uv", new THREE.BufferAttribute(U, 2));
+  return out;
+}
+
+// Baukasten in Waffenkoordinaten: u = nach vorn (−Z), v = nach oben (Y), x = seitlich.
+function Smith() {
+  const parts = {};
+  const add = (mat, g) => { (parts[mat] = parts[mat] || []).push(g); return g; };
+  const B = {
+    parts,
+    // Seitenprofil, in x-Richtung extrudiert und mit gefasten Kanten
+    prism(mat, pts, width, x = 0, o = {}) {
+      const sh = new THREE.Shape(pts.map(([u, v]) => new THREE.Vector2(u, v)));
+      if (o.holes) sh.holes = o.holes.map((h) => new THREE.Path(h.map(([u, v]) => new THREE.Vector2(u, v))));
+      const bev = o.bevel ?? Math.min(0.022, width * 0.18);
+      const g = new THREE.ExtrudeGeometry(sh, { depth: Math.max(0.002, width - 2 * bev), bevelEnabled: bev > 0, bevelThickness: bev, bevelSize: bev * 0.8, bevelSegments: 3, curveSegments: 8 });
+      g.translate(0, 0, -(width - 2 * bev) / 2);
+      g.rotateY(Math.PI / 2);
+      g.translate(x, 0, 0);
+      return add(mat, g);
+    },
+    // Rohr entlang der Laufachse
+    tube(mat, r1, r2, u0, u1, v, x = 0, seg = 24, sx = 1, sy = 1, open = false) {
+      const g = new THREE.CylinderGeometry(r2, r1, u1 - u0, seg, 1, open);
+      g.rotateX(-Math.PI / 2);
+      g.scale(sx, sy, 1);
+      g.translate(x, v, -(u0 + u1) / 2);
+      return add(mat, g);
+    },
+    // Querschnitt (abgerundetes Rechteck) entlang der Laufachse
+    rail(mat, w, h, r, u0, u1, v, x = 0) {
+      const s = new THREE.Shape();
+      const a = w / 2, b = h / 2;
+      s.moveTo(-a + r, -b); s.lineTo(a - r, -b); s.quadraticCurveTo(a, -b, a, -b + r); s.lineTo(a, b - r); s.quadraticCurveTo(a, b, a - r, b);
+      s.lineTo(-a + r, b); s.quadraticCurveTo(-a, b, -a, b - r); s.lineTo(-a, -b + r); s.quadraticCurveTo(-a, -b, -a + r, -b);
+      const g = new THREE.ExtrudeGeometry(s, { depth: u1 - u0, bevelEnabled: false, curveSegments: 5 });
+      g.translate(x, v, -u1);
+      return add(mat, g);
+    },
+    box(mat, u0, u1, v0, v1, w, x = 0, rot = 0) {
+      const g = new THREE.BoxGeometry(w, v1 - v0, u1 - u0);
+      if (rot) g.rotateX(rot);
+      g.translate(x, (v0 + v1) / 2, -(u0 + u1) / 2);
+      return add(mat, g);
+    },
+    ball(mat, c, sx, sy, sz, q) {
+      const g = new THREE.SphereGeometry(1, 18, 14);
+      g.scale(sx, sy, sz);
+      if (q) g.applyQuaternion(q);
+      g.translate(c.x, c.y, c.z);
+      return add(mat, g);
+    },
+    // Kapsel zwischen zwei Punkten (Finger, Unterarme)
+    limb(mat, a, b, r1, r2) {
+      const d = b.clone().sub(a), len = d.length();
+      const g = new THREE.CylinderGeometry(r2, r1, len, 14, 1, true);
+      const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize());
+      g.applyQuaternion(q); g.translate((a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2);
+      add(mat, g);
+      B.ball(mat, a, r1, r1, r1); B.ball(mat, b, r2, r2, r2);
+    },
+    ring(mat, r, tube, u, v, x = 0) {
+      const g = new THREE.TorusGeometry(r, tube, 8, 28);
+      g.translate(x, v, -u);
+      return add(mat, g);
+    },
   };
-  a.animate = function (dt, here, time) {
-    this.pos.lerp(this.goal, 1 - Math.exp(-dt * 21));
-    this.rot += Math.atan2(Math.sin(this.yaw - this.rot), Math.cos(this.yaw - this.rot)) * (1 - Math.exp(-dt * 14));
-    this.timer += dt;
-    const tm = time ?? this.timer;
-    const range = this.pos.distanceTo(here);
-    const target = this.stage || 0;
-    let stage = this.blend ?? target;
-    if ((stage >= 101 && target >= 101) || (stage > 0 && stage <= target && target <= 100)) stage += (target - stage) * (1 - Math.exp(-dt * 21));
-    else stage = target;
-    this.blend = stage;
-    const lunge = stage > 0 ? 0 : clamp((6.3 - range) / 2.3, 0, 1) * Math.pow(Math.max(0, Math.sin(tm * 5.7 + id)), 2);
-    const q = P.pose(id, kind, this.pos, this.rot, tm, stage, lunge);
-    const torso = q.torso, head = q.head, body = q.body, t = q.t, swing = q.swing, vault = q.vault, slam = q.slam, u = q.u;
-    this.phase = t;
-    const pose = { Rumpf: torso, Kopf: head };
-    const gape = 0.057 * Math.sin(t * 0.82) + lunge * 0.13 + slam * 0.104 + (this.scream || 0) * 0.25;
-    pose.Kiefer = M(head, C(0, -k * (0.398 + gape), -0.19 * k), A(-0.134 - gape * 1.14, 0, 0.041));
-    const gait = fast ? 0.62 : boss ? 0.398 : 0.442;
-    const contact = stage > 0 && stage <= 100 ? 1 : 0;
-    for (const s of [-1, 1]) {
-      const r = swing * s;
-      const limp = v === 1 && s === 1 ? 0.58 : 1;
-      const flail = Math.sin(t * 0.65 + s);
-      let reach = fast ? 1.03 - 0.6 * r : s === 1 && v % 2 === 0 ? 0.53 - 0.23 * r : 1.18 - 0.27 * r;
-      reach = reach + 0.097 * flail + lunge * 0.8;
-      if (contact === 1) reach = s === 1 ? 1.14 + slam * 1.1 : 1.46 - 0.18 * flail;
-      else reach += (1.63 - 0.48 * Math.sin(u * Math.PI) + 0.22 * s - reach) * vault;
-      const arm = M(torso, C((width * 0.5 + 0.116) * s * k, (0.615 + 0.086 * flail) * k, 0), A(reach, 0.096 * flail, 0.126 * s + 0.17 * s * vault));
-      pose["Arm" + s] = arm;
-      pose["Hand" + s] = M(arm, C(0, -1.04 * k, 0), A(0.224 + 0.18 * Math.cos(t + s) + lunge * 0.24 + slam * 0.49 + 0.22 * vault, 0, s * (0.16 + 0.1 * flail)));
-      const raise = Math.max(0, Math.sin(Math.PI * u + s * 0.4)) * vault;
-      const thigh = M(body, C(0.356 * s * k, -0.814 * k, 0), A(gait * r * limp + 0.103 + raise * 1.64, 0.15 * s * vault, 0.057 * s + 0.29 * s * vault));
-      pose["Bein" + s] = thigh;
-      pose["Fuss" + s] = M(thigh, C(0, -0.99 * k, 0), A(-0.087 - Math.max(0, Math.cos(t) * s) * (fast ? 0.83 : 0.42) * (1 - vault) - raise * 1.16, 0, 0.017 * s));
-    }
-    this.bones_ = pose;
-    this.setPose(pose);
-  };
-  // Tod: Die letzte Pose kippt in Schussrichtung um einen Punkt am Boden, die Glieder erschlaffen.
-  a.collapse = function (dir) {
-    if (!this.bones_) this.animate(0.016, this.pos);
-    this.dead = { t: 0, start: {}, dir: new THREE.Vector3(dir.x, 0, dir.z).normalize(), spin: (Math.sin(id * 3.1) * 0.6), limp: {} };
-    if (this.dead.dir.lengthSq() < 0.01) this.dead.dir.set(0, 0, 1);
-    for (const n of BONES) { this.dead.start[n] = this.bones_[n].clone(); this.dead.limp[n] = [Math.sin(id * 1.7 + n.length) * 0.9, Math.cos(id * 2.3 + n.length * 1.3) * 0.7]; }
-    for (const m of this.meshes) if (m.material === I.materials.Glow) m.visible = false;
-  };
-  a.fall = function (dt) {
-    const d = this.dead;
-    d.t += dt;
-    const g = clamp(d.t / 0.62, 0, 1);
-    const ang = (Math.PI / 2 - 0.08) * g * g + Math.sin(clamp((d.t - 0.62) / 0.3, 0, 1) * Math.PI) * 0.06;
-    const axis = new THREE.Vector3(d.dir.z, 0, -d.dir.x);
-    const pivot = new THREE.Vector3(this.pos.x, 0.0, this.pos.z);
-    const tilt = new THREE.Matrix4().makeRotationAxis(axis, ang);
-    const spin = new THREE.Matrix4().makeRotationY(d.spin * g);
-    const sink = Math.max(0, d.t - 3.2) * 0.9;
-    const W = M(C(pivot.x, -sink + 0.55 * g * (1 - k * 0.2), pivot.z), spin, tilt, C(-pivot.x, 0, -pivot.z));
-    const pose = {};
-    for (const n of BONES) {
-      let m = M(W, d.start[n]);
-      if (n !== "Rumpf") {
-        const l = d.limp[n], e = Math.min(1, d.t / 0.5);
-        m = M(m, A(l[0] * e, 0, l[1] * e));
-      }
-      pose[n] = m;
-    }
-    this.setPose(pose);
-    return d.t > 4.4;
-  };
-  a.dispose = function () { scene.remove(root); };
-  return a;
+  return B;
+}
+const P3 = (u, v, x = 0) => new THREE.Vector3(x, v, -u);
+
+// Gekrümmte Finger um eine Achse: Punkte auf einem Kreisbogen
+function curl(B, center, axisA, axisB, R, from, to, r, steps = 3) {
+  let last = null;
+  for (let i = 0; i <= steps; i++) {
+    const a = from + (to - from) * i / steps;
+    const p = center.clone().addScaledVector(axisA, Math.cos(a) * R).addScaledVector(axisB, Math.sin(a) * R);
+    if (last) B.limb("glove", last, p, r * (1 - (i - 1) * 0.06), r * (1 - i * 0.06));
+    last = p;
+  }
+  return last;
+}
+
+// Rechte Hand am Pistolengriff. top/bottom = Griffachse im (u, v)-System
+function gripHand(B, top, bottom, gw) {
+  const t = P3(top[0], top[1]), b = P3(bottom[0], bottom[1]);
+  const down = b.clone().sub(t).normalize();
+  const fwd = new THREE.Vector3(0, 0, -1).addScaledVector(down, down.z).normalize();
+  const right = new THREE.Vector3(1, 0, 0);
+  const R = gw + 0.045;
+  // Mittel-, Ring- und kleiner Finger umschließen die Vorderseite
+  for (let i = 0; i < 3; i++) {
+    const c = t.clone().addScaledVector(down, 0.2 + i * 0.095);
+    curl(B, c, right, fwd, R * (1 - i * 0.04), -0.25, 2.6, 0.043 - i * 0.004);
+  }
+  // Zeigefinger am Abzug
+  const k0 = t.clone().addScaledVector(down, 0.06).addScaledVector(right, R * 0.9);
+  const k1 = P3(top[0] + 0.24, -0.17, 0.085), k2 = P3(top[0] + 0.33, -0.24, 0.035);
+  B.limb("glove", k0, k1, 0.044, 0.04); B.limb("glove", k1, k2, 0.04, 0.035);
+  // Handfläche, Handrücken mit Knöchelschutz, Daumen links
+  const palm = t.clone().addScaledVector(down, 0.27).addScaledVector(right, R * 0.75).addScaledVector(fwd, -0.06);
+  const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), down);
+  B.ball("glove", palm, 0.075, 0.2, 0.16, q);
+  B.ball("leather", palm.clone().addScaledVector(right, 0.05).addScaledVector(fwd, 0.04), 0.04, 0.15, 0.1, q);
+  const web = t.clone().addScaledVector(fwd, -R * 0.8).addScaledVector(down, 0.02);
+  B.ball("glove", web, 0.09, 0.08, 0.1);
+  const th1 = t.clone().addScaledVector(right, -R).addScaledVector(down, 0.04).addScaledVector(fwd, 0.04);
+  B.limb("glove", web, th1, 0.05, 0.045);
+  B.limb("glove", th1, th1.clone().addScaledVector(fwd, 0.16).addScaledVector(down, 0.05), 0.045, 0.038);
+  // Handgelenk und Ärmel
+  const wrist = palm.clone().addScaledVector(down, 0.2).add(new THREE.Vector3(0.05, -0.05, 0.18));
+  B.limb("glove", palm, wrist, 0.11, 0.1);
+  const elbow = wrist.clone().add(new THREE.Vector3(0.35, -0.55, 1.5));
+  B.limb("glove", wrist, wrist.clone().lerp(elbow, 0.12), 0.115, 0.13);
+  B.limb("sleeve", wrist.clone().lerp(elbow, 0.1), elbow, 0.15, 0.22);
+  B.ring("dark", 0.135, 0.02, -wrist.z, wrist.y, wrist.x);
+}
+
+// Linke Hand unter dem Handschutz
+function supportHand(B, u, v, R) {
+  const c = P3(u, v);
+  const down = new THREE.Vector3(0, -1, 0), right = new THREE.Vector3(1, 0, 0);
+  for (let i = 0; i < 4; i++) {
+    const cc = c.clone().add(new THREE.Vector3(0, 0, 0.12 - i * 0.085));
+    curl(B, cc, down, right, R + 0.045, -0.35, 1.9 - i * 0.12, 0.042 - i * 0.003);
+  }
+  const palm = c.clone().addScaledVector(down, R * 0.75).addScaledVector(right, -R * 0.75);
+  B.ball("glove", palm, 0.15, 0.08, 0.22, new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, -0.75)));
+  const th0 = palm.clone().add(new THREE.Vector3(-0.02, 0.06, 0.06));
+  const th1 = c.clone().add(new THREE.Vector3(-R * 0.85, R * 0.55, -0.12));
+  B.limb("glove", th0, th1, 0.05, 0.04);
+  B.limb("glove", th1, th1.clone().add(new THREE.Vector3(0.02, 0.03, -0.12)), 0.04, 0.034);
+  const wrist = palm.clone().add(new THREE.Vector3(-0.1, -0.12, 0.22));
+  B.limb("glove", palm, wrist, 0.11, 0.1);
+  const elbow = wrist.clone().add(new THREE.Vector3(-1.25, -0.95, 1.1));
+  B.limb("sleeve", wrist.clone().lerp(elbow, 0.08), elbow, 0.15, 0.22);
+  B.ring("dark", 0.13, 0.02, -wrist.z, wrist.y, wrist.x);
+}
+
+// Bauarten: Laufende, Handschutz, Magazin, Schaft, Visier, Mündung, Griffstück
+const KINDS = {
+  2: { barrel: 2.45, hg: 1.7, mag: "curve", stock: "tube", sight: "dot", muzzle: "hider", poly: "17181A", energy: true },
+  4: { barrel: 1.5, hg: 1.12, mag: "straight", stock: "wire", sight: "dot", muzzle: "can", poly: "141516", fore: true },
+  5: { barrel: 2.75, hg: 1.85, mag: "curve", stock: "fixed", sight: "scope", muzzle: "brake", wood: true },
+  6: { barrel: 2.5, hg: 1.9, mag: "box", stock: "tube", sight: "holo", muzzle: "brake", poly: "6B5A42", heavy: true },
+  7: { barrel: 2.9, hg: 1.95, mag: "box", stock: "precision", sight: "scope", muzzle: "can", poly: "2B2E30", energy: true },
 };
 
-// --- Ausrüstung für die Ego-Perspektive und die Kiste ---------------------
+function lower(B, poly) {
+  // Griff, Abzugsbügel, Abzug
+  B.prism(poly, [[0.0, -0.1], [-0.27, -0.1], [-0.31, -0.16], [-0.44, -0.78], [-0.4, -0.84], [-0.17, -0.84], [-0.12, -0.78], [-0.135, -0.6], [-0.1, -0.5], [-0.11, -0.42], [-0.07, -0.33], [-0.06, -0.24], [0.0, -0.2]], 0.2, 0, { bevel: 0.035 });
+  B.prism(poly, [[0.0, -0.1], [0.44, -0.1], [0.46, -0.17], [0.4, -0.35], [0.02, -0.36], [-0.02, -0.28]], 0.08, 0, {
+    holes: [[[0.05, -0.15], [0.36, -0.15], [0.39, -0.2], [0.34, -0.31], [0.06, -0.31], [0.04, -0.25]]], bevel: 0.012,
+  });
+  B.prism("steel", [[0.17, -0.1], [0.21, -0.1], [0.2, -0.2], [0.15, -0.28], [0.13, -0.27], [0.165, -0.19]], 0.045, 0, { bevel: 0.008 });
+}
+
+function rifle(B, gun, K, h, trim) {
+  const poly = "poly";
+  const r0 = -0.5, r1 = 0.72;
+  // Oberes und unteres Gehäuse
+  B.prism("alu", [[r0, -0.04], [r1, -0.04], [r1, 0.15], [r0 + 0.06, 0.15], [r0, 0.1]], 0.23, 0, { bevel: 0.02 });
+  B.prism("alu", [[r0 + 0.04, -0.15], [0.72, -0.15], [0.7, -0.04], [r0 + 0.02, -0.04]], 0.235, 0, { bevel: 0.018 });
+  B.prism("alu", [[0.24, -0.12], [0.68, -0.12], [0.66, -0.32], [0.28, -0.32]], 0.24, 0, { bevel: 0.02 });
+  B.box("dark", 0.06, 0.4, 0.0, 0.1, 0.01, 0.12);
+  B.box("brass", 0.1, 0.3, 0.02, 0.08, 0.01, 0.112);
+  B.tube("alu", 0.035, 0.035, r0 + 0.12, r0 + 0.2, 0.07, 0.13, 12);
+  B.box("alu", r0 - 0.08, r0 + 0.1, 0.12, 0.17, 0.08);
+  B.box("alu", r0 - 0.08, r0 - 0.02, 0.12, 0.17, 0.3);
+  lower(B, poly);
+  // Schiene mit Zähnen
+  B.box("alu", r0 + 0.05, K.hg, 0.15, 0.19, 0.16);
+  for (let u = r0 + 0.08; u < K.hg - 0.04; u += 0.075) B.box("alu", u, u + 0.038, 0.19, 0.22, 0.17);
+  // Handschutz mit Schlitzen
+  if (!K.wood) {
+    B.rail(poly === "poly" ? "alu" : poly, 0.25, 0.27, 0.07, r1, K.hg, 0.02);
+    for (let u = r1 + 0.15; u < K.hg - 0.15; u += 0.2) for (const s of [-1, 1]) B.rail("dark", 0.012, 0.05, 0.006, u, u + 0.12, -0.02, s * 0.126);
+    for (let u = r1 + 0.1; u < K.hg - 0.1; u += 0.2) B.rail("dark", 0.12, 0.012, 0.005, u, u + 0.11, -0.115);
+  } else {
+    B.prism("wood", [[r1, -0.12], [K.hg, -0.1], [K.hg + 0.04, -0.02], [K.hg, 0.12], [r1, 0.13]], 0.27, 0, { bevel: 0.05 });
+  }
+  if (K.energy) for (const s of [-1, 1]) { B.rail("glow", 0.006, 0.02, 0.003, r1 + 0.12, K.hg - 0.12, 0.08, s * 0.128); B.box("dark", r1 + 0.1, K.hg - 0.1, 0.065, 0.095, 0.252); }
+  if (K.fore) { B.prism("poly", [[0.95, -0.12], [1.05, -0.12], [1.06, -0.62], [0.99, -0.66], [0.93, -0.6]], 0.13, 0, { bevel: 0.03 }); }
+  // Lauf, Gasblock, Mündung
+  B.tube("steel", 0.045, 0.042, K.hg - 0.05, K.barrel - 0.22, 0.02, 0, 20);
+  B.box("steel", K.hg + 0.02, K.hg + 0.14, -0.03, 0.08, 0.1);
+  const m0 = K.barrel - 0.22;
+  if (K.muzzle === "hider") {
+    B.tube("steel", 0.06, 0.06, m0, K.barrel, 0.02, 0, 20);
+    for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + 0.4; B.box("dark", m0 + 0.08, K.barrel + 0.002, 0.02 + Math.sin(a) * 0.058 - 0.008, 0.02 + Math.sin(a) * 0.058 + 0.008, 0.018, Math.cos(a) * 0.058); }
+  } else if (K.muzzle === "brake") {
+    B.prism("steel", [[m0, -0.05], [K.barrel, -0.05], [K.barrel, 0.09], [m0, 0.09]], 0.15, 0, { bevel: 0.02 });
+    for (let i = 0; i < 3; i++) for (const s of [-1, 1]) B.box("dark", m0 + 0.05 + i * 0.055, m0 + 0.085 + i * 0.055, -0.02, 0.06, 0.01, s * 0.075);
+  } else {
+    B.tube("steel", 0.085, 0.085, m0 - 0.45, K.barrel + 0.05, 0.02, 0, 28);
+    B.tube("dark", 0.07, 0.07, K.barrel + 0.05, K.barrel + 0.06, 0.02, 0, 20);
+    for (let i = 0; i < 3; i++) B.ring("steel", 0.086, 0.006, m0 - 0.35 + i * 0.25, 0.02);
+  }
+  // Magazin
+  if (K.mag === "curve") B.prism("alu", [[0.31, -0.3], [0.62, -0.3], [0.7, -0.65], [0.82, -0.98], [0.52, -1.05], [0.43, -0.68]], 0.17, 0, { bevel: 0.02 });
+  else if (K.mag === "straight") B.prism("steel", [[0.33, -0.3], [0.5, -0.3], [0.52, -1.0], [0.35, -1.02]], 0.12, 0, { bevel: 0.015 });
+  else B.prism("poly", [[0.3, -0.3], [0.66, -0.3], [0.68, -0.72], [0.3, -0.74]], 0.21, 0, { bevel: 0.03 });
+  // Schaft
+  if (K.stock === "tube") {
+    B.tube("alu", 0.065, 0.065, -1.35, r0, 0.03, 0, 20);
+    B.prism("poly", [[-0.95, 0.11], [-1.05, 0.14], [-1.5, 0.14], [-1.56, 0.1], [-1.56, -0.36], [-1.46, -0.42], [-1.32, -0.22], [-1.0, -0.06]], 0.2, 0, { bevel: 0.035 });
+    B.prism("rubber", [[-1.56, 0.12], [-1.62, 0.12], [-1.62, -0.38], [-1.56, -0.38]], 0.21, 0, { bevel: 0.02 });
+  } else if (K.stock === "wire") {
+    for (const s of [-1, 1]) { B.tube("steel", 0.02, 0.02, -1.15, r0, 0.08, s * 0.07, 10); B.tube("steel", 0.02, 0.02, -1.15, r0 + 0.1, -0.12, s * 0.07, 10); }
+    B.prism("rubber", [[-1.15, 0.12], [-1.22, 0.12], [-1.22, -0.2], [-1.15, -0.2]], 0.18, 0, { bevel: 0.02 });
+  } else {
+    const mat = K.wood ? "wood" : "poly";
+    B.prism(mat, [[r0, 0.12], [-0.9, 0.1], [-1.55, 0.1], [-1.6, 0.06], [-1.6, -0.46], [-1.48, -0.5], [-0.85, -0.22], [r0, -0.15]], 0.22, 0, { bevel: 0.05 });
+    if (K.stock === "precision") B.prism(mat, [[-0.8, 0.1], [-1.4, 0.1], [-1.4, 0.2], [-0.85, 0.2]], 0.16, 0, { bevel: 0.03 });
+    B.prism("rubber", [[-1.6, 0.08], [-1.66, 0.08], [-1.66, -0.48], [-1.6, -0.48]], 0.22, 0, { bevel: 0.02 });
+  }
+  if (trim) B.prism("paint", [[-1.0, -0.02], [-1.4, -0.02], [-1.42, -0.08], [-1.02, -0.08]], 0.205, 0, { bevel: 0.01 });
+  // Visier
+  if (K.sight === "dot") {
+    B.box("alu", -0.05, 0.25, 0.21, 0.27, 0.14);
+    B.tube("alu", 0.1, 0.1, -0.08, 0.26, 0.37, 0, 28, 1, 1, true);
+    B.tube("alu", 0.105, 0.105, -0.08, -0.04, 0.37, 0, 28);
+    B.ring("alu", 0.1, 0.014, 0.26, 0.37);
+    B.tube("glass", 0.094, 0.094, 0.2, 0.205, 0.37, 0, 24);
+    B.ball("glow", P3(0.21, 0.37), 0.008, 0.008, 0.004);
+    B.tube("alu", 0.03, 0.03, 0.04, 0.12, 0.37, 0.11, 12);
+  } else if (K.sight === "holo") {
+    B.prism("alu", [[-0.1, 0.2], [0.35, 0.2], [0.35, 0.29], [-0.1, 0.29]], 0.22, 0, { bevel: 0.015 });
+    for (const s of [-1, 1]) B.prism("alu", [[0.12, 0.28], [0.34, 0.28], [0.34, 0.5], [0.14, 0.5]], 0.025, s * 0.1, { bevel: 0.006 });
+    B.box("alu", 0.12, 0.34, 0.5, 0.53, 0.23);
+    B.box("glass", 0.24, 0.245, 0.29, 0.5, 0.18);
+    B.ring("glow", 0.035, 0.0035, 0.245, 0.39); B.ball("glow", P3(0.245, 0.39), 0.006, 0.006, 0.003);
+  } else if (K.sight === "scope") {
+    for (const u of [-0.15, 0.42]) B.prism("alu", [[u, 0.2], [u + 0.1, 0.2], [u + 0.1, 0.38], [u, 0.38]], 0.12, 0, { bevel: 0.015 });
+    B.tube("alu", 0.06, 0.06, -0.38, 0.68, 0.38, 0, 28);
+    B.tube("alu", 0.06, 0.1, 0.68, 0.86, 0.38, 0, 28);
+    B.tube("alu", 0.1, 0.1, 0.86, 1.02, 0.38, 0, 28);
+    B.tube("alu", 0.078, 0.06, -0.58, -0.38, 0.38, 0, 28);
+    B.tube("rubber", 0.082, 0.082, -0.64, -0.56, 0.38, 0, 28);
+    B.tube("glass", 0.094, 0.094, 1.0, 1.021, 0.38, 0, 24);
+    B.tube("glass", 0.072, 0.072, -0.64, -0.639, 0.38, 0, 24);
+    B.box("alu", 0.12, 0.22, 0.42, 0.5, 0.09); B.tube("alu", 0.045, 0.045, 0.13, 0.21, 0.52, 0, 16);
+    B.box("alu", 0.12, 0.22, 0.34, 0.42, 0.18, 0.04);
+  }
+  // Kimme und Korn, zusammengeklappt
+  B.box("alu", K.hg - 0.12, K.hg - 0.02, 0.19, 0.26, 0.06);
+  return { muzzle: K.barrel + 0.1, hg: (r1 + K.hg) / 2 + 0.05, grip: [[-0.12, -0.12], [-0.31, -0.8]] };
+}
+
+function shotgun(B) {
+  B.prism("steel", [[-0.5, -0.14], [0.78, -0.14], [0.78, 0.13], [0.65, 0.17], [-0.32, 0.17], [-0.5, 0.11]], 0.24, 0, { bevel: 0.03 });
+  B.box("dark", 0.05, 0.42, 0.02, 0.12, 0.01, 0.122);
+  B.box("brass", 0.12, 0.32, 0.04, 0.1, 0.01, 0.116);
+  B.prism("steel", [[-0.05, -0.14], [0.4, -0.14], [0.42, -0.2], [0.36, -0.36], [0.02, -0.37], [-0.04, -0.28]], 0.08, 0, {
+    holes: [[[0.03, -0.17], [0.34, -0.17], [0.37, -0.21], [0.32, -0.32], [0.05, -0.32], [0.02, -0.26]]], bevel: 0.012,
+  });
+  B.prism("steel", [[0.15, -0.14], [0.19, -0.14], [0.18, -0.23], [0.13, -0.3], [0.11, -0.29], [0.15, -0.22]], 0.045, 0, { bevel: 0.008 });
+  // Lauf, Röhrenmagazin, Pumpe aus Holz mit Rillen
+  B.tube("steel", 0.065, 0.06, 0.7, 3.0, 0.05, 0, 24);
+  B.tube("dark", 0.045, 0.045, 3.0, 3.005, 0.05, 0, 16);
+  B.box("steel", 0.8, 2.95, 0.105, 0.13, 0.05);
+  B.ball("brass", P3(2.93, 0.15), 0.018, 0.018, 0.018);
+  B.tube("steel", 0.052, 0.052, 0.7, 2.62, -0.1, 0, 20);
+  B.tube("steel", 0.056, 0.056, 2.62, 2.7, -0.1, 0, 20);
+  B.box("steel", 2.52, 2.62, -0.1, 0.05, 0.06);
+  B.tube("wood", 0.095, 0.095, 1.0, 1.8, -0.06, 0, 26, 1.05, 1);
+  for (let u = 1.06; u < 1.76; u += 0.07) B.tube("dark", 0.098, 0.098, u, u + 0.018, -0.06, 0, 26, 1.05, 1);
+  // Holzschaft mit Pistolengriffhals
+  B.prism("wood", [[-0.48, 0.12], [-0.62, 0.09], [-1.0, 0.06], [-1.68, 0.12], [-1.72, 0.08], [-1.72, -0.5], [-1.6, -0.53], [-1.0, -0.3], [-0.64, -0.36], [-0.5, -0.62], [-0.34, -0.62], [-0.3, -0.36], [-0.1, -0.14], [-0.48, -0.14]], 0.22, 0, { bevel: 0.05 });
+  B.prism("rubber", [[-1.72, 0.1], [-1.8, 0.1], [-1.8, -0.5], [-1.72, -0.5]], 0.23, 0, { bevel: 0.025 });
+  // Ersatzpatronen am Schaft
+  for (let i = 0; i < 4; i++) B.tube("paint", 0.035, 0.035, -1.32 + i * 0.09, -1.08 + i * 0.09, -0.17 + (i % 2) * 0.075, 0.13, 12);
+  return { muzzle: 3.1, hg: 1.4, grip: [[-0.22, -0.18], [-0.42, -0.6]], pump: true };
+}
+
+function pistol(B) {
+  // Schlitten
+  B.prism("steel", [[-0.32, 0.02], [0.95, 0.02], [0.95, 0.19], [0.89, 0.255], [-0.27, 0.255], [-0.32, 0.21]], 0.19, 0, { bevel: 0.022 });
+  for (let i = 0; i < 7; i++) for (const s of [-1, 1]) B.box("dark", -0.27 + i * 0.03, -0.258 + i * 0.03, 0.06, 0.23, 0.006, s * 0.097);
+  B.box("dark", 0.05, 0.33, 0.21, 0.262, 0.1, 0.02);
+  B.box("bare", 0.08, 0.3, 0.215, 0.26, 0.085, 0.02);
+  B.tube("dark", 0.04, 0.04, 0.95, 0.956, 0.12, 0, 16);
+  B.tube("bare", 0.052, 0.052, 0.92, 0.95, 0.12, 0, 16, 1, 1, true);
+  // Kimme, Korn, Leuchtpunkte
+  for (const s of [-1, 1]) B.box("steel", -0.26, -0.18, 0.25, 0.31, 0.05, s * 0.045);
+  B.box("steel", 0.8, 0.87, 0.25, 0.3, 0.035);
+  B.ball("glow", P3(0.835, 0.29, 0), 0.01, 0.01, 0.006);
+  for (const s of [-1, 1]) B.ball("glow", P3(-0.18, 0.29, s * 0.045), 0.009, 0.009, 0.005);
+  // Griffstück aus Polymer
+  B.prism("poly", [[-0.3, -0.1], [0.93, -0.1], [0.93, 0.02], [-0.3, 0.02]], 0.18, 0, { bevel: 0.02 });
+  B.prism("poly", [[0.55, -0.16], [0.93, -0.16], [0.93, -0.1], [0.55, -0.1]], 0.17, 0, { bevel: 0.015 });
+  B.prism("poly", [[0.0, -0.1], [0.42, -0.1], [0.45, -0.17], [0.39, -0.33], [0.04, -0.34], [-0.02, -0.27]], 0.075, 0, {
+    holes: [[[0.05, -0.14], [0.36, -0.14], [0.39, -0.19], [0.34, -0.29], [0.07, -0.29], [0.05, -0.23]]], bevel: 0.012,
+  });
+  B.prism("poly", [[0.0, -0.1], [-0.32, -0.05], [-0.36, -0.1], [-0.33, -0.16], [-0.48, -0.74], [-0.24, -0.78], [-0.07, -0.33], [0.01, -0.27]], 0.19, 0, { bevel: 0.035 });
+  B.prism("poly", [[-0.47, -0.74], [-0.22, -0.78], [-0.21, -0.82], [-0.48, -0.79]], 0.17, 0, { bevel: 0.012 });
+  B.prism("steel", [[0.16, -0.1], [0.2, -0.1], [0.19, -0.2], [0.14, -0.26], [0.12, -0.25], [0.155, -0.19]], 0.045, 0, { bevel: 0.008 });
+  B.tube("steel", 0.02, 0.02, 0.4, 0.43, -0.03, 0.1, 10);
+  return { muzzle: 1.05, grip: [[-0.13, -0.08], [-0.33, -0.72]] };
+}
+
 I.device = function (gun, h, level, trim, rank, display) {
-  const pistol = gun === 1, short = gun === 4, long = gun === 3 || gun === 6;
-  const ink = "0B0E11", graphite = "23292E";
-  const shade = ["2E3338", "3C4846", "4A2E24", "2B3740", "463D30", "363931", "321A1E"][gun - 1];
-  const length = pistol ? 1.27 : short ? 1.87 : long ? 3.04 : 2.56;
-  const w = pistol ? 0.31 : short ? 0.44 : 0.52;
-  const b = new KIT.Batch("Waffe");
-  const g = { batch: b };
-  function part(x, y, z, dx, dy, dz, c, glow, pitch, roll, material) {
-    const p = { name: "Teil", cf: M(C(x, y, z), A(pitch || 0, 0, roll || 0)), size: new THREE.Vector3(dx, dy, dz), color: KIT.col(c), material: glow ? "Neon" : material || "Metal", shape: "Block", transparency: 0 };
-    if (glow) p.glow = 3;
-    g.batch.parts.push(p);
-  }
-  part(0, 0, -length * 0.45, w, 0.32, length, shade);
-  part(0, 0.176, -length * 0.46, w * 0.88, 0.06, length * 0.96, graphite);
-  part(0, -0.181, -length * 0.37, w * 0.91, 0.165, length * 0.77, ink);
-  part(0, -0.446, -0.14, w * 0.87, 0.77, 0.43, "15181C", false, -0.17, 0, "Rubber");
-  part(0, -0.86, -0.076, w, 0.062, 0.41, graphite);
-  part(0, 0.015, 0.066, w * 0.86, 0.235, 0.034, ink);
-  for (const s of [-1, 1]) {
-    for (let i = 1; i <= 5; i++) part(s * w * 0.504, 0.024, -0.045 * i, 0.02, 0.22, 0.022, ink, false, 0.21);
-    part(s * w * 0.35, 0.239, -0.03, 0.062, 0.081, 0.11, ink);
-    part(s * w * 0.35, 0.245, 0.031, 0.034, 0.027, 0.014, h, true);
-    part(s * w * 0.51, -0.034, -length * 0.435, 0.018, 0.036, 0.16, h, true);
-  }
-  if (!pistol) {
-    part(0, -0.032, -length + 0.012, w * 0.83, 0.445, 0.34, ink);
-    part(0, -0.03, -length - 0.25, w * 0.43, 0.21, 0.39, graphite);
-    part(0, -0.12, 0.41, w * 0.87, 0.307, 0.69, ink);
-    part(0, -0.195, 0.73, w, 0.58, 0.164, shade);
-    part(0, -0.496, -0.755, w * 0.68, short ? 0.54 : 0.84, 0.428, graphite, false, 0.13);
-    for (let j = 1; j <= 6; j++) part(0, 0.202, -0.545 - j * 0.115, w * 0.9, 0.078, 0.078, ink);
-    for (let j = 1; j <= 6; j++) part(0, -0.123, -length + 0.22 + 0.102 * j, w * 1.1, 0.327, 0.072, gun === 3 ? "2A1C18" : ink);
-    if (gun === 6 || gun === 5 || gun === 2) {
-      part(0, 0.261, -0.34, 0.354, 0.17, 0.55, graphite);
-      for (const s of [-1, 1]) part(s * 0.204, 0.482, -0.36, 0.063, 0.428, 0.24, ink);
-      part(0, 0.692, -0.36, 0.47, 0.063, 0.24, graphite);
-      part(0, 0.495, -0.35, 0.032, 0.032, 0.026, h, true);
-    } else if (gun === 7) for (const s of [-1, 1]) part(s * 0.269, 0.063, -1.34, 0.03, 0.107, 1.3, h, true);
-  }
-  for (let i = 1; i <= Math.min(5, level); i++) part(-w * 0.505, 0.05, -0.35 - i * 0.045, 0.026, 0.097, 0.022, h, true);
-  if (rank && rank > 0) for (let i = 1; i <= rank; i++) part(0, 0.213, -0.19 - 0.069 * i, w * 0.72, 0.025, 0.033, trim, true);
+  const B = Smith();
+  let info;
+  if (gun === 1) info = pistol(B);
+  else if (gun === 3) info = shotgun(B);
+  else info = rifle(B, gun, KINDS[gun], h, rank > 0 ? trim : null);
+  // Ausbaustufe: kleine Kontrolllampen links am Gehäuse
+  for (let i = 1; i <= Math.min(5, level); i++) B.ball("glow", P3(-0.05 - i * 0.06, gun === 1 ? 0.06 : 0.04, -(gun === 1 ? 0.095 : 0.125)), 0.012, 0.012, 0.006);
   if (!display) {
-    const glove = (x, y, z, s) => {
-      part(x, y, z, 0.475, 0.443, 0.49, "111417", false, 0.13, s * 0.08, "Fabric");
-      for (let i = 0; i <= 2; i++) part(x - 0.205 * s, y + 0.11 - i * 0.102, z - 0.183, 0.19, 0.085, 0.29, "25282B", false, 0.1);
-      part(x + s * 0.11, y - 0.164, z + 0.52, 0.51, 0.49, 0.79, "1E2826", false, 0.26, s * 0.2, "Fabric");
-      part(x + s * 0.12, y - 0.117, z + 0.382, 0.529, 0.495, 0.118, trim || "101315", false, 0.26);
-    };
-    glove(0.03, -0.437, -0.067, 1);
-    if (!pistol) glove(-0.093, -0.375, -length * 0.67, -1);
+    gripHand(B, info.grip[0], info.grip[1], gun === 1 ? 0.1 : 0.1);
+    if (gun !== 1) supportHand(B, info.hg, info.pump ? -0.06 : 0.02, info.pump ? 0.1 : 0.135);
   }
-  const obj = b.build({ shadows: false });
-  obj.matrixAutoUpdate = true;
-  obj.traverse((o) => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; } });
-  obj.userData.muzzle = new THREE.Vector3(0, 0, -length - 0.45);
-  obj.userData.pistol = pistol;
+  const obj = new THREE.Group(), inner = new THREE.Group();
+  obj.add(inner);
+  for (const key in B.parts) {
+    const geo = mergeGeos(B.parts[key]);
+    const mat = gunMat(key, key === "glow" ? h : key === "poly" ? (gun === 1 ? "1A1B1D" : (KINDS[gun] && KINDS[gun].poly) || "17181A") : key === "paint" ? (gun === 3 ? "8A1612" : trim || "6A1A14") : null);
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.castShadow = false; mesh.receiveShadow = false;
+    if (key === "glass") mesh.renderOrder = 2;
+    inner.add(mesh);
+  }
+  // Etwas vom Auge weg nach vorn schieben, damit Schaft und Hände nicht die Sicht verdecken
+  const sc = gun === 1 ? 0.86 : 0.84, shift = gun === 1 ? 0.3 : 0.95;
+  inner.scale.setScalar(sc); inner.position.z = -shift;
+  obj.userData.muzzle = new THREE.Vector3(0, 0.05 * sc, -info.muzzle * sc - shift);
+  obj.userData.pistol = gun === 1;
   return obj;
 };
+
 
 I.bear = function () {
   const b = new KIT.Batch("Flick");

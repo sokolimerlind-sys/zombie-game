@@ -41,10 +41,10 @@
   const composer = new THREE.EffectComposer(renderer, target);
   composer.setPixelRatio(renderer.getPixelRatio());
   composer.addPass(new THREE.RenderPass(scene, camera));
-  const bloom = new THREE.UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.85, 0.6, 0.82);
+  const bloom = new THREE.UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.7, 0.55, 0.9);
   composer.addPass(bloom);
   const grade = new THREE.ShaderPass({
-    uniforms: { tDiffuse: { value: null }, time: { value: 0 }, exposure: { value: 1.25 }, hurt: { value: 0 }, low: { value: 0 }, dead: { value: 0 }, grain: { value: 0.032 }, res: { value: new THREE.Vector2(innerWidth, innerHeight) }, flash: { value: 0 } },
+    uniforms: { tDiffuse: { value: null }, time: { value: 0 }, exposure: { value: 1.45 }, hurt: { value: 0 }, low: { value: 0 }, dead: { value: 0 }, grain: { value: 0.032 }, res: { value: new THREE.Vector2(innerWidth, innerHeight) }, flash: { value: 0 } },
     vertexShader: "varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }",
     fragmentShader: `
       uniform sampler2D tDiffuse; uniform float time, exposure, hurt, low, dead, grain, flash; uniform vec2 res; varying vec2 vUv;
@@ -118,7 +118,7 @@
   const flashLight = new THREE.PointLight(0xffc890, 0, 14, 2); scene.add(flashLight);
   const boomLight = new THREE.PointLight(0x71e4fc, 0, 30, 2); scene.add(boomLight);
   // Taschenlampe mit Lichtmaske und weichem Schatten
-  const torch = new THREE.SpotLight(0xffe2c0, 7.5, 62, 0.62, 0.55, 1.4);
+  const torch = new THREE.SpotLight(0xffe2c0, 2.4, 62, 0.62, 0.6, 1.05);
   torch.map = KIT.cookie;
   torch.castShadow = true;
   torch.shadow.mapSize.set(1024, 1024);
@@ -126,13 +126,16 @@
   torch.shadow.bias = -0.0006; torch.shadow.normalBias = 0.03;
   scene.add(torch, torch.target);
   const bounce = new THREE.PointLight(0x8bb6bd, 0.35, 10, 2); scene.add(bounce);
+  const gunFill = new THREE.PointLight(0xffe6cc, 0.9, 3.2, 2); gunFill.position.set(-0.2, 0.55, -0.7); camera.add(gunFill);
+  const flashSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: KIT.dot, color: new THREE.Color(3, 2.2, 1.2), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
+  flashSprite.visible = false; camera.add(flashSprite);
 
   // Sichtbare Lichtkegel unter den Deckenleuchten
   const coneMat = (color) => new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
     uniforms: { color: { value: color.clone() }, power: { value: 1 }, time: { value: 0 } },
     vertexShader: "varying float vY; varying vec3 vN; varying vec3 vV; varying float vD; void main(){ vY=uv.y; vec4 w=modelMatrix*vec4(position,1.0); vN=normalize(mat3(modelMatrix)*normal); vV=normalize(cameraPosition-w.xyz); vD=length(cameraPosition-w.xyz); gl_Position=projectionMatrix*viewMatrix*w; }",
-    fragmentShader: "uniform vec3 color; uniform float power, time; varying float vY; varying vec3 vN; varying vec3 vV; varying float vD; void main(){ float edge=pow(abs(dot(vN,vV)),2.2); float fall=pow(vY,1.6); float near=smoothstep(1.0,5.0,vD); float far=exp(-vD*0.028); float a=edge*fall*near*far*power*0.07*(0.9+0.1*sin(time*1.3+vD)); gl_FragColor=vec4(color*a,1.0); }",
+    fragmentShader: "uniform vec3 color; uniform float power, time; varying float vY; varying vec3 vN; varying vec3 vV; varying float vD; void main(){ float edge=pow(abs(dot(vN,vV)),2.2); float fall=pow(vY,1.6); float near=smoothstep(1.0,5.0,vD); float far=exp(-vD*0.028); float a=edge*fall*near*far*power*0.16*(0.9+0.1*sin(time*1.3+vD)); gl_FragColor=vec4(color*a,1.0); }",
   });
   const cones = [];
   for (const l of W.lights) if (l.cone) {
@@ -155,7 +158,7 @@
       void main(){ vec3 p=position; p.x+=sin(time*0.11+seed*40.0)*1.5; p.y=mod(p.y - time*(0.05+seed*0.12), 16.0); p.z+=cos(time*0.09+seed*30.0)*1.5;
         p.x=center.x+mod(p.x-center.x+20.0,40.0)-20.0; p.z=center.z+mod(p.z-center.z+20.0,40.0)-20.0;
         vec3 to=p-cameraPosition; float d=length(to); float inBeam=smoothstep(0.86,0.97,dot(to/d,dir))*torch*smoothstep(26.0,2.0,d);
-        vA=0.05+inBeam*0.9; vec4 mv=viewMatrix*vec4(p,1.0); gl_PointSize=(1.0+seed*2.5)*90.0/max(1.0,-mv.z); gl_Position=projectionMatrix*mv; }`,
+        vA=(0.02+inBeam*0.55)*smoothstep(1.5,4.0,d); vec4 mv=viewMatrix*vec4(p,1.0); gl_PointSize=(1.0+seed*2.0)*26.0/max(1.0,-mv.z); gl_Position=projectionMatrix*mv; }`,
     fragmentShader: "uniform sampler2D map; varying float vA; void main(){ float a=texture2D(map,gl_PointCoord).r*vA; gl_FragColor=vec4(vec3(1.0,0.95,0.85)*a,1.0); }",
   });
   const dust = new THREE.Points(dustGeo, dustMat); dust.frustumCulled = false; scene.add(dust);
@@ -209,6 +212,7 @@
 
   // --- Strahlen gegen feste Teile -----------------------------------------
   const gateOpen = (s) => s.gate && W.gates[s.gate - 1].open;
+  I.world.solids = W.solids; I.world.open = gateOpen;
   function raycast(o, delta) {
     const len = delta.length(); if (len < 1e-6) return null;
     let best = Infinity;
@@ -300,7 +304,7 @@
     }
   }
   const sparks = new Particles(500, true);
-  const gore = new Particles(700, false);
+  const gore = new Particles(1600, false);
   const rnd = (a) => (Math.random() - 0.5) * 2 * a;
   function bloodBurst(p, dir, n, big) {
     for (let i = 0; i < n; i++) gore.add(p, V(dir.x * 6 + rnd(5), 2 + Math.random() * 6, dir.z * 6 + rnd(5)), new THREE.Color(0.16 + Math.random() * 0.1, 0.005, 0.005), 0.6 + Math.random() * 0.8, big ? 0.06 + Math.random() * 0.06 : 0.035 + Math.random() * 0.03, 30);
@@ -322,6 +326,12 @@
     scene.add(m); pools.push(m);
     if (pools.length > 40) { const o = pools.shift(); scene.remove(o); o.material.dispose(); }
   }
+  I.fx = {
+    blood: (p, dir, n) => bloodBurst(p, dir, n, true),
+    spurt: (p, dir, k) => { for (let i = 0; i < 3; i++) gore.add(p.clone(), V(dir.x * 5 * k + rnd(1.2), dir.y * 5 * k + 1 + Math.random() * 2, dir.z * 5 * k + rnd(1.2)), new THREE.Color(0.2, 0.006, 0.006), 0.7 + Math.random() * 0.5, 0.04 + Math.random() * 0.04, 30); },
+    drip: (p) => gore.add(p, V(rnd(0.5), -1, rnd(0.5)), new THREE.Color(0.18, 0.005, 0.005), 0.6, 0.035, 30),
+    splat: (p, s) => { bloodPool(p.x, p.z, 0.9 + s * 4); for (let i = 0; i < 6; i++) gore.add(p.clone(), V(rnd(3), 1 + Math.random() * 3, rnd(3)), new THREE.Color(0.18, 0.005, 0.005), 0.5, 0.04, 30); },
+  };
   // Leuchtstrahlen (Schüsse)
   const beams = [];
   function beam(a, b, color, life) {
@@ -393,6 +403,7 @@
     G.phase = "pause"; G.wave = 0; G.untilTime = T + 7;
     for (const a of actors.values()) a.dispose(); actors.clear(); infected.clear();
     for (const f of fallen) f.dispose(); fallen.length = 0;
+    for (const g of I.gibs) scene.remove(g.obj); I.gibs.length = 0;
     G.count = 0; G.remaining = 0; G.total = 0; G.orbs = [];
     G.roll = null; G.nextBoxAt = 0; relocate(1); endDraw();
     resetWindows();
@@ -455,7 +466,7 @@
     if (e.window) { const w = e.window; w.busy = null; e.window = null; e.stage = 0; w.freeAt = T + 1.12; }
   }
   function center(e) { const u = clamp((e.stage - 101) / 154, 0, 1); return V(e.x, 3 + 2.39 * Math.pow(Math.sin(Math.PI * u), 2), e.z); }
-  function damage(e, amount, dir) {
+  function damage(e, amount, dir, opts) {
     if (!infected.has(e.id)) return 0;
     e.hp -= amount;
     if (e.hp > 0) return 0;
@@ -468,7 +479,7 @@
     const a = actors.get(e.id);
     if (a) {
       actors.delete(e.id);
-      a.collapse(dir || V(0, 0, 1));
+      a.collapse(dir || V(0, 0, 1), opts || {});
       fallen.push(a);
       if (fallen.length > 9) fallen.shift().dispose();
       bloodBurst(center(e), dir || V(0, 0, 1), e.kind === 3 ? 60 : 30, true);
@@ -545,15 +556,32 @@
       const k = NAV.nearest(e.x, e.z);
       if (k === null || flow.d[k] < 0) continue;
       const pp = target.p;
+      // Jeder Infizierte hat seine eigene Bahn: seitlicher Versatz, Schlenker, Tempo und kurze Aussetzer
+      if (e.lane === undefined) { e.lane = (Math.random() - 0.5) * 2; e.pace = 0.85 + Math.random() * 0.3; e.sway = 0.6 + Math.random() * 0.9; e.stall = 0; }
       let dx = pp.x - e.x, dz = pp.z - e.z;
       const dist = Math.hypot(dx, dz);
-      const direct = dist < 9 && clear(V(e.x, 1.25, e.z), V(pp.x, 1.25, pp.z));
-      if (!direct) { const st = NAV.points[flow.next[k]]; dx = st.x - e.x; dz = st.z - e.z; }
-      const length = Math.hypot(dx, dz);
-      if (length > 0.01) e.yaw = Math.atan2(-dx, -dz);
+      const direct = dist < 16 && clear(V(e.x, 1.25, e.z), V(pp.x, 1.25, pp.z));
+      if (!direct) {
+        // ein paar Felder vorausschauen, statt Feld für Feld zu laufen
+        if (T > (e.aimT || 0) || e.aimFrom !== k) {
+          let n = k; for (let j = 0; j < 3 && flow.next[n] >= 0 && flow.next[n] !== n; j++) { const nx = flow.next[n]; if (!clear(V(e.x, 1.25, e.z), V(NAV.points[nx].x, 1.25, NAV.points[nx].z))) break; n = nx; }
+          e.aimN = n === k ? flow.next[k] : n; e.aimFrom = k; e.aimT = T + 0.3;
+        }
+        const st = NAV.points[e.aimN]; dx = st.x - e.x; dz = st.z - e.z;
+      }
+      let length = Math.hypot(dx, dz);
+      if (length > 0.01) {
+        const px = -dz / length, pz = dx / length;
+        const weave = (e.lane * 2.2 * clamp((dist - 3) / 10, 0, 1)) + Math.sin(T * e.sway + e.id * 1.7) * (e.kind === 2 ? 0.6 : 1.4);
+        dx += px * weave; dz += pz * weave;
+        length = Math.hypot(dx, dz);
+        e.yaw = Math.atan2(-dx, -dz);
+      }
       if (dist < 3.8 && direct) hurt(e);
-      if (length > 0.04 && (!direct || dist > 2.65)) {
-        const travel = Math.min(e.speed * dt, length);
+      if (e.kind !== 2 && T > e.stall && Math.random() < dt * 0.06) e.stall = T + 0.4 + Math.random() * 0.7;
+      const stalled = T < e.stall && e.kind !== 2 && dist > 8;
+      if (!stalled && length > 0.04 && (!direct || dist > 2.65)) {
+        const travel = Math.min(e.speed * e.pace * dt, length);
         let ax = dx / length * travel, az = dz / length * travel, rx = 0, rz = 0;
         for (const o of infected.values()) {
           if (o === e) continue;
@@ -566,9 +594,13 @@
         }
         const r = Math.hypot(rx, rz);
         if (r > travel * 0.48) { rx *= travel * 0.48 / r; rz *= travel * 0.48 / r; }
-        const nk = NAV.nearest(e.x + ax + rx, e.z + az + rz);
-        const cell = nk !== null && NAV.points[nk];
-        if (cell && Math.abs(cell.x - e.x - ax - rx) < 1 && Math.abs(cell.z - e.z - az - rz) < 1) { ax += rx; az += rz; }
+        const ok = (x, z) => { const nk = NAV.nearest(x, z); const cell = nk !== null && NAV.points[nk]; return cell && Math.abs(cell.x - x) < 1 && Math.abs(cell.z - z) < 1; };
+        if (ok(e.x + ax + rx, e.z + az + rz)) { ax += rx; az += rz; }
+        else if (!ok(e.x + ax, e.z + az)) {
+          // Schlenker würde in die Wand führen: dem Flussfeld folgen
+          const st = NAV.points[flow.next[k]]; const fx = st.x - e.x, fz = st.z - e.z, fl = Math.hypot(fx, fz) || 1;
+          ax = fx / fl * travel; az = fz / fl * travel;
+        }
         e.x += ax; e.z += az;
       }
     }
@@ -583,11 +615,11 @@
     const p = V(e.x, 0, e.z);
     const reach = e.stage > 0 ? 0 : clamp((6.3 - p.distanceTo(origin)) / 2.3, 0, 1) * Math.max(0, Math.sin(T * 5.7 + e.id)) ** 2;
     const q = P.pose(e.id, e.kind, p, e.yaw, T, e.stage, reach);
-    const top = intersection(origin, ray, pos(q.head), 0.655 * k);
+    const top = intersection(origin, ray, pos(q.head).add(up(q.head).multiplyScalar(0.05 * k)), 0.5 * k);
     const tu = up(q.torso);
-    const mid = intersection(origin, ray, pos(q.torso).addScaledVector(tu, 0.29 * k), 0.87 * k);
-    const waist = intersection(origin, ray, pos(q.torso).addScaledVector(tu, -0.62 * k), 0.78 * k);
-    const legs = intersection(origin, ray, pos(q.body).sub(V(0, 1.81 * k, 0)), 1.04 * k);
+    const mid = intersection(origin, ray, pos(q.torso).addScaledVector(tu, 0.85 * k), 0.66 * k);
+    const waist = intersection(origin, ray, pos(q.torso).addScaledVector(tu, 0.2 * k), 0.58 * k);
+    const legs = Math.min(intersection(origin, ray, pos(q.body).sub(V(0, 0.9 * k, 0)), 0.62 * k), intersection(origin, ray, pos(q.body).sub(V(0, 2.0 * k, 0)), 0.6 * k));
     const normal = Math.min(mid, waist, legs);
     if (top < normal) return [top, true];
     return [normal, false];
@@ -611,7 +643,7 @@
     let cash = 0;
     const jumps = [];
     if (targetE) {
-      cash += damage(targetE, direct, dir);
+      cash += damage(targetE, direct, dir, { head: critical_, power: S.gun === 3 ? 2.2 : S.gun === 6 ? 1.8 : S.gun === 1 || S.gun === 4 ? 0.9 : 1.3 });
       if (S.gun === 2 || S.gun === 3 || S.gun === 7) {
         const source = center(targetE);
         for (const e of [...infected.values()]) {
@@ -686,7 +718,7 @@
       let cash = 0, hits = 0;
       for (const e of [...infected.values()]) {
         const off = center(e).sub(o.pos);
-        if (off.length() < 13 && clear(o.pos, center(e))) { hits++; cash += damage(e, Math.floor(150 * P.power(S.level)), off.length() > 0.01 ? off.normalize() : V(0, 1, 0)); }
+        if (off.length() < 13 && clear(o.pos, center(e))) { hits++; cash += damage(e, Math.floor(150 * P.power(S.level)), off.length() > 0.01 ? off.normalize() : V(0, 1, 0), { blast: true, power: 2.5 }); }
       }
       const ice = new THREE.Color(0.44, 0.89, 0.99);
       puff(o.pos, ice, 1, 0.32, 19); puff(o.pos, new THREE.Color(1, 1, 1), 1, 0.42, 26);
@@ -936,7 +968,7 @@
       const k = on ? 1 : 0.08;
       f.light.power = f.light.base * k * (1 - 0.6 * dim); f.mat.color.setScalar(k);
     }
-    for (const a of W.alarms) a.power = a.base * (1.05 + 0.68 * Math.sin(3 * T)) * (1 + dim * 0.8);
+    for (const a of W.alarms) a.power = a.base * (0.45 + 0.3 * Math.sin(3 * T)) * (1 + dim * 1.6);
     W.sparks.forEach((s) => {
       const spark = Math.sin(T * 1.72 + s.i * 3.86) > 0.954;
       s.light.power = spark ? 1.65 : 0.03; s.mat.color.setScalar(spark ? 1 : 0.12);
@@ -960,7 +992,7 @@
       const l = slot.src;
       if (!l) { slot.l.intensity = 0; continue; }
       slot.l.position.copy(l.pos); slot.l.color.copy(l.color);
-      slot.l.distance = l.range * (l.spot ? 1.25 : 1.5); slot.l.intensity = l.power * (l.spot ? 4.2 : 3.2);
+      slot.l.distance = l.range * (l.spot ? 1.55 : 1.4); slot.l.intensity = l.power * (l.spot ? 7.5 : 3.0);
     }
   }
 
@@ -975,9 +1007,12 @@
   const torchAim = new THREE.Quaternion();
   const tmpQ = new THREE.Quaternion();
 
+  let perfN = 0, perfT = 0, ratio = renderer.getPixelRatio();
   function frame(now) {
     requestAnimationFrame(frame);
-    let dt = Math.min(0.05, (now - last) / 1000); last = now;
+    const raw = (now - last) / 1000;
+    let dt = Math.min(0.05, raw); last = now;
+    if (!window.__test) { perfN++; perfT += raw; if (perfT > 2.5) { const ms = perfT / perfN * 1000; if (ms > 24 && ratio > 0.6) { ratio = Math.max(0.6, ratio - 0.2); renderer.setPixelRatio(ratio); composer.setPixelRatio(ratio); composer.setSize(innerWidth, innerHeight); bloom.resolution.set(innerWidth * ratio, innerHeight * ratio); } perfN = 0; perfT = 0; } }
     if (paused) dt = 0;
     tick(dt, now);
     composer.render();
@@ -1033,6 +1068,7 @@
       if (G.phase === "fight" && T > e.groan) { e.groan = T + (e.kind === 2 ? 2 : 3.5) + Math.random() * 5; if (d < 45) SFX.groan(V(e.x, 5, e.z), e.kind); }
     }
     for (let i = fallen.length - 1; i >= 0; i--) if (fallen[i].fall(dt)) { fallen[i].dispose(); fallen.splice(i, 1); }
+    I.updateGibs(scene, dt);
     $("boss").classList.toggle("on", !!boss);
     if (boss) $("bossBar").style.width = 100 * boss.hp / boss.max + "%";
     SFX.tension(play && G.phase === "fight" ? clamp((25 - closest) / 20, 0, 1) : 0);
@@ -1074,13 +1110,13 @@
     torch.target.updateMatrixWorld();
     const battery = 0.94 + 0.06 * Math.sin(T * 0.7) * Math.sin(T * 2.3);
     const torchFlick = Math.sin(T * 0.13) > 0.985 ? (Math.sin(T * 70) > 0 ? 0.2 : 1) : 1;
-    torch.intensity = (play && lightOn) ? 7.5 * battery * torchFlick : 0;
+    torch.intensity = (play && lightOn) ? 2.4 * battery * torchFlick : 0;
     bounce.position.copy(camera.position);
     bounce.intensity = play ? (lightOn ? 0.35 : 0.15) : 0.9;
     dustMat.uniforms.time.value = now / 1000;
     dustMat.uniforms.center.value.copy(camera.position);
     dustMat.uniforms.dir.value.set(0, 0, -1).applyQuaternion(torchAim);
-    dustMat.uniforms.torch.value = torch.intensity / 7.5;
+    dustMat.uniforms.torch.value = torch.intensity / 2.4;
 
     // Waffe in der Hand
     if (play) {
@@ -1100,6 +1136,7 @@
       device.visible = true;
     } else if (device) device.visible = false;
     muzzleT *= Math.exp(-dt * 30);
+    if (device && muzzleT > 0.15) { flashSprite.visible = true; flashSprite.position.copy(device.position).add(device.userData.muzzle.clone().applyEuler(device.rotation)); flashSprite.scale.setScalar(0.5 + muzzleT * 0.6); flashSprite.material.rotation = Math.random() * 6; flashSprite.material.color.copy(KIT.col(P.guns[S.gun - 1].color)).multiplyScalar(3.5); } else flashSprite.visible = false;
     flashLight.intensity = muzzleT * 9;
     boom *= Math.exp(-dt * 5);
     boomLight.intensity = boom * 14;
@@ -1146,7 +1183,6 @@
       $("heat").style.width = S.heat + "%";
       $("hpBar").style.width = (100 * S.hp / S.max) + "%";
       $("hpText").textContent = Math.ceil(S.hp) + " / " + S.max;
-      drawRadar();
     }
     if (T > noteTimer) $("note").classList.remove("on");
     if (T > dmgTimer) $("dmg").classList.remove("on");
@@ -1159,23 +1195,6 @@
     grade.uniforms.flash.value = muzzleT * 0.05 + boom * 0.2;
   }
 
-  // Radar mit Gegnern und der Kiste
-  const radar = $("radar").getContext("2d");
-  function drawRadar() {
-    const g = radar, R = 70;
-    g.clearRect(0, 0, 140, 140);
-    g.save(); g.translate(R, R);
-    g.beginPath(); g.arc(0, 0, R - 2, 0, 7); g.fillStyle = "rgba(6,9,11,0.72)"; g.fill();
-    g.strokeStyle = "rgba(162,192,180,0.25)"; g.lineWidth = 1; g.stroke();
-    g.beginPath(); g.moveTo(-R, 0); g.lineTo(R, 0); g.moveTo(0, -R); g.lineTo(0, R); g.stroke();
-    const rel = (x, z) => { const dx = x - player.p.x, dz = z - player.p.z, c = Math.cos(player.yaw), s = Math.sin(player.yaw); let rx = dx * c - dz * s, rz = dx * s + dz * c; rx *= 1.35; rz *= 1.35; const f = Math.max(1, Math.hypot(rx, rz) / (R - 8)); return [rx / f, rz / f]; };
-    for (const e of infected.values()) { const [x, y] = rel(e.x, e.z); g.fillStyle = e.kind === 3 ? "#cb90ff" : e.kind === 2 ? "#ffcb72" : "#ff4a3a"; g.beginPath(); g.arc(x, y, e.kind === 3 ? 5 : 3, 0, 7); g.fill(); }
-    const b = P.boxes[G.boxIndex - 1]; const [bx, by] = rel(b.x, b.z);
-    g.save(); g.translate(bx, by); g.rotate(Math.PI / 4); g.fillStyle = "#ffcb72"; g.fillRect(-4, -4, 8, 8); g.restore();
-    g.fillStyle = "#e8f2ee"; g.beginPath(); g.moveTo(0, -6); g.lineTo(4, 4); g.lineTo(-4, 4); g.fill();
-    g.restore();
-  }
-
   addEventListener("resize", () => {
     renderer.setSize(innerWidth, innerHeight, false);
     composer.setSize(innerWidth, innerHeight);
@@ -1183,5 +1202,5 @@
     grade.uniforms.res.value.set(innerWidth, innerHeight);
   });
   requestAnimationFrame(frame);
-  window.__game = { sim: (sec) => { let n = performance.now(); for (let i = 0; i < sec / 0.05; i++) { n += 50; tick(0.05, n); } }, look: (x, z, yaw, pitch) => { player.p.set(x, 0, z); player.yaw = yaw; player.pitch = pitch || 0; }, fire: (on) => { held = on; }, G, S, player, W, camera, scene, renderer, start, T: () => T, infected, emit, trigger: () => holdTarget && trigger(holdTarget) };
+  window.__game = { sim: (sec) => { let n = performance.now(); for (let i = 0; i < sec / 0.05; i++) { n += 50; tick(0.05, n); } }, look: (x, z, yaw, pitch) => { player.p.set(x, 0, z); player.yaw = yaw; player.pitch = pitch || 0; }, fire: (on) => { held = on; }, G, S, player, W, camera, scene, renderer, start, T: () => T, infected, emit, castOrb, trigger: () => holdTarget && trigger(holdTarget) };
 })();

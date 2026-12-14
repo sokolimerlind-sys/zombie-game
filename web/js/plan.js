@@ -96,6 +96,6 @@ P.pose = function (id, kind, p, yaw, tm, stage, attack) {
   if (u < 0.75) height = k * (2.88 + 0.102 * Math.abs(swing) - lunge * 0.09) + 2.39 * climb;
   const body = M(C(p.x, height, p.z), A(0, yaw, 0));
   const torso = M(body, A(bend, 0.128 * swing + 0.31 * climb * tilt, 0.107 * swing + (0.074 - 0.2 * climb) * tilt));
-  const head = M(torso, C(0, 1.49 * k, -0.128 * k), A(-bend * 0.69 + 0.079 * Math.cos(t) + jerk * 0.24, 0.09 * swing - 0.19 * jerk, tilt * (0.174 + 0.105 * swing - 0.27 * jerk)));
+  const head = M(torso, C(0, 1.86 * k, -0.08 * k), A(-bend * 0.69 + 0.079 * Math.cos(t) + jerk * 0.24, 0.09 * swing - 0.19 * jerk, tilt * (0.174 + 0.105 * swing - 0.27 * jerk)));
   return { torso, head, body, t, swing, vault, slam, u };
 };

@@ -46,9 +46,7 @@ canvas#view{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:c
 #wave.flash #waveNum{animation:wflash 2.4s ease-out}
 @keyframes wflash{0%{color:#fff;text-shadow:0 0 40px #ff2a1a}25%{color:#ff3a2a}100%{color:#8d0c08}}
 #waveInfo{font:600 15px "Barlow Condensed",sans-serif;color:#c9b7b2;margin-top:4px;letter-spacing:.03em}
-#radarBox{position:absolute;right:clamp(12px,2.5vw,28px);top:clamp(12px,2.5vw,26px);text-align:center}
-#radar{display:block;width:140px;height:140px}
-#room{font:700 14px "Barlow Condensed",sans-serif;margin-top:4px;text-shadow:0 0 6px #000}
+#room{position:absolute;right:clamp(14px,2.5vw,30px);top:clamp(14px,2.5vw,28px);font:600 15px "Barlow Condensed",sans-serif;letter-spacing:.18em;text-transform:uppercase;opacity:.75;text-shadow:0 0 8px #000}
 #stats{position:absolute;left:clamp(14px,3vw,34px);bottom:clamp(14px,3vw,30px);width:min(290px,42vw)}
 #credits{font:700 34px/1 "Barlow Condensed",sans-serif;color:var(--gold);text-shadow:0 0 12px rgba(255,180,80,.35)}
 #credits::after{content:" CR";font-size:18px;color:#a8875a}
@@ -93,7 +91,7 @@ canvas#view{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:c
 #pause.on{display:grid}
 #pause p{font:700 30px "Barlow Condensed",sans-serif;text-align:center}
 #pause span{display:block;font:500 16px "Barlow",sans-serif;color:var(--dim)}
-@media (max-width:640px){#radar{width:100px;height:100px}#note{white-space:normal;width:90vw}#hint{white-space:normal;width:90vw;text-align:center}}
+@media (max-width:640px){#note{white-space:normal;width:90vw}#hint{white-space:normal;width:90vw;text-align:center}}
 @media (prefers-reduced-motion:reduce){#wave.flash #waveNum,#money.pop{animation:none}}
 </style>
 </head>
@@ -124,9 +122,9 @@ canvas#view{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:c
 </section>
 
 <div id="hud">
+  <div id="room"></div>
   <div id="wave"><div id="waveNum">1</div><div id="waveInfo"></div></div>
   <div id="boss"><p>DER PFÖRTNER</p><div class="bar"><i id="bossBar"></i></div></div>
-  <div id="radarBox"><canvas id="radar" width="140" height="140"></canvas><div id="room"></div></div>
   <div id="stats"><div id="credits">100</div><div class="bar"><i id="hpBar"></i></div><div id="hpText"></div><div id="perks"></div></div>
   <div id="gear"><div id="weapon"></div><div id="level"></div><div class="bar"><i id="heat"></i></div><div id="thermal"></div><div id="orbs"></div></div>
   <div id="cross"><i></i><i></i><i></i><i></i></div>
@@ -149,6 +147,7 @@ canvas#view{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:c
 <script src="js/plan.js"></script>
 <script src="js/kit.js"></script>
 <script src="js/map.js"></script>
+<script src="js/humans.js"></script>
 <script src="js/actors.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/game.js"></script>
