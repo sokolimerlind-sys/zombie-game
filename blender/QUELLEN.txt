@@ -15,4 +15,9 @@ Eigene Arbeit (dieses Projekt): Zombie-Verformung, Kleidung, Materialien
 Ausführen: Blender 5.x (oder Python-Modul bpy 5.3)
   python zombie.py -- out    -> out/zombie.blend
   python render.py           -> out/voll.png, out/gesicht.png
-Die MakeHuman-Dateien vorher nach MH (Pfad oben im Skript) laden.
+Die MakeHuman-Dateien liegen in blender/makehuman/.
+
+Ordnerstruktur (seit Übergabe):
+  blender/makehuman/   die oben genannten MakeHuman-Dateien (CC0), Targets in t/
+  blender/szenen/      zombie.blend, flur.blend (Ausgaben der Skripte)
+  Aufruf aus dem Repo-Hauptordner: python blender/zombie.py ; python blender/flur.py

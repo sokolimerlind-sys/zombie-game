@@ -1,10 +1,11 @@
 # Baut einen realistischen Zombie aus dem MakeHuman-Basismesh (CC0):
 # Körperform (Targets), Skelett (163 Knochen), Gewichte, Kleidung, Materialien, Pose, Render.
 import bpy, bmesh, json, math, random, sys, os
+HIER = os.path.dirname(os.path.abspath(__file__)) if '__file__' in globals() else os.path.join(os.getcwd(), 'blender')
 from mathutils import Vector, Matrix, Euler
 
-MH = '/tmp/claude-0/s/131356298711/scratchpad/mh'
-OUT = sys.argv[sys.argv.index('--')+1] if '--' in sys.argv else '/tmp/claude-0/s/131356298711/scratchpad/bl/out'
+MH = os.path.join(HIER, 'makehuman')
+OUT = sys.argv[sys.argv.index('--')+1] if '--' in sys.argv else os.path.join(HIER, 'szenen')
 os.makedirs(OUT, exist_ok=True)
 random.seed(13)
 bpy.ops.wm.read_factory_settings(use_empty=True)

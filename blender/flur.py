@@ -1,9 +1,10 @@
 # Beispielszene: verlassener Krankenhausflur mit CC0-Texturen (ambientCG) und dem Zombie
 import bpy, math, random, os
+HIER = os.path.dirname(os.path.abspath(__file__)) if '__file__' in globals() else os.path.join(os.getcwd(), 'blender')
 from mathutils import Vector, Euler
 random.seed(7)
-TEX = '/home/user/zombie-game/assets/texturen'
-OUT = '/tmp/claude-0/s/131356298711/scratchpad/bl/out'
+TEX = os.path.join(HIER, '..', 'assets', 'texturen')
+OUT = os.path.join(HIER, 'szenen')
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
 L = 18.0; W = 2.8; H = 2.9   # Länge, Breite, Höhe in Metern

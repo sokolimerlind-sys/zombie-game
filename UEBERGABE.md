@@ -1,0 +1,155 @@
+# Übergabe: NACHTSCHICHT 4.0 – THE BLACKOUT
+
+Diese Datei fasst den Stand des Projekts zusammen, damit ein anderer Assistent
+(oder Mensch) nahtlos weitermachen kann. Sprache des Auftraggebers: **Deutsch**.
+
+- Repository: https://github.com/sokolimerlind-sys/zombie-game
+- Arbeits-Branch: **`claude/threejs-port`** (alles Aktuelle liegt hier, nicht auf `main`)
+- ZIP des Branches: https://github.com/sokolimerlind-sys/zombie-game/archive/refs/heads/claude/threejs-port.zip
+
+---
+
+## 1. Was das Spiel ist
+
+Ein Wellen-Überlebensspiel im Stil „Zombies-Modus“ (eigene Welt, keine fremden
+Figuren/Marken): Spieler verteidigen eine verlassene Klinik („Klinik 13“) gegen
+Wellen von Infizierten, kaufen Waffen, öffnen Räume, reparieren Barrikaden.
+Plattform: **Roblox** (Luau). Eine ältere Web-Version (Three.js) liegt in `web/`.
+
+## 2. Ordnerstruktur
+
+| Pfad | Inhalt |
+|---|---|
+| `roblox/Plan.luau` | Einstellungen: Waffen, Wellen, Grafikstufen, Spuk, Sound-IDs |
+| `roblox/Regie.luau` | Grafikstufen LOW–ULTRA, Gewitter/Blitze, Spuk-Ereignisse, Vorhänge, Musik-Schleifen, `R.play` mit Ersatz-Sounds |
+| `roblox/Infizierte.luau` | Zombie-Körper (Parts/Ellipsoide), prozedurale Animation über `P.pose`, Ragdolls, Waffenmodelle |
+| `roblox/Dienst.luau` | Server: Wellen, Treffer, Kriecher, Horror-Regisseur |
+| `roblox/Visite.luau` | Client: Menü, HUD, Einstellungen, Kamera, Effekte |
+| `roblox/Kasse.luau`, `Wege.luau` | Speicherstand (DataStore), Wegfindung |
+| `roblox/map.luau` | **Lune-Build-Skript**: baut die komplette Karte und schreibt `Nachtschicht-4-Blackout.rbxl/.rbxlx` |
+| `roblox/paths.luau joint.luau pulse.luau gui.luau boss.luau spuk.luau` | Lune-Tests (alle grün beim letzten Build) |
+| `roblox/BLACKOUT.txt` | Änderungsprotokoll + Einschränkungen der Version 4.0 |
+| `roblox/Nachtschicht-4-Blackout.rbxl` | Spielbare Datei, in Roblox Studio öffnen |
+| `blender/` | Neue realistische Grafik-Pipeline (siehe 4.) |
+| `assets/texturen/` | PBR-Texturen (ambientCG, CC0), Liste in `LIZENZEN.txt` |
+| `Vorschau/` | Vorschaubilder (Blackout-Galerie, Zombie-Modell, Flur) |
+
+In Studio: `Plan`, `Regie`, `Infizierte` → ReplicatedStorage;
+`Dienst`, `Kasse`, `Wege` → ServerScriptService; `Visite` → StarterPlayerScripts.
+
+### Bauen / Testen
+- Lune 0.11.x installieren (https://github.com/lune-org/lune/releases)
+- `cd roblox && lune run map` → erzeugt die `.rbxl`
+- Tests: `lune run paths`, `joint`, `pulse`, `gui`, `boss`, `spuk`
+
+## 3. Aktueller Auftrag (vom Nutzer)
+
+„AAA-Upgrade“ auf realistische Optik und Sound, **alle Spielmechaniken bleiben**:
+1. Fotorealistische Menschen und Zombies (anatomisch korrekt, 5 Finger,
+   Kleidung, Haar-Karten), getrennte Typen: Ärzte, Pflege, Patienten,
+   Sicherheitsdienst, Besucher. Skinned Meshes mit Knochen und Gewichten.
+2. Animationen wie Motion-Capture: IK, Fußplatzierung, Klettern,
+   Bretter aus Barrikaden reißen, Übergang in Ragdoll.
+3. PBR-Materialien (SurfaceAppearance, MeshParts, Normal/Roughness/Metalness).
+4. Krankenhausbereiche: Notaufnahme, OP, Intensiv, Patientenzimmer, Leichenhalle,
+   Untersuchung, Wartungsgänge, Keller, Treppenhäuser, Pausenräume.
+   Kino-Licht: flackernde Neonröhren, Mond, rotes Notlicht, Staub, Nebel, Regen, Stromausfall, Taschenlampe.
+5. Sound: lizenzierte Stimmaufnahmen (Atmen, Flüstern, Stöhnen, Schreie), jeder
+   Gegnertyp eigene Sounds, 3D-Raumklang mit Verdeckung und Hall pro Raum,
+   Ambience/Foley (Schritte je Untergrund), dynamische Musik,
+   Lautstärkeregler Master/Musik/Ambient/Gegner/Stimmen/SFX/UI.
+6. Leistung: LOD, Culling, Pooling, Stufen LOW–ULTRA, Ziel 60 FPS.
+7. **Erst eine Beispielszene** (Flur + 1 Zombie + Licht + Sound), dann aufs ganze Spiel übertragen.
+
+### Harte Regeln des Nutzers
+- **Nur Assets mit passenden Nutzungsrechten**, Herkunft und Lizenz jeder externen Datei dokumentieren.
+- **Keine Roblox-Asset-IDs erfinden.** Keine aus kommerziellen Spielen extrahierten Dateien.
+- Roblox-Inhaltsrichtlinien einhalten (Gore im erlaubten Rahmen).
+- Klar trennen: umgesetzt / getestet / nur vorgeschlagen.
+- Der Nutzer ist oft am Handy: **nach jedem fertigen Stand Vorschaubilder schicken.**
+- API-Schlüssel nie im Chat einfügen lassen.
+
+## 4. Blender-Pipeline (neu, Stand jetzt)
+
+Läuft mit Blender 5.x oder dem Python-Modul `bpy` 5.3 (CPU, Cycles).
+
+- `blender/makehuman/`: MakeHuman-1.x-Basismesh, Skelett (163 Knochen), Gewichte, Körper-Targets, alles **CC0** (siehe `LICENSE.md` dort und `blender/QUELLEN.txt`).
+- `blender/zombie.py` baut den Zombie:
+  - Körper aus dem Basismesh (alter, abgemagerter Mann), eingefallene Wangen und Augenhöhlen;
+  - Armature aus `default.mhskel` mit Gewichten aus `default_weights.mhw`;
+  - zerrissener Kittel und Hose, die mitverformt werden;
+  - prozedurale Materialien (Haut mit Adern/Poren/Blut, Stoff mit Dreck/Blut);
+  - Pose mit vorgestreckten Armen;
+  - Ausgabe `blender/szenen/zombie.blend` (13 886 Vertices, 163 Knochen).
+  - Aufruf: `python blender/zombie.py` (mit bpy) oder `blender -b -P blender/zombie.py`.
+- `blender/render.py` rendert `voll.png` und `gesicht.png` vom Zombie (Studio-Licht).
+- `blender/flur.py` baut die Beispielszene „Krankenhausflur“:
+  - 18 m Flur mit ambientCG-Texturen (Fliesen, Putz, Beton, Rost, Stoff);
+  - nasse Pfützen über eine Roughness-Maske;
+  - 4 Neonleuchten (an, schwach, kaputt), rotes Notlicht, Mondfenster;
+  - Rohre, Handläufe, Türen, Liege, Papiere, Deckenloch, Volumen-Nebel;
+  - der Zombie wird aus `zombie.blend` angehängt.
+  - Renders: `Vorschau/Flur/flur-weit.png`, `flur-zombie-nah.png`.
+  - Steuerung über Umgebungsvariablen `SAMPLES`, `EXPO`, `SHOTS=weit,nah`.
+
+### Bekannte Schwächen / nächste Grafik-Schritte
+- Zombie: keine Haare (Haar-Karten fehlen), Zähne nicht sichtbar, Kittel könnte lockerer fallen.
+- Materialien sind **prozedural** → für Roblox müssen sie gebacken werden:
+  - Texturen Color/Normal/Roughness, max. 1024×1024;
+  - danach MeshPart + SurfaceAppearance.
+- Polygonzahl pro MeshPart muss unter ca. 20 000 Dreiecken bleiben; LOD-Stufen anlegen.
+- Export: FBX mit Armature (Skinned Mesh) für den Roblox-3D-Importer bzw. die Open-Cloud-Assets-API.
+- In der Flur-Szene: Liege zu klotzig, hängende Deckenplatte wirkt unnatürlich, Tür nur angedeutet.
+- Weitere Figuren (Arzt, Pflegekraft, Wachmann, Besucher): gleiche Pipeline, andere Targets und Kleidung.
+- **Realistische Erwartung:** Roblox rendert in Echtzeit. Das Ergebnis im Spiel wird
+  deutlich schlichter als die Cycles-Renderings:
+  - Nebel nur global oder über Partikel;
+  - weniger indirektes Licht und Spiegelungen;
+  - kein Subsurface-Scattering.
+
+## 5. Sound (noch nicht begonnen)
+
+Plan:
+- **Ambience, Drones, Regen, Netzbrummen, Donner und Musik** selbst synthetisieren (z. B. Python/numpy oder REAPER). Das ist eigene Arbeit, also lizenzfrei.
+- **Stimmen** aus lizenzierten Quellen beziehen, Lizenz pro Datei notieren:
+  - Freesound: nur CC0 oder CC-BY, mit Namensnennung;
+  - Sonniss GDC Bundle;
+  - Roblox Creator Store.
+- **In Roblox:**
+  - SoundGroups Master/Musik/Ambient/Gegner/Stimmen/SFX/UI mit Reglern im Einstellungsmenü;
+  - Hall pro Raum über `SoundService.AmbientReverb` oder Reverb-Effekte je Raum-Zone;
+  - Verdeckung über Raycast zwischen Spieler und Quelle, dann Equalizer-/Lowpass-Effekt.
+
+## 6. Upload nach Roblox (offen, wartet auf den Nutzer)
+
+Gewählter Weg: **Roblox Open Cloud API** (Assets-API, `https://apis.roblox.com/assets/v1/assets`).
+
+Der Nutzer muss Folgendes besorgen:
+- einen API-Schlüssel mit Berechtigung **Assets: Read + Write**;
+- seine **Roblox-Nutzer-ID** (als Creator).
+
+Den Schlüssel nie in einen Chat kopieren. Er wird lokal gesetzt, etwa als Umgebungsvariable
+`ROBLOX_API_KEY`, und im Header `x-api-key` gesendet.
+
+Alternative ohne API: Der Nutzer importiert die FBX-Dateien selbst in Roblox Studio
+(Avatar-Tab → 3D-Importer bzw. „Import 3D“) und trägt die erhaltenen IDs in `Plan.luau` ein.
+
+Danach:
+- `Infizierte.luau` so erweitern, dass es das Skinned-Mesh-Modell lädt und die Knochen
+  per `Bone.Transform` animiert;
+- die bisherigen Part-Zombies als Rückfallebene behalten.
+
+## 7. Verlauf (Commits auf `claude/threejs-port`, neueste zuerst)
+
+- Beispielszene Krankenhausflur (Blender, PBR-Texturen, Zombie, Licht, Nebel)
+- Blender-Pipeline: realistischer Zombie aus MakeHuman (CC0), 163 Knochen
+- 4.0 „The Blackout“:
+  - Licht: Future-Licht, Lichtkegel, Gewitter;
+  - Spiel: Spuk-Regie, Kriecher-Gegner, Schrittphase nach Strecke, Trefferzucken;
+  - Menü und Gefühl: Einstellungsmenü, Herzschlag;
+  - Paket: Doku, ZIP.
+- Version 4:
+  - Spielablauf: Hauptmenü, Nachladen, Messer, Power-ups;
+  - Optik: Gore, Blutspuren, Schatten an allen Lampen, Dunst, Staub;
+  - Fortschritt: Bestenlisten, Skins nur für Robux.
+- Roblox-Port der Web-Version; Web-Version mit Three.js

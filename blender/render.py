@@ -1,6 +1,7 @@
 import bpy, math, sys, os
+HIER = os.path.dirname(os.path.abspath(__file__)) if '__file__' in globals() else os.path.join(os.getcwd(), 'blender')
 from mathutils import Vector
-OUT='/tmp/claude-0/s/131356298711/scratchpad/bl/out'
+OUT = os.path.join(HIER, 'szenen')
 bpy.ops.wm.open_mainfile(filepath=OUT+'/zombie.blend')
 sc=bpy.context.scene
 sc.render.engine='CYCLES'; sc.cycles.device='CPU'
