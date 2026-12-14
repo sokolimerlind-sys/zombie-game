@@ -272,6 +272,34 @@ local function pipe(p,a,b,r,h,m)
  return box(p,"Rohr",C.lookAt((a+b)*.5,b)*C.Angles(0,math.pi/2,0),len,r*2,r*2,h,m or "Metal",false,"Cylinder")
 end
 
+-- Brandherd: Flammen, Rauch und flackerndes Feuerlicht (Regie steuert Flackern und Menge je Grafikstufe)
+local BURN={NOTAUFNAHME=true,INTENSIV=true,DIAGNOSTIK=true,PATIENTENZIMMER=true,PAUSENRAUM=true,KELLER=true}
+local function fire(p,cf,k)
+ local o=box(p,"Brandherd",cf*C.new(0,.6*k,0),1.6*k,1.2*k,1.6*k,"FF8A2A","SmoothPlastic")
+ o.Transparency=1 o.CastShadow=false
+ local kp=rb.NumberSequenceKeypoint.new
+ new("ParticleEmitter",o,"Flammen",{Texture="rbxasset://textures/particles/fire_main.dds",Rate=42*k,Lifetime=rb.NumberRange.new(.45,.9),
+  Speed=rb.NumberRange.new(4*k,7.5*k),SpreadAngle=V2(16,16),Acceleration=V(0,4,0),LightEmission=1,LightInfluence=0,ZOffset=.5,
+  Size=rb.NumberSequence.new({kp(0,2.2*k),kp(.45,3.4*k),kp(1,.6*k)}),
+  Transparency=rb.NumberSequence.new({kp(0,.35),kp(.6,.45),kp(1,1)}),
+  Color=rb.ColorSequence.new({rb.ColorSequenceKeypoint.new(0,col("FFE6A0")),rb.ColorSequenceKeypoint.new(.4,col("FF9A30")),rb.ColorSequenceKeypoint.new(1,col("C2381A"))}),
+  RotSpeed=rb.NumberRange.new(-40,40),Rotation=rb.NumberRange.new(0,360)})
+ new("ParticleEmitter",o,"Rauch",{Texture="rbxasset://textures/particles/smoke_main.dds",Rate=7*k,Lifetime=rb.NumberRange.new(4,7),
+  Speed=rb.NumberRange.new(2,3.5),SpreadAngle=V2(18,18),Acceleration=V(.6,.8,0),LightInfluence=.8,
+  Size=rb.NumberSequence.new({kp(0,2*k),kp(1,9*k)}),Transparency=rb.NumberSequence.new({kp(0,.55),kp(1,1)}),
+  Color=rb.ColorSequence.new(col("1E1C1A")),RotSpeed=rb.NumberRange.new(-15,15),Rotation=rb.NumberRange.new(0,360)})
+ local l=new("PointLight",o,"Feuerlicht",{Color=col("FF8A3A"),Brightness=2.6*k,Range=20+10*k,Shadows=true})
+ l:SetAttribute("Feuer",true) l:SetAttribute("Rang",2)
+ local scorch=rod(p,"Brandfleck",cf*C.new(0,.012,0),2.6*k,.02,"0B0807","Slate")
+ scorch.Transparency=.1
+ -- Löschwasser: spiegelnde Lachen rund um den Brand
+ for n=1,3 do
+  local w=rod(p,"Pfütze",cf*at(rng(-40,40)*.1*k,.009,rng(-40,40)*.1*k),rng(14,30)/10,.02,"0D1A22","Glass")
+  w.Transparency=.3 w.Reflectance=.42
+ end
+ return o
+end
+
 -- 05 PATIENTENZIMMER: zwei Reihen mit je drei Betten, Vorhänge, Nachttische, Fernseher, warmes Licht
 local function patientRoom(p,f,c)
  for _,row in {22,-2} do
@@ -496,6 +524,8 @@ local function service(p,f,c)
   Speed=rb.NumberRange.new(1.5,3),SpreadAngle=V2(25,25),Size=rb.NumberSequence.new(1.2,4),
   Transparency=rb.NumberSequence.new({rb.NumberSequenceKeypoint.new(0,.75),rb.NumberSequenceKeypoint.new(1,1)}),Color=rb.ColorSequence.new(col("B8C4C8")),EmissionDirection=E.NormalId.Bottom})
  sign(p,f*at(-29.2,11,-14,90),12,2,"WARTUNG  /  NUR FÜR PERSONAL",c)
+ rod(p,"Tonne",f*at(22,1.6,-6),1.2,3.2,"4A3A2A","CorrodedMetal")
+ fire(p,f*at(22,3.2,-6),.7)
 end
 
 -- 10 TREPPENHAUS: Treppe endet im Schutt, Geländer, grünes Notausgangsschild, Stockwerksschilder
@@ -519,6 +549,7 @@ local function stairwell(p,f,c)
   pipe(p,q.Position,(q*C.new(rng(-20,20)*.1,rng(10,30)*.1,rng(-20,20)*.1)).Position,.06,"5A3A2A","CorrodedMetal")
  end
  box(p,"Deckenloch",f*C.new(12,16.98,25.8),8,.04,7,"040506","SmoothPlastic")
+ fire(p,f*at(6,0,12),.8)
  -- Absperrung vor der eingestürzten Treppe
  local function fence(cf,len)
   local o=box(p,"Bauzaun",cf*C.new(0,5,0),len,10,.25,"8A9AA0","Metal",true)
@@ -919,7 +950,11 @@ for i,room in P.rooms do
  end
  if i~=3 then
   local x,z=spot(i,5,true)
-  if x then wreck(p,f*at(x,0,z,if math.abs(x)>math.abs(z) then 0 else 90)) end
+  if x then
+   wreck(p,f*at(x,0,z,if math.abs(x)>math.abs(z) then 0 else 90))
+   -- in einigen Räumen brennt das umgekippte Bett
+   if BURN[room.name] then fire(p,f*at(x-1,0,z),1.5) end
+  end
  end
  for n=1,2 do
   local x,z=spot(i,3,false)

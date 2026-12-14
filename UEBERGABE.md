@@ -137,6 +137,36 @@ Hörproben: `assets/audio/hoerprobe_flur.mp3` (Szene, 60 s, mit Raumklang) und `
   - Quellen: Freesound (nur CC0 oder CC-BY), Sonniss GDC Bundle, Roblox Creator Store;
   - die Lizenz jeder Datei dokumentieren.
 
+## 5b. Karte, HUD und Feuer (Stand: umgesetzt und in Lune getestet, nicht in echtem Roblox gesehen)
+
+Der Nutzer will alles **nur im Krankenhaus**, also keine Stadt und keinen Außenbereich.
+Als Stil-Referenz hat er ein Video geschickt: nasse Straße bei Nacht, Feuer, Rauch, Ich-Perspektive mit Rotpunkt-Waffe
+und schlichtem Shooter-HUD. Übernommen werden nur Look und HUD.
+
+**Karte:** 10 Räume im 60er-Raster.
+- `P.rooms` trägt die Seiten `win` (Fenster) und `out` (zwei Isolationsschächte = Zombie-Eingänge).
+- Türseiten kommen aus `P.doors`, alle übrigen Seiten werden Wände.
+- Neue Räume: 05 Patientenzimmer, 06 Pausenraum, 07 Leichenhalle, 08 Keller, 09 Wartungsgang, 10 Treppenhaus
+  (Bauer `patientRoom`, `breakRoom`, `morgue`, `basement`, `service`, `stairwell` in `map.luau`).
+- `Wege.luau` berechnet die Rastergrenzen aus den Wänden. `P.room` nimmt den nächsten Raummittelpunkt.
+
+**HUD** (`Visite.luau`, Tabelle `look`):
+- keine Kästen; Welle und Zahl der Infizierten oben links; Kompass oben mittig;
+- Leben als `+ 100` mit 5 Segmenten unten links; Munition groß unten rechts;
+- Countdown „NÄCHSTE WELLE IN n“ und „WELLE n GESCHAFFT“ in der Mitte.
+- `roblox/hudbild.luau` exportiert den GUI-Baum als JSON; `blender/hud_vorschau.py` zeichnet daraus Vorschaubilder.
+
+**Feuer:**
+- `fire()` in `map.luau` erzeugt einen Brandherd: Partikel mit den eingebauten Texturen `rbxasset://textures/particles/fire_main.dds`
+  und `smoke_main.dds`, ein flackerndes `PointLight` und spiegelnde Löschwasser-Lachen.
+- Regie: `w.fires` (Menge je Grafikstufe über `P.quality.fire`) und `w.flames` (Flackern in `R.step`).
+- Noch ohne Knister-Sound.
+
+**Tests:** `paths` prüft 46 Türkombinationen mit 10 Räumen. `spuk` prüft Brandherde und Feuermenge je Stufe.
+`pulse` und `boss` suchen die Bretter-Prompts jetzt über die Namen 1A/1B.
+
+**Offen aus der Referenz:** detailliertes Waffenmodell mit Rotpunkt-Visier und Händen (Blender → FBX), Knister-Sound.
+
 ## 6. Upload nach Roblox (offen, wartet auf den Nutzer)
 
 Gewählter Weg: **Roblox Open Cloud API** (Assets-API, `https://apis.roblox.com/assets/v1/assets`).
@@ -157,6 +187,10 @@ Danach:
 - die bisherigen Part-Zombies als Rückfallebene behalten.
 
 ## 7. Verlauf (Commits auf `claude/threejs-port`, neueste zuerst)
+
+- Feuer und Rauch (Brandherde, flackerndes Licht, Löschwasser)
+- HUD im Shooter-Stil nach Referenzvideo
+- Karte: 10 Räume (6 neue Bereiche), Vorschau-Renderbilder
 
 - Beispielszene Krankenhausflur (Blender, PBR-Texturen, Zombie, Licht, Nebel)
 - Blender-Pipeline: realistischer Zombie aus MakeHuman (CC0), 163 Knochen

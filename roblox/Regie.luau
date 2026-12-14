@@ -39,7 +39,7 @@ function R.default(touch) return if touch then "MEDIUM" else "HIGH" end
 
 -- Sammelt alles, was die Grafikstufe beeinflusst
 function R.scan(map,lighting)
- local w={lamps={},dust={},beams={},curtains={},displays={},chairs={},storm={},rooms={},lighting=lighting}
+ local w={lamps={},dust={},beams={},curtains={},displays={},chairs={},storm={},rooms={},fires={},flames={},lighting=lighting}
  local stations=map:FindFirstChild("Stationen")
  for i,room in P.rooms do
   local m=stations and stations:FindFirstChild(room.name)
@@ -58,6 +58,7 @@ function R.scan(map,lighting)
   end
   if (c=="SurfaceLight" or c=="SpotLight" or c=="PointLight") and o:GetAttribute("Rang") then
    local entry={light=o,rank=o:GetAttribute("Rang"),base=o.Brightness,part=o.Parent}
+   if o:GetAttribute("Feuer") then table.insert(w.flames,{light=o,base=o.Brightness,seed=#w.flames*2.31}) end
    table.insert(w.lamps,entry)
    local i=roomOf(o) if i then table.insert(w.rooms[i].lamps,entry) end
   elseif c=="ParticleEmitter" and o.Parent and o.Parent.Name=="Staub" then
@@ -74,6 +75,8 @@ function R.scan(map,lighting)
    local i=roomOf(o) if i then table.insert(w.rooms[i].chairs,o) end
   elseif c=="PointLight" and o.Name=="Blitz" then
    table.insert(w.storm,o)
+  elseif c=="ParticleEmitter" and o.Parent and o.Parent.Name=="Brandherd" then
+   table.insert(w.fires,{emitter=o,rate=o.Rate})
   end
  end
  if lighting then
@@ -95,6 +98,7 @@ function R.apply(w,id)
   e.emitter.Rate=e.rate*q.dust
   e.emitter.Enabled=q.dust>0
  end
+ for _,e in w.fires do e.emitter.Rate=e.rate*(q.fire or 1) end
  for _,b in w.beams do b.Enabled=q.beams end
  if w.dof then w.dof.Enabled=q.dof end
  if w.bloom then w.bloom.Intensity=q.bloom end
@@ -400,6 +404,8 @@ function R.step(t,dt,cam)
   if done then table.remove(state.events,i) end
  end
  for _,l in w.storm do l.Brightness=glow*9 end
+ -- Feuer flackert unruhig
+ for _,f in w.flames do f.light.Brightness=f.base*(.72+.38*math.noise(t*6.3,f.seed)+.12*math.sin(t*23+f.seed)) end
  for _,l in state.loops do l.sound.Volume+=(math.min(l.goal,l.max)-l.sound.Volume)*(1-math.exp(-dt*1.5)) end
  if state.w.lighting then
   local a=state.ambient

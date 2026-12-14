@@ -124,10 +124,10 @@ P.skins={
 -- Grafikstufen. ULTRA = alles, was Roblox hergibt; LOW für schwache Geräte.
 -- shadows: welche Deckenlampen Schatten werfen ("all", "main", "none")
 P.quality={
- {id="LOW",name="Niedrig",shadows="none",torchShadows=false,dust=0,beams=false,dof=false,bloom=.12,blood=.35,pools=8,debris=3,ragdoll=4,lod=16,meshes=0,meshRange=0,curtains=false,lightning=.6},
- {id="MEDIUM",name="Mittel",shadows="main",torchShadows=true,dust=.4,beams=false,dof=false,bloom=.18,blood=.6,pools=16,debris=5,ragdoll=6,lod=25,meshes=6,meshRange=70,curtains=true,lightning=.8},
- {id="HIGH",name="Hoch",shadows="main",torchShadows=true,dust=.8,beams=true,dof=true,bloom=.22,blood=1,pools=24,debris=8,ragdoll=9,lod=34,meshes=12,meshRange=120,curtains=true,lightning=1},
- {id="ULTRA",name="Ultra",shadows="all",torchShadows=true,dust=1,beams=true,dof=true,bloom=.26,blood=1.3,pools=34,debris=12,ragdoll=14,lod=48,meshes=20,meshRange=170,curtains=true,lightning=1},
+ {id="LOW",name="Niedrig",shadows="none",torchShadows=false,dust=0,beams=false,dof=false,bloom=.12,blood=.35,pools=8,debris=3,ragdoll=4,lod=16,meshes=0,meshRange=0,curtains=false,lightning=.6,fire=.4},
+ {id="MEDIUM",name="Mittel",shadows="main",torchShadows=true,dust=.4,beams=false,dof=false,bloom=.18,blood=.6,pools=16,debris=5,ragdoll=6,lod=25,meshes=6,meshRange=70,curtains=true,lightning=.8,fire=.7},
+ {id="HIGH",name="Hoch",shadows="main",torchShadows=true,dust=.8,beams=true,dof=true,bloom=.22,blood=1,pools=24,debris=8,ragdoll=9,lod=34,meshes=12,meshRange=120,curtains=true,lightning=1,fire=1},
+ {id="ULTRA",name="Ultra",shadows="all",torchShadows=true,dust=1,beams=true,dof=true,bloom=.26,blood=1.3,pools=34,debris=12,ragdoll=14,lod=48,meshes=20,meshRange=170,curtains=true,lightning=1,fire=1.25},
 }
 -- Lizenzierte Audiodateien aus dem Roblox Creator Store. 0 = nicht eingerichtet,
 -- dann nutzt das Spiel eingebaute Ersatzklänge. IDs bitte selbst eintragen, keine erfundenen.

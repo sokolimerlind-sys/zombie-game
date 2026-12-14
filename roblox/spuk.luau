@@ -44,6 +44,12 @@ local counts={}
 for _,q in P.quality do counts[q.id]=R.apply(w,q.id) end
 assert(counts.LOW==0 and counts.MEDIUM==#P.rooms and counts.ULTRA==#w.lamps and counts.HIGH<=counts.ULTRA,
  ("shadows %d %d %d %d"):format(counts.LOW,counts.MEDIUM,counts.HIGH,counts.ULTRA))
+-- Brandherde: Flammen und Rauch je Grafikstufe, Feuerlicht flackert
+assert(#w.fires>=12 and #w.flames>=6,("fires %d flames %d"):format(#w.fires,#w.flames))
+R.apply(w,"LOW")
+local low=w.fires[1].emitter.Rate
+R.apply(w,"ULTRA")
+assert(w.fires[1].emitter.Rate>low*2.5,"Feuer je Stufe")
 R.apply(w,"LOW")
 assert(not w.beams[1].Enabled and not w.dof.Enabled and not w.dust[1].emitter.Enabled)
 R.apply(w,"ULTRA")

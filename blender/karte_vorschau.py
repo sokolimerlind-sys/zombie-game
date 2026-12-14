@@ -43,6 +43,8 @@ def mat(kind):
         b.inputs["Roughness"].default_value=.55
     return m
 M={k:mat(k) for k in("neon","glass","metal","soft","base")}
+M["flame"]=mat("neon"); M["flame"].node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value=14
+M["flame"].node_tree.nodes["Principled BSDF"].inputs["Alpha"].default_value=.55
 KIND={"Neon":"neon","Glass":"glass","Metal":"metal","DiamondPlate":"metal","CorrodedMetal":"metal","Fabric":"soft","Concrete":"soft","WoodPlanks":"soft","Wood":"soft","Slate":"soft","Rubber":"soft","Grass":"soft"}
 def lin(c): return tuple((x/12.92 if x<=.04045 else ((x+.055)/1.055)**2.4) for x in c)
 cx,cz=float(os.environ.get("CX","30")),float(os.environ.get("CZ","0"))
@@ -52,6 +54,17 @@ for p in parts:
         if y>15.5 or p["n"] in("Decke","Deckenloch","Sturz","Regen","Fensterlicht","Kabel","Leitung","Kontakt"): continue
     else:
         if abs(x-cx)>40 or abs(z-cz)>40: continue
+    if p["n"]=="Brandherd":
+        if MODE=="top": continue
+        k=p["s"][0]/1.6; import random; rr=random.Random(int(x*7+z*3))
+        for n in range(9):
+            fo=bpy.data.objects.new("Flamme",ball); h=(2.4+rr.random()*3.4)*k
+            fo.scale=((.8+rr.random()*.9)*k,(.8+rr.random()*.9)*k,h)
+            fo.location=(x+rr.uniform(-.7,.7)*k,-z+rr.uniform(-.7,.7)*k,y-.6*k+h*.5)
+            fo["kind"]="flame"; fo.color=(1,.35+rr.random()*.25,.06,1); bpy.context.collection.objects.link(fo)
+        ld=bpy.data.lights.new("F","POINT"); ld.color=(1,.5,.18); ld.energy=float(os.environ.get("LP","120"))*90*k; ld.shadow_soft_size=1.5
+        lo=bpy.data.objects.new("F",ld); lo.location=(x,-z,y+1.5*k); bpy.context.collection.objects.link(lo)
+        continue
     me={"Block":cube,"Cylinder":cyl,"Ball":ball}.get(p["sh"],cube)
     o=bpy.data.objects.new(p["n"],me)
     r=p["r"]; R=Matrix(((r[0],r[1],r[2]),(r[3],r[4],r[5]),(r[6],r[7],r[8])))
