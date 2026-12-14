@@ -239,7 +239,7 @@
   const player = { p: V(0, 0, 9), vel: V(), yaw: Math.PI, pitch: 0, air: 0, vy: 0 };
   let T = 0;
   function reset() {
-    Object.assign(S, { orbs: P.stock, nextOrb: 0, credits: P.startCredits, kills: 0, perks: {}, owned: P.guns.map((_, i) => i === 0), running: false, diving: 0, nextDive: 0, gun: 1, level: 0, hp: 100, max: 100, ammo: P.guns.map((g) => ({ mag: g.mag, res: g.reserve })), boost: { kill: 0, cash: 0, ammo: 0 }, reloading: 0, reloadStart: 0, reloadGun: 0, lastHit: 0, lastShot: 0, nextFire: 0, purchase: 0, protect: 0, headshots: 0 });
+    Object.assign(S, { orbs: P.stock, nextOrb: 0, credits: P.startCredits, kills: 0, perks: {}, owned: P.guns.map((_, i) => i === 0), running: false, diving: 0, nextDive: 0, gun: 1, level: 0, hp: 100, max: 100, ammo: P.guns.map((g) => ({ mag: g.mag, res: g.reserve })), boost: { kill: 0, cash: 0, ammo: 0 }, reloading: 0, reloadStart: 0, reloadGun: 0, lastHit: 0, lastShot: 0, nextFire: 0, purchase: 0, protect: 0, headshots: 0, earned: 0, stabs: 0, paid: false });
   }
   reset();
   function access() {
@@ -444,6 +444,9 @@
       $("record").textContent = medal + "   /   Rekord " + S.best + " Wellen";
       $("sub").textContent = over ? `${S.kills} Abschüsse   /   ${S.headshots} Kopftreffer   /   ${S.credits} CR` : "Kopftreffer ×2,25   /   2 Impulsgranaten zum Start";
       $("start").textContent = over ? "Neue Schicht" : "Schicht beginnen";
+      menu.classList.toggle("over", over);
+      if (over && !$("score").dataset.done) { $("score").innerHTML = scoreHTML(); $("score").dataset.done = 1; }
+      if (!over) delete $("score").dataset.done;
       return;
     }
     $("hpText").textContent = Math.ceil(S.hp) + " / " + S.max;
@@ -473,6 +476,9 @@
     if (S.credits < c) { note("Dir fehlen " + (c - S.credits) + " CR", "#ff8a7a", 1.6); SFX.deny(); return false; }
     S.credits -= c; SFX.buy(); return true;
   }
+  try { $("name").value = localStorage.getItem("nachtschicht.name") || ""; } catch (e) {}
+  $("name").addEventListener("change", () => { try { localStorage.setItem("nachtschicht.name", $("name").value); } catch (e) {} });
+  $("name").addEventListener("keydown", (e) => e.stopPropagation());
   function start() {
     G.phase = "pause"; G.wave = 0; G.untilTime = T + 7;
     for (const a of actors.values()) a.dispose(); actors.clear(); infected.clear();
@@ -519,12 +525,35 @@
     note(rank > old ? "Abzeichen  ·  " + P.medals[rank - 1][1] + "  /  +1 Resonanz" : G.wave % 5 === 0 ? "+1 Resonanz  /  +250 CR" : "Welle geschafft  /  +60 CR", "#ffcb72", 3.8);
     update();
   }
+  // Bestenlisten: getrennt nach Läufen ohne und mit gekauften Vorteilen.
+  // Hier lokal im Browser gespeichert; eine weltweite Liste braucht einen Server.
+  const store = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || "null"); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } };
+  function record() {
+    const deaths = (store("nachtschicht.deaths") || 0) + 1; store("nachtschicht.deaths", deaths);
+    const run = { name: ($("name").value || "Namenlos").slice(0, 16), waves: Math.max(0, G.wave - 1), kills: S.kills, heads: S.headshots, earned: S.earned, date: Date.now() };
+    const key = S.paid ? "nachtschicht.board.paid" : "nachtschicht.board.legit";
+    const list = (store(key) || []).concat([run]).sort((a, b) => b.waves - a.waves || b.kills - a.kills).slice(0, 10);
+    store(key, list);
+    G.lastRun = run;
+  }
+  function boardHTML(key, title, empty) {
+    const list = store(key) || [];
+    const rows = list.map((r, i) => `<tr class="${G.lastRun && r.date === G.lastRun.date ? "me" : ""}"><td>${i + 1}</td><td>${r.name.replace(/[<&]/g, "")}</td><td>${r.waves}</td><td>${r.kills}</td></tr>`).join("");
+    return `<div class="board"><h3>${title}</h3>${list.length ? `<table><tr><th>#</th><th>Name</th><th>Wellen</th><th>Kills</th></tr>${rows}</table>` : `<p>${empty}</p>`}</div>`;
+  }
+  function scoreHTML() {
+    const deaths = store("nachtschicht.deaths") || 0;
+    const stats = [["Wellen überlebt", Math.max(0, G.wave - 1)], ["Zombies getötet", S.kills], ["Kopfschüsse", S.headshots], ["Messer-Kills", S.stabs], ["Verdient", S.earned + " CR"], ["Gestorben (gesamt)", deaths]];
+    return `<div class="stats">${stats.map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join("")}</div>
+      <div class="boards">${boardHTML("nachtschicht.board.legit", "Bestenliste  ·  Legit", "Noch keine Einträge.")}${boardHTML("nachtschicht.board.paid", "Bestenliste  ·  Mit Käufen", "Noch keine Einträge mit gekauften Vorteilen.")}</div>`;
+  }
   function down() {
     if (!S.alive) return;
     S.alive = false; S.running = false; S.hp = 0;
     G.phase = "over"; G.overAt = T;
     S.best = Math.max(S.best, G.wave - 1);
     try { localStorage.setItem("nachtschicht.best", S.best); } catch (e) {}
+    record();
     SFX.hurt(); SFX.scream(player.p.clone().add(V(0, 5, 0)));
     if (document.pointerLockElement) document.exitPointerLock();
     update();
@@ -554,6 +583,7 @@
     infected.delete(e.id); G.count--;
     S.kills++;
     const cash = P.rewards[e.kind - 1] * (T < S.boost.cash ? 2 : 1);
+    S.earned += cash;
     S.credits += cash;
     if (S.perks.heal && S.alive) S.hp = Math.min(S.max, S.hp + 12);
     const a = actors.get(e.id);
@@ -723,7 +753,7 @@
       bloodBurst(c, fwd, 22, true);
       SFX.hit(false); hitAt = T; critical = false;
       S.credits += 10;
-      damage(best, dmg, fwd, { power: 1.2 });
+      if (damage(best, dmg, fwd, { power: 1.2 }) > 0) S.stabs++;
       update();
     }, 140);
   }
