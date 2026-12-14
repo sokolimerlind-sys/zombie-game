@@ -1,0 +1,256 @@
+NACHTSCHICHT 4.0  –  THE BLACKOUT
+Änderungsprotokoll, externe Ressourcen, Importanleitung, Einschränkungen
+
+======================================================================
+1. DATEIEN
+======================================================================
+
+  Nachtschicht-4-Blackout.rbxl   Die spielbare Blackout-Version (Roblox Place)
+  Nachtschicht-4.rbxl            Vorgängerversion als Sicherung, unverändert
+  Quelltexte/                    Alle Skripte als .luau-Dateien
+    Plan.luau          Einstellungen: Waffen, Wellen, Grafikstufen, Spuk, Sounds
+    Regie.luau         NEU: Grafikstufen, Gewitter, Spuk, Vorhänge, Musik
+    Infizierte.luau    Zombie-Körper, Animation, Ragdolls, Waffenmodelle
+    Dienst.luau        Server: Wellen, Treffer, Kriecher, Horror-Regisseur
+    Visite.luau        Client: Menü, HUD, Einstellungen, Kamera, Effekte
+    Kasse.luau, Wege.luau   Speicherstand und Wegfindung
+  Vorschau/                      Grafik-Vorschaubilder (siehe Abschnitt 6)
+
+In Studio liegen die Skripte unter ReplicatedStorage (Plan, Regie,
+Infizierte), ServerScriptService (Dienst, Kasse, Wege) und
+StarterPlayer → StarterPlayerScripts (Visite).
+
+======================================================================
+2. ÄNDERUNGSPROTOKOLL 4.0 „THE BLACKOUT“
+======================================================================
+
+BELEUCHTUNG UND ATMOSPHÄRE
+  • Lighting.LightingStyle = Realistic, PrioritizeLightingQuality = an,
+    Technology = Future (alles echte Roblox-Eigenschaften).
+  • Bloom gedämpft (Intensität 0,22, Schwelle 1,35): Neon glimmt, blendet nicht.
+  • Farbkorrektur kälter und entsättigter (Sättigung −0,38, Kontrast 0,2).
+    Warme Akzente nur noch von Lampen, rote Notstromleuchten bleiben.
+  • Volumetrische Lichtkegel: unter jeder brennenden Deckenlampe ein Beam
+    „Lichtkegel“, durch die Fenster schräge Mondlicht-Schächte.
+  • Gewitter: draußen vor jedem Fenster eine Blitzquelle mit Schatten.
+    Blitze im Abstand von 14–46 s, Doppelblitz-Muster, Donner 0,5–2,7 s später.
+  • SoundService.AmbientReverb = Hallway (Hall in den gekachelten Räumen).
+
+UMGEBUNG
+  • Raum „STATION B“ heißt jetzt „INTENSIV“.
+  • Je Raum: 2 Rollstühle, 2 Infusionsständer (einer umgestürzt), ein
+    umgekipptes Bett mit Matratze (außer im OP), 2 Deckenlöcher mit
+    herabgestürzten Platten, Bruchstücken und hängenden Kabeln, Feuchte und
+    Rostläufer an den Pfeilern, 6 weitere Pfützen.
+  • Alle neuen Teile ohne Kollision (CanCollide/CanQuery aus). Sie stehen mit
+    Abstand zu Automaten, Kisten, Schleusen, Pfeilern und Möbeln.
+  • Vorhänge in INTENSIV wehen im Luftzug (ab Grafikstufe Mittel).
+
+ZOMBIES UND ANIMATION
+  • Neuer Gegner „Kriecher“ ab Welle 4 (etwa 12 %). Zieht sich auf den Armen
+    vorwärts, Beine schleifen hinterher. 90 % Leben, 60 % Tempo, 14 Schaden,
+    40 CR. Eigene Trefferzonen am Boden.
+  • Schrittphase hängt an der zurückgelegten Strecke, nicht an der Uhr:
+    die Füße rutschen nicht mehr, schnellere Zombies machen schnellere Schritte.
+  • Jeder Zombie hat einen eigenen Takt (Phasenversatz aus der ID), dadurch
+    nie synchron.
+  • Trefferreaktion: der getroffene Zombie kippt mit dem Rumpf weg, der Kopf
+    schnappt zurück; Kopfschüsse stärker. Klingt in etwa 0,3 s ab.
+  • Bestehend und erhalten: Humpeln, Kopfzucken, Barrikaden-Einschlagen,
+    Fenster-Klettern, Ragdolls mit 11 Körperteilen und 10 Gelenken, Gore.
+
+HORROR-EREIGNISSE (Server entscheidet, alle Spieler sehen dasselbe)
+  • Alle 38–95 s ein Ereignis im Raum eines zufälligen lebenden Spielers,
+    gewichtet, nie zweimal hintereinander dasselbe:
+      Stromausfall (2)        Lampen dimmen für etwa 6 s, ferner Schrei
+      Flackern (4)            Lampen im Raum flackern 1,4–2,6 s
+      Schatten (3)            dunkle Gestalt huscht an der Raumkante vorbei
+      Gestalt am Fenster (2)  Blitz, eine Silhouette steht draußen
+      Monitore (3)            Bildschirme leuchten auf und piepen
+      Geräusch (5)            Poltern an einer Stelle im Raum
+      Schleuse (3)            Rütteln an einer Schleuse
+      Rollstuhl (2)           ein Rollstuhl rollt ein Stück von selbst
+  • Gewichte und Abstand: Plan.luau → P.spook und P.spookGap.
+
+KLANG
+  • 3D-Klänge an Positionen im Raum (Attachment im Terrain).
+  • Herzschlag bei weniger als 40 % Leben, schneller, je weniger Leben.
+  • Plan.luau → P.sounds: Platz für lizenzierte Sound-IDs (siehe Abschnitt 4).
+    Ohne eingetragene ID nutzt das Spiel eingebaute Roblox-Klänge als Ersatz.
+    Regen, Brummen und Musik (ruhig / Welle / Koloss, mit Überblendung)
+    spielen nur mit eingetragener ID.
+
+UI UND KAMERA
+  • Menüpunkt EINSTELLUNGEN:
+      Grafikqualität   Niedrig / Mittel / Hoch / Ultra
+                       (Standard: Telefon/Tablet Mittel, PC Hoch)
+      Kamerawackeln    An / Aus (Kopfbewegung beim Laufen, Rütteln bei Treffern)
+      Lichtblitze      100 % / 50 % / Aus (für lichtempfindliche Spieler)
+  • Kopfbewegung beim Laufen über Humanoid.CameraOffset, Rütteln bei Treffern.
+  • Roter, pulsierender Bildschirmrand bei wenig Leben.
+
+GRAFIKSTUFEN (Plan.luau → P.quality)
+                 Niedrig   Mittel    Hoch      Ultra
+  Lampenschatten keine     Mitte     Mitte     alle
+  Staub          aus       40 %      80 %      100 %
+  Lichtkegel     aus       aus       an        an
+  Tiefenschärfe  aus       aus       an        an
+  Bloom          0,12      0,18      0,22      0,26
+  Blutmenge      35 %      60 %      100 %     130 %
+  Blutlachen max 8         16        24        34
+  Vorhänge       still     wehen     wehen     wehen
+  Blitzstärke    60 %      80 %      100 %     100 %
+
+ALLE BISHERIGEN MECHANIKEN BLEIBEN
+  Wellen, Koloss, Trefferzonen, Credits, Schleusen, Resonator, Perks,
+  Mystery-Kiste, Teddy, Sprint, Hechtsprung, Barrikaden, Ragdolls, Koop bis 4,
+  Wiederbelebung, Robux-Skins, zwei Bestenlisten, deutsche Oberfläche.
+
+TESTS (Lune, alle bestanden)
+  paths    16 Türkonfigurationen, Wegfindung
+  joint    16 Körpervarianten mit Gelenken, Granaten-Gore, Kopfplatzen,
+           Schritt nach Strecke, Kriecher-Haltung, Trefferreaktion, 7 Waffen × 8 Skins
+  pulse    Fenster, Barrikaden, Impulsgranate
+  gui      Menü und HUD auf 6 Bildschirmgrößen, Spukereignisse, wenig Leben
+  boss     8 Wellen mit Bot, Koloss, Kriecher, Spuk nie doppelt, Kauf, Bestenliste
+  spuk     NEU: Spuk-Auswahl, Grafikstufen auf der echten Karte, Requisiten
+           ohne Kollision, Gewitter, Gestalten, Vorhänge, Musik-Überblendung
+
+======================================================================
+3. EXTERNE RESSOURCEN UND LIZENZEN
+======================================================================
+
+Diese Version enthält KEINE externen Dateien. Alle Modelle bestehen aus
+Roblox-Teilen, die per Skript erzeugt werden. Alle Klänge sind eingebaute
+Roblox-Klänge (rbxasset://sounds/…), die jede Roblox-Installation mitbringt:
+  action_jump_land.mp3, impact_explosion_03.mp3, electronicpingshort.wav,
+  swoosh.wav, clickfast.wav, ouch.ogg, action_falling.mp3,
+  action_footsteps_plastic.mp3, volume_slider.ogg, action_jump.mp3
+Schriften: Oswald und Special Elite über Font.fromName (Roblox-Schriften).
+
+Es wurden KEINE Roblox-Asset-IDs erfunden. Alle Felder in P.sounds stehen
+auf 0, bis du echte IDs einträgst.
+
+Empfohlene Quellen für die nächste Stufe (alle mit klaren Nutzungsrechten):
+
+  Poly Haven      https://polyhaven.com/textures
+                  Lizenz CC0: frei, auch kommerziell, keine Namensnennung nötig.
+  ambientCG       https://ambientcg.com/list?type=Material
+                  Lizenz CC0: wie oben.
+  Mixamo          https://www.mixamo.com  (kostenloses Adobe-Konto)
+                  Figuren und Animationen dürfen in eigenen Spielen genutzt
+                  werden, auch kommerziell. Nicht als Rohdateien weitergeben
+                  oder öffentlich im Creator Store anbieten.
+  Sketchfab       https://sketchfab.com  (Filter „Downloadable“)
+                  Lizenz steht bei jedem Modell. Nur CC0 oder CC BY nehmen;
+                  bei CC BY den Urheber in der Spielbeschreibung nennen.
+  Roblox Creator Store, Audio  (in Studio: Ansicht → Toolbox → Audio)
+                  Von Roblox bereitgestellte Klänge und lizenzierte Musik
+                  dürfen in eigenen Erlebnissen verwendet werden.
+
+Trage jede verwendete Ressource hier ein (Name, Quelle, Lizenz, Asset-ID):
+  ______________________________________________________________________
+  ______________________________________________________________________
+
+======================================================================
+4. IMPORTANLEITUNG
+======================================================================
+
+A) ECHTE TEXTUREN (PBR) FÜR WÄNDE, BÖDEN, METALL
+   Roblox setzt PBR-Texturen auf normalen Teilen über MaterialVariants um.
+   Weil die Karte nur Roblox-Grundmaterialien nutzt, reicht je Material eine
+   Variante, die als Ersatz für das Grundmaterial gesetzt wird.
+
+   1. Bei Poly Haven oder ambientCG eine Textur wählen, z. B. für
+        Marble (Bodenfliesen)     Suchwort „tiles“, „floor tiles“
+        Concrete (Wände, Pfeiler) Suchwort „concrete“, „plaster“
+        Metal / CorrodedMetal     Suchwort „rust“, „metal plate“
+        Fabric (Betten, Vorhänge) Suchwort „fabric“
+   2. Herunterladen in 1K oder 2K als PNG oder JPG. Benötigt:
+        Farbe (Diffuse / Color / Albedo)
+        Normal im OpenGL-Format (Poly Haven „nor_gl“, ambientCG „NormalGL“)
+        Roughness
+        Metalness (nur bei Metall)
+      Roblox verkleinert auf höchstens 1024 × 1024 Pixel.
+   3. Studio: Reiter „Modell“ → „Material-Manager“ (Material Manager).
+   4. Grundmaterial links wählen (z. B. Marble), „+“ für neue Variante,
+      Name z. B. „Klinik-Fliese“.
+   5. Rechts bei Color Map, Normal Map, Roughness Map, Metalness Map
+      jeweils „Importieren“ und die Datei wählen. Studio lädt sie hoch.
+   6. „Studs Per Tile“ einstellen (Fliesen etwa 6, Beton etwa 10).
+   7. Bei der Variante „Als Überschreibung festlegen“ (Set as Override)
+      wählen. Alle Teile mit diesem Grundmaterial nutzen sie jetzt.
+   8. Speichern. Nichts am Code ändern.
+
+B) LIZENZIERTE KLÄNGE
+   1. Studio: Ansicht → Toolbox → Kategorie Audio.
+      Suchwörter: „rain loop“, „thunder“, „heartbeat“, „hospital ambience“,
+      „water drip“, „fluorescent hum“, „whisper“, „door creak“,
+      „heart monitor beep“, „zombie groan“, „zombie scream“,
+      „horror ambience“, „horror tension“, „horror boss“.
+   2. Nur Klänge nehmen, die in deinem Erlebnis abspielbar sind (von Roblox
+      bereitgestellt oder mit Freigabe für dein Erlebnis).
+   3. Rechtsklick → „Asset-ID kopieren“. Die Zahl in Plan.luau eintragen:
+        P.sounds={ rain=…, thunder=…, heartbeat=…, drip=…, hum=…,
+                   whisper=…, doorCreak=…, monitor=…, zombieMoan=…,
+                   zombieScream=…, musicCalm=…, musicFight=…, musicBoss=… }
+      Beispiel: rain=1234567890 (nur echte IDs aus deiner Toolbox!).
+   4. Speichern, mit F5 testen.
+
+C) ECHTE ZOMBIE-MODELLE (nächste Stufe, braucht deine Hilfe)
+   Die Zombies bestehen aus vielen Teilen, die per Skript bewegt werden.
+   Für Skinned Meshes mit Haut, Gesichtern und Händen:
+   1. Mixamo: Figur wählen (Suchwort „zombie“), herunterladen als FBX,
+      „With Skin“, T-Pose.
+   2. Animationen (gleiche Figur, „In Place“ ankreuzen):
+      „Zombie Walk“, „Zombie Running“, „Zombie Crawl“, „Zombie Idle“,
+      „Zombie Attack“, „Zombie Scream“, „Zombie Death“.
+   3. Studio: Avatar → Importer 3D (oder Datei → Import 3D), FBX wählen,
+      Rig-Typ „R15“ bzw. „Custom“ mit Knochen. Das Modell landet im Workspace.
+   4. Animationen: Avatar → Animation Editor → Modell wählen → „…“ →
+      „Import“ → „From FBX Animation“, dann „Publish to Roblox“.
+      Die ID der Animation notieren.
+   5. Modell nach ReplicatedStorage → Ordner „Modelle“ verschieben.
+   Dann gib mir die Namen der Modelle und die Animations-IDs (oder die
+   gespeicherte .rbxl), und ich baue sie anstelle der Teile-Figuren ein.
+
+======================================================================
+5. EINSCHRÄNKUNGEN (EHRLICH)
+======================================================================
+
+  • Getestet mit Lune-Simulationen und Vorschau-Renderern, nicht im echten
+    Roblox Studio. Das endgültige Aussehen (Future-Licht, Schatten, Beams)
+    zeigt nur Studio.
+  • Zombies sind weiterhin aus Teilen gebaute Figuren, keine Skinned Meshes.
+    Dafür werden echte Modelle gebraucht (Abschnitt 4 C).
+  • Keine PBR-Texturen enthalten. Studio-Grundmaterialien, bis du
+    Varianten anlegst (Abschnitt 4 A).
+  • Regen, Musik und Brummen schweigen, bis lizenzierte IDs eingetragen sind.
+    Die übrigen Ereignisse nutzen eingebaute Ersatzklänge.
+  • Schritte je Untergrund sind nicht umgesetzt (Roblox-Standardschritte).
+  • Leichenhalle, Keller und Wartungsgänge sind noch nicht gebaut.
+    Die vier Räume bleiben, damit Wegfindung und Wellen unverändert laufen.
+  • Einstellungen gelten nur für die laufende Sitzung und sind nur im Menü
+    (Lobby, Schichtbericht) erreichbar.
+  • Ultra lässt etwa 27 Lampen Schatten werfen. Auf schwachen Rechnern
+    Hoch oder Mittel wählen.
+  • Lichtblitze lassen sich abschalten. Für Spieler mit Lichtempfindlichkeit
+    trotzdem einen Hinweis in die Spielbeschreibung schreiben.
+  • Roblox-Inhaltsrichtlinien: Blut und Gore sind enthalten. Im
+    Fragebogen zur Altersfreigabe (Experience Questionnaire) Blut und Gewalt
+    angeben (siehe Spielstart.txt, Abschnitt Veröffentlichen).
+
+======================================================================
+6. VORSCHAU
+======================================================================
+
+  Vorschau/intensiv-raum.png     Raum INTENSIV mit neuen Spuren und Lichtkegeln
+  Vorschau/intensiv-raum-2.png   derselbe Raum aus der anderen Ecke
+  Vorschau/kriecher.png          Kriecher von der Seite, daneben gehende Zombies
+  Vorschau/zombies.png           Zombies mitten im Schritt, einer mit Trefferreaktion
+  Vorschau/einstellungen.png     Menü mit Einstellungen
+  Vorschau/wenig-leben.png       HUD mit rotem Rand bei wenig Leben
+
+  Die Raumbilder sind Nachbauten der Spielgeometrie in einem Web-Renderer
+  (Three.js). Sie zeigen Form, Anordnung und Farben, nicht die echte
+  Roblox-Beleuchtung.

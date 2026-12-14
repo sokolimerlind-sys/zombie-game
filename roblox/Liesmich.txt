@@ -5,6 +5,9 @@ Ziel und Stil
 Eigenständiges deutsches Horror-Spiel in einer verlassenen Klinik, solo und im Team.
 Wichtig sind unheimliche, weniger kantige Figuren, flüssige Bewegungen, lesbare dunkle Räume und ein spürbarer Spielfortschritt. Die Wünsche für die nächste Änderung stehen in der begleitenden Nachricht.
 
+Projektstand 4.0 „THE BLACKOUT“
+Neu: realistischer Beleuchtungsstil, Lichtkegel, Gewitter mit Blitz und Donner, seltene Spukereignisse (vom Server gesteuert), Kriecher ab Welle 4, Schritte nach zurückgelegter Strecke, Trefferreaktionen, Spuren der Katastrophe in allen Räumen (Rollstühle, Infusionsständer, umgekippte Betten, Deckenlöcher, Rost, Feuchte), Einstellungen (Grafikstufe, Kamerawackeln, Lichtblitze), Herzschlag und roter Rand bei wenig Leben. Station B heißt INTENSIV. Einzelheiten, Ressourcen, Importanleitung und Einschränkungen in BLACKOUT.txt.
+
 Projektstand Version 4
 Neu: Nachladen statt Überhitzen, Messer (V), Power-ups (Volle Munition, Bretterwerk, Todesstoß, Doppelsold, Säuberung), menschliche Infizierte inklusive Krankenschwestern, Gore mit abgerissenen Gliedmaßen und platzenden Köpfen, freie Laufwege, realistischere Waffen mit Händen, Waffenskins für Robux (Game Pässe, nur der Werkszustand ist gratis), Schichtbericht mit zwei weltweiten Bestenlisten (Legit / Mit Käufen), bis zu 4 Spieler, Future-Beleuchtung. Das Radar ist entfernt. Details in Spielstart.txt.
 
@@ -18,9 +21,10 @@ Dateien und Verantwortung
 4. Dienst.luau – ServerScriptService, Script. Autoritative Spiellogik und Netzwerk.
 5. Infizierte.luau – ReplicatedStorage, ModuleScript. Modelle und Animationen.
 6. Visite.luau – StarterPlayer/StarterPlayerScripts, LocalScript. HUD, Eingabe, Kamera, Darstellung und Effekte.
-7. map.luau – separater Generator für Lune 0.11.2. Erzeugt die Welt und bindet die sechs Spielskripte ein. Für dieses Paket sind die Ausgabepfade relativ zum Arbeitsordner angepasst.
+7. Regie.luau – ReplicatedStorage, ModuleScript. Grafikstufen, Gewitter, Spukereignisse, Vorhänge, Musik (Blackout).
+8. map.luau – separater Generator für Lune 0.11.2. Erzeugt die Welt und bindet die sieben Spielskripte ein. Für dieses Paket sind die Ausgabepfade relativ zum Arbeitsordner angepasst.
 
 Weiterbearbeitung
-Die sieben Quelltexte stehen einzeln im ZIP und hintereinander in der TXT. Bei Verwendung der TXT die Abschnitte unter den jeweiligen Dateinamen als UTF-8 im selben Ordner speichern. Die Markierungen außerhalb der Quelltexte weglassen.
-Im Quellordner mit Lune den Befehl "lune run map" ausführen. Er erzeugt Nachtschicht-4.rbxl und Nachtschicht-4.rbxlx, vorhandene Neubauten werden überschrieben. Das Original Nachtschicht-3.rbxl bleibt separat erhalten. Manuelle lokale Änderungen an anderen Kopien enthält dieser Stand nicht.
-Das ZIP enthält zusätzlich Tests. Nach dem Neubau nacheinander "lune run paths", "lune run joint", "lune run pulse", "lune run gui" und "lune run boss" ausführen. Die Tests simulieren Roblox-Dienste. Darstellung, Physik, echte Käufe und Netzwerk in Roblox Studio bzw. in einer geeigneten Testumgebung gesondert prüfen.
+Die acht Quelltexte stehen einzeln im ZIP und hintereinander in der TXT. Bei Verwendung der TXT die Abschnitte unter den jeweiligen Dateinamen als UTF-8 im selben Ordner speichern. Die Markierungen außerhalb der Quelltexte weglassen.
+Im Quellordner mit Lune den Befehl "lune run map" ausführen. Er erzeugt Nachtschicht-4-Blackout.rbxl und Nachtschicht-4-Blackout.rbxlx, vorhandene Neubauten werden überschrieben. Die Vorgänger Nachtschicht-4.rbxl und Nachtschicht-3.rbxl bleiben separat erhalten. Manuelle lokale Änderungen an anderen Kopien enthält dieser Stand nicht.
+Das ZIP enthält zusätzlich Tests. Nach dem Neubau nacheinander "lune run paths", "lune run joint", "lune run pulse", "lune run gui", "lune run boss" und "lune run spuk" ausführen. Die Tests simulieren Roblox-Dienste. Darstellung, Physik, echte Käufe und Netzwerk in Roblox Studio bzw. in einer geeigneten Testumgebung gesondert prüfen.

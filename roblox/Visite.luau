@@ -70,7 +70,7 @@ local floorShade=new("Frame",menu,{Size=full,BackgroundColor3=col("020304"),Bord
 new("UIGradient",floorShade,{Rotation=90,Transparency=NumberSequence.new({kp(0,1),kp(.55,1),kp(1,.25)})})
 local redGlow=new("Frame",menu,{Size=full,BackgroundColor3=col("3A0705"),BorderSizePixel=0})
 new("UIGradient",redGlow,{Rotation=-40,Transparency=NumberSequence.new({kp(0,.5),kp(.4,.9),kp(.65,1),kp(1,1)})})
-local version=face(text(menu,"VERSION 4.0   ·   SOLO UND KOOP BIS 4 SPIELER",0,0,420,18,13,col("59605F"),Enum.TextXAlignment.Right),TYPE)
+local version=face(text(menu,"VERSION 4.0 THE BLACKOUT   ·   KOOP BIS 4 SPIELER",0,0,420,18,13,col("59605F"),Enum.TextXAlignment.Right),TYPE)
 version.AnchorPoint=V2(1,1) version.Position=UDim2.new(1,-24,1,-16)
 local flash=new("Frame",overlay,{Size=full,BackgroundColor3=red,BackgroundTransparency=1})
 local function dock(parent,ax,ay,x,y,w,h,c)

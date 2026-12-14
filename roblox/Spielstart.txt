@@ -1,15 +1,37 @@
 NACHTSCHICHT   /   KLINIK 13
-Roblox Studio   •   Version 4.0   •   Solo und Koop bis 4 Spieler
+Roblox Studio   •   Version 4.0 „THE BLACKOUT“   •   Solo und Koop bis 4 Spieler
 
 DIE ERSTE SCHICHT
 
-1. Nachtschicht-4.rbxl mit Roblox Studio öffnen (Doppelklick oder in Studio
-   „Datei → Öffnen“). Wenn Windows Dateiendungen ausblendet, heißt die Datei
-   „Nachtschicht-4“ und hat den Typ „Roblox Place“.
+1. Nachtschicht-4-Blackout.rbxl mit Roblox Studio öffnen (Doppelklick oder in
+   Studio „Datei → Öffnen“). Wenn Windows Dateiendungen ausblendet, heißt die
+   Datei „Nachtschicht-4-Blackout“ und hat den Typ „Roblox Place“.
+   Die Vorgängerversion ohne Blackout-Änderungen liegt als Nachtschicht-4.rbxl
+   daneben.
 2. Mit F5 oder Play starten und „Schicht beginnen“ auswählen.
 3. Zum Beenden des Tests in Studio auf Stopp klicken. Änderungen am Projekt
    anschließend im Bearbeitungsmodus vornehmen.
 4. Für den Koop-Test: Test → Clients and Servers → 2 bis 4 Spieler → Start.
+
+NEU IN 4.0 „THE BLACKOUT“ (Einzelheiten in BLACKOUT.txt)
+
+  • Realistischer Beleuchtungsstil, kalte entsättigte Farben, dezentes Bloom,
+    sichtbare Lichtkegel unter den Lampen und Mondlicht durch die Fenster.
+  • Gewitter: Blitze erhellen die Fenster, verzögerter Donner, Hall im Gebäude.
+  • Spukereignisse, selten und zufällig: Stromausfall, flackernde Lampen,
+    Schatten huschen vorbei, Gestalt hinter dem Fenster, Monitore piepen los,
+    Geräusche im Nebenraum, Rütteln an Schleusen, Rollstuhl rollt von selbst.
+  • Neuer Gegner ab Welle 4: der Kriecher. Zieht sich auf den Armen vorwärts,
+    langsam, klein, schwer zu treffen.
+  • Schrittphase passend zur Strecke (keine rutschenden Füße), jeder Zombie
+    mit eigenem Takt, Trefferreaktionen (Rumpf kippt, Kopf schnappt zurück).
+  • Spuren der Katastrophe: Rollstühle, umgestürzte Infusionsständer,
+    umgekippte Betten, herabgestürzte Deckenplatten mit Kabeln, Feuchte und
+    Rost, mehr Pfützen. Wehende Vorhänge. Station B heißt jetzt INTENSIV.
+  • Einstellungen im Menü: Grafikqualität Niedrig / Mittel / Hoch / Ultra,
+    Kamerawackeln an/aus, Lichtblitze 100 % / 50 % / aus.
+  • Kopfbewegung beim Laufen, Rütteln bei Treffern, roter Rand und
+    Herzschlag bei wenig Leben.
 
 NEU IN VERSION 4
 
@@ -118,10 +140,10 @@ DER GRUNDRISS
          │                            │
        850 CR                      1.200 CR
          │                            │
-     NOTAUFNAHME  ───   600 CR ───  STATION B
+     NOTAUFNAHME  ───   600 CR ───  INTENSIV
 
 NOTAUFNAHME   Pistole 13 (Start), Vitalplus 900 CR (180 LP)
-STATION B     Nova-Flinte 1.450 CR, Adrenalin 800 CR, Sturmzelle 1.100 CR
+INTENSIV     Nova-Flinte 1.450 CR, Adrenalin 800 CR, Sturmzelle 1.100 CR
 DIAGNOSTIK    Stromkarabiner 1.250 CR, Schnellhand 950 CR
 OP 03         Transfusion 1.650 CR, Resonator ab 1.600 CR
 
