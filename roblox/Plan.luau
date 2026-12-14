@@ -1,17 +1,32 @@
 -- Alle Preise außer der optionalen Wiederbelebung sind erspielte Credits.
 local P={}
 P.product={name="Klinik 13 - Wiederbelebung",id=0}
+-- Räume im 60er-Raster. win: Seite mit Fenster, out: Seite mit den zwei Isolationsschächten
+-- (dort steigen Infizierte ein). Seiten: "x-","x+","z-","z+". Seiten mit Tür ergeben sich aus P.doors,
+-- alle übrigen Seiten werden geschlossene Wände. floor: Bodenart (Fliese oder Gitter).
 P.rooms={
- {x=0,z=0,name="NOTAUFNAHME",color="4DEBDA"},
- {x=60,z=0,name="INTENSIV",color="FFB656"},
- {x=60,z=-60,name="OP 03",color="C893FF"},
- {x=0,z=-60,name="DIAGNOSTIK",color="65BCFF"},
+ {x=0,z=0,name="NOTAUFNAHME",color="4DEBDA",win="x-",out="z+"},
+ {x=60,z=0,name="INTENSIV",color="FFB656",out="x+"},
+ {x=60,z=-60,name="OP 03",color="C893FF",out="x+"},
+ {x=0,z=-60,name="DIAGNOSTIK",color="65BCFF",out="z-"},
+ {x=60,z=60,name="PATIENTENZIMMER",color="9FE08A",win="x+",out="x-"},
+ {x=60,z=120,name="PAUSENRAUM",color="FFD38A",win="x+",out="x-"},
+ {x=-60,z=-60,name="LEICHENHALLE",color="A8D8F0",out="z+"},
+ {x=-60,z=-120,name="KELLER",color="E0A060",out="x-",floor="grate"},
+ {x=60,z=-120,name="WARTUNGSGANG",color="F0E060",out="z-",floor="grate"},
+ {x=120,z=-120,name="TREPPENHAUS",color="7CF0B0",win="z-",out="x+"},
 }
 P.doors={
  {a=1,b=2,x=30,z=0,yaw=-90,price=600},
  {a=1,b=4,x=0,z=-30,yaw=0,price=850},
  {a=2,b=3,x=60,z=-30,yaw=0,price=1200},
- {a=4,b=3,x=30,z=-60,yaw=-90,price=1200}
+ {a=4,b=3,x=30,z=-60,yaw=-90,price=1200},
+ {a=5,b=2,x=60,z=30,yaw=0,price=950},
+ {a=6,b=5,x=60,z=90,yaw=0,price=1100},
+ {a=7,b=4,x=-30,z=-60,yaw=-90,price=1300},
+ {a=7,b=8,x=-60,z=-90,yaw=0,price=1500},
+ {a=3,b=9,x=60,z=-90,yaw=0,price=1400},
+ {a=9,b=10,x=90,z=-120,yaw=-90,price=1600},
 }
 P.machines={
  {id="vital",name="Vitalplus",desc="180 maximale LP",color="FA677A",price=900,room=1,x=-26,z=-16,yaw=90},
@@ -21,7 +36,7 @@ P.machines={
  {id="heal",name="Transfusion",desc="+12 LP pro Abschuss",color="FF89CC",price=1650,room=3,x=86,z=-60,yaw=-90},
  {id="arc",name="Stromkarabiner",desc="Springt auf zwei Ziele über",color="78E6FF",price=1250,room=4,x=0,z=-86,yaw=0,gun=2},
  {id="nova",name="Nova-Flinte",desc="Flächenimpuls",color="FFB75C",price=1450,room=2,x=76,z=26,yaw=180,gun=3},
- {id="forge",name="Resonator",desc="Alle Waffen verstärken",color="D6A0FF",price=1600,room=3,x=60,z=-85,yaw=0},
+ {id="forge",name="Resonator",desc="Alle Waffen verstärken",color="D6A0FF",price=1600,room=3,x=77,z=-86,yaw=0},
 }
 P.guns={
  {name="Pistole 13",damage=40,interval=.20,color="F8BC74",mag=12,reserve=96,reload=1.35},
@@ -37,8 +52,11 @@ P.boxes={
  {x=14,z=-9,yaw=0,room=1},
  {x=-26,z=12,yaw=90,room=1},
  {x=34,z=-12,yaw=90,room=2},
- {x=73,z=-78,yaw=0,room=3},
- {x=13,z=-34,yaw=180,room=4}
+ {x=46,z=-42,yaw=0,room=3},
+ {x=13,z=-34,yaw=180,room=4},
+ {x=74,z=134,yaw=180,room=6},
+ {x=-74,z=-110,yaw=90,room=8},
+ {x=60,z=-136,yaw=0,room=9},
 }
 -- 0 ist der Stoffbär. Gewichte in Prozent.
 P.draws={{2,18},{3,18},{4,20},{5,15},{6,11},{7,6},{0,12}}
@@ -67,7 +85,15 @@ function P.wave(n,players)
 end
 function P.price(level) return 1600+level*850 end
 function P.power(level) return 1+level*.65+level*level*.045 end
-function P.room(x,z) return if z< -30 then (if x>30 then 3 else 4) else (if x>30 then 2 else 1) end
+-- Raum an einer Stelle: der nächstgelegene Raummittelpunkt (Raster 60)
+function P.room(x,z)
+ local best,dist=1,math.huge
+ for i,r in P.rooms do
+  local d=math.max(math.abs(x-r.x),math.abs(z-r.z))
+  if d<dist-1e-6 then best=i dist=d end
+ end
+ return best
+end
 -- Bis zu vier Spieler pro Server
 P.maxPlayers=4
 -- Power-ups, die Infizierte fallen lassen. Wirkung für das ganze Team.

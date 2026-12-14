@@ -36,13 +36,13 @@ print("Spook pick and gaps OK")
 local w=R.scan(d.Workspace.Klinik13,d.Lighting)
 assert(#w.lamps>=20,"lamps "..#w.lamps)
 assert(#w.beams>=20,"beams "..#w.beams)
-assert(#w.dust==4 and #w.curtains>=18 and #w.storm==4,("dust %d curtains %d storm %d"):format(#w.dust,#w.curtains,#w.storm))
+assert(#w.dust==#P.rooms and #w.curtains>=18 and #w.storm==4,("dust %d curtains %d storm %d"):format(#w.dust,#w.curtains,#w.storm))
 assert(#w.chairs>=6,"wheelchairs "..#w.chairs)
 assert(#w.displays>=2,"displays "..#w.displays)
 for i=1,4 do assert(w.rooms[i].model and #w.rooms[i].lamps>0,"room "..i) end
 local counts={}
 for _,q in P.quality do counts[q.id]=R.apply(w,q.id) end
-assert(counts.LOW==0 and counts.MEDIUM==4 and counts.ULTRA==#w.lamps and counts.HIGH<=counts.ULTRA,
+assert(counts.LOW==0 and counts.MEDIUM==#P.rooms and counts.ULTRA==#w.lamps and counts.HIGH<=counts.ULTRA,
  ("shadows %d %d %d %d"):format(counts.LOW,counts.MEDIUM,counts.HIGH,counts.ULTRA))
 R.apply(w,"LOW")
 assert(not w.beams[1].Enabled and not w.dof.Enabled and not w.dust[1].emitter.Enabled)

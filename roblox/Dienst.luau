@@ -151,7 +151,7 @@ function unlocked(s)
 end
 local function access()
  available={[1]=true}
- for j=1,4 do
+ for j=1,#P.rooms do
   for i,v in P.doors do
    if opened[i] and (available[v.a] or available[v.b]) then available[v.a]=true available[v.b]=true end
   end

@@ -152,9 +152,8 @@ local function run(demo)
  act("orb",V(0,0,1))
  assert(not log.orb)
  local front={}
- for i=18,25 do
-  local pr=triggers[i]
-  if pr.Parent:GetAttribute("Room")==1 then
+ for _,pr in triggers do
+  if pr.Parent and (pr.Parent.Name=="1A" or pr.Parent.Name=="1B") then
    tick(10)
    table.insert(front,pr)
    pr.Triggered.f(p) assert(pr.Enabled and pr.Parent.Brett3.Transparency==1)
@@ -168,7 +167,7 @@ local function run(demo)
    p.root.Position=V(0,3.8,9)
   end
  end
- assert(#front==2 and #log.wood==4 and current[p].credits==100)
+ assert(#front==2 and #log.wood==4 and current[p].credits==100,("front %d wood %d cr %d"):format(#front,log.wood and #log.wood or -1,current[p].credits))
  tick(91)
  assert(current[p].phase=="fight" and current[p].left==8 and current[p].hp==100)
  local function fight()

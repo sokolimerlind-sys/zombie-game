@@ -125,7 +125,8 @@ local REALVOL={rain=.4,hum=.25,vent=.3,thunder=.8,drip=.35,musicCalm=.5,musicTen
  zombieMoan=.8,zombieGrowl=.9,zombieScream=.9,runnerScream=.9,crawlerGurgle=.8,bossRoar=1,zombieDrag=.4,whisper=.5,
  heartbeat=.6,monitor=.4,doorCreak=.6,flicker=.45,board=.7,stepTile=.35,stepMetal=.4,stepWater=.4}
 -- Hall je Raum (Enum.ReverbType); außerhalb: Flur
-local ROOMREV={NOTAUFNAHME="StoneRoom",INTENSIV="Room",["OP 03"]="Bathroom",DIAGNOSTIK="Room"}
+local ROOMREV={NOTAUFNAHME="StoneRoom",INTENSIV="Room",["OP 03"]="Bathroom",DIAGNOSTIK="Room",
+ PATIENTENZIMMER="LivingRoom",PAUSENRAUM="Room",LEICHENHALLE="Bathroom",KELLER="Cave",WARTUNGSGANG="SewerPipe",TREPPENHAUS="ConcertHall"}
 function R.mixer()
  if R.groups then return R.groups end
  local ok,g=pcall(function()

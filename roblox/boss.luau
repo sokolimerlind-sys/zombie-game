@@ -155,9 +155,8 @@ local function run(demo)
  act("orb",V(0,0,1))
  assert(not log.orb)
  local front={}
- for i=18,25 do
-  local pr=triggers[i]
-  if pr.Parent:GetAttribute("Room")==1 then
+ for _,pr in triggers do
+  if pr.Parent and (pr.Parent.Name=="1A" or pr.Parent.Name=="1B") then
    tick(10)
    table.insert(front,pr)
    pr.Triggered.f(p) assert(pr.Enabled and pr.Parent.Brett3.Transparency==1)
@@ -265,7 +264,7 @@ local function run(demo)
    if wave==2 then assert(current[p].credits==885) at(P.doors[1],1) assert(current[p].credits==285 and current[p].opened[1]) end
    if wave==3 then assert(current[p].orbs==4) end
    if wave==4 then
-    at(P.machines[7],11) assert(current[p].owned[3] and current[p].gun==3 and current[p].mag==6 and current[p].res==48)
+    at(P.machines[7],#P.doors+7) assert(current[p].owned[3] and current[p].gun==3 and current[p].mag==6 and current[p].res==48)
     -- Nachladen: Schuss für Schuss bis leer, dann automatisch nachladen
     for _=1,6 do act("fire",V(0,0,-1)) tick(11) end
     assert(current[p].mag==0 and current[p].reloading>0,"auto reload "..current[p].mag)
@@ -287,23 +286,23 @@ local function run(demo)
    tick(10)
    triggers[j].Triggered.f(p)
   end
-  at(P.machines[1],5) assert(current[p].max==180 and current[p].perks.vital)
+  at(P.machines[1],#P.doors+1) assert(current[p].max==180 and current[p].perks.vital)
   local amounts={}
   for k=1,100 do local d=P.draw(k) amounts[d]=(amounts[d] or 0)+1 end
   for _,q in P.draws do assert(amounts[q[1]]==q[2]) end
   for i=1,90 do assert(P.relocate(1,{true})==2) end
   P.draw=function() return 0 end
   local credits=current[p].credits
-  at(P.boxes[1],13)
+  at(P.boxes[1],#P.doors+#P.machines+1)
   assert(current[p].credits==credits)
   tick(72)
   local dest=current[p].boxIndex
   print("After box",dest,credits,current[p].credits) assert(dest~=1)
   P.draw=function() return 7 end
-  at(P.boxes[dest],12+dest)
+  at(P.boxes[dest],#P.doors+#P.machines+dest)
   assert(current[p].credits==credits-750 and current[p].gun==7 and current[p].owned[7])
   tick(72)
-  at(P.boxes[dest],12+dest)
+  at(P.boxes[dest],#P.doors+#P.machines+dest)
   assert(current[p].credits==credits-1125)
   print("Teddy refund, relocation, draw table, new & duplicate rewards passed")
   -- Power-ups
