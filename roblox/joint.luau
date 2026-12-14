@@ -1,13 +1,13 @@
 local fs=require("@lune/fs")
 local r=require("@lune/roblox")
 local luau=require("@lune/luau")
-local d=r.deserializePlace(fs.readFile("Nachtschicht-4.rbxl"))
+local d=r.deserializePlace(fs.readFile("Nachtschicht-4-Blackout.rbxl"))
 local env=table.clone(r)
 env.workspace=d.Workspace
 r.implementMethod("Workspace","BulkMoveTo",function(_,parts,cf) for i,p in parts do p.CFrame=cf[i] end end)
 local I=luau.load(d.ReplicatedStorage.Infizierte.Source,{environment=env})()
 I.pose=luau.load(d.ReplicatedStorage.Plan.Source,{environment=env})().pose
-for kind=1,3 do
+for kind=1,4 do
  for v=1,4 do
   local a=I.new(v,kind,r.Vector3.new(12,0,9))
   a:animate(.055,r.Vector3.new(12,4,10))
@@ -46,7 +46,37 @@ for kind=1,3 do
   rig3:Destroy()
  end
 end
-print("12 variants with 11 bodies and 10 aligned joints each; blast cuts limbs")
+print("16 variants with 11 bodies and 10 aligned joints each; blast cuts limbs")
+-- Schrittphase hängt an der Strecke, nicht an der Zeit
+do
+ local V=r.Vector3.new
+ local function walk(dist,steps)
+  local z=I.new(7,1,V(0,0,0))
+  for i=1,steps do z.goal=V(0,0,dist*i/steps) z:animate(.05,V(30,4,30)) end
+  for i=1,40 do z:animate(.05,V(30,4,30)) end
+  return z.gait,z
+ end
+ local a,b=walk(4,20),walk(4,60)
+ local c=walk(8,20)
+ assert(math.abs(a-b)<1.2,("gait not distance based %.2f %.2f"):format(a,b))
+ assert(c-a>4,("gait does not follow distance %.2f %.2f"):format(a,c))
+ -- Kriecher liegt flach, Kopf vorne unten
+ local k=I.new(9,4,V(0,0,0))
+ k:animate(.05,V(30,4,30))
+ local hip=k.bones.Becken.Position.Y
+ assert(hip<1.6,("crawler hip %.2f"):format(hip))
+ assert(k.bones.Kopf.Position.Y<2.6,("crawler head %.2f"):format(k.bones.Kopf.Position.Y))
+ -- Trefferreaktion kippt den Rumpf und klingt ab
+ local z=I.new(11,1,V(0,0,0))
+ z:animate(.05,V(30,4,30))
+ local up=z.bones.Rumpf.UpVector
+ z.flinch=1 z.flinchSide=1
+ z:animate(.016,V(30,4,30))
+ assert(z.bones.Rumpf.UpVector:Dot(up)<.97,"flinch has no effect")
+ for i=1,40 do z:animate(.05,V(30,4,30)) end
+ assert(z.flinch<.01,"flinch does not decay")
+ print("gait by distance, crawler pose and flinch OK")
+end
 -- Waffen in Ego-Ansicht und Auslage, mit jedem Skin; Messer
 local P=luau.load(d.ReplicatedStorage.Plan.Source,{environment=env})()
 local cam=r.CFrame.new(0,5,0)

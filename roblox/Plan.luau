@@ -3,7 +3,7 @@ local P={}
 P.product={name="Klinik 13 - Wiederbelebung",id=0}
 P.rooms={
  {x=0,z=0,name="NOTAUFNAHME",color="4DEBDA"},
- {x=60,z=0,name="STATION B",color="FFB656"},
+ {x=60,z=0,name="INTENSIV",color="FFB656"},
  {x=60,z=-60,name="OP 03",color="C893FF"},
  {x=0,z=-60,name="DIAGNOSTIK",color="65BCFF"},
 }
@@ -95,8 +95,29 @@ P.skins={
  {id="digi",name="Nachtraster",pass=0,robux=149,metal="2E3A4C",poly="1E2632",steel="141A22",mat="DiamondPlate"},
  {id="gold",name="Gold",pass=0,robux=299,metal="C89A3A",poly="1A1612",steel="D8AA48",mat="Foil"},
 }
+-- Grafikstufen. ULTRA = alles, was Roblox hergibt; LOW für schwache Geräte.
+-- shadows: welche Deckenlampen Schatten werfen ("all", "main", "none")
+P.quality={
+ {id="LOW",name="Niedrig",shadows="none",torchShadows=false,dust=0,beams=false,dof=false,bloom=.12,blood=.35,pools=8,debris=3,ragdoll=4,lod=16,curtains=false,lightning=.6},
+ {id="MEDIUM",name="Mittel",shadows="main",torchShadows=true,dust=.4,beams=false,dof=false,bloom=.18,blood=.6,pools=16,debris=5,ragdoll=6,lod=25,curtains=true,lightning=.8},
+ {id="HIGH",name="Hoch",shadows="main",torchShadows=true,dust=.8,beams=true,dof=true,bloom=.22,blood=1,pools=24,debris=8,ragdoll=9,lod=34,curtains=true,lightning=1},
+ {id="ULTRA",name="Ultra",shadows="all",torchShadows=true,dust=1,beams=true,dof=true,bloom=.26,blood=1.3,pools=34,debris=12,ragdoll=14,lod=48,curtains=true,lightning=1},
+}
+-- Lizenzierte Audiodateien aus dem Roblox Creator Store. 0 = nicht eingerichtet,
+-- dann nutzt das Spiel eingebaute Ersatzklänge. IDs bitte selbst eintragen, keine erfundenen.
+P.sounds={
+ rain=0,thunder=0,heartbeat=0,drip=0,hum=0,whisper=0,doorCreak=0,monitor=0,
+ zombieMoan=0,zombieScream=0,musicCalm=0,musicFight=0,musicBoss=0,
+}
+-- Spukereignisse: selten, zufällig, nie zweimal hintereinander gleich. Gewicht pro Art.
+P.spook={
+ {id="blackout",weight=2},{id="flicker",weight=4},{id="shadow",weight=3},{id="monitor",weight=3},
+ {id="noise",weight=5},{id="gate",weight=3},{id="wheelchair",weight=2},{id="silhouette",weight=2},
+}
+P.spookGap={38,95}
 P.startCredits=100
-P.rewards={35,45,180}
+-- Belohnung je Art: Patient, Hetzer, Koloss, Kriecher
+P.rewards={35,45,180,40}
 P.headMultiplier=2.25
 P.planks=4
 P.stock=2
@@ -104,12 +125,15 @@ P.limit=4
 function P.bonus(n) return n%5==0 and 250 or 60 end
 -- Client and server evaluate the same skeletal pose. Small numeric codes hold the
 -- board impact cycle (1..100) or the complete vault (101..255) in one byte.
-function P.pose(id,kind,pos,yaw,tm,stage,attack)
+-- gait (optional): Schrittphase aus der zurückgelegten Strecke (Client), damit die Füße nicht rutschen.
+-- kind 4 = Kriecher: Rumpf fast waagrecht, Beine schleifen hinterher.
+function P.pose(id,kind,pos,yaw,tm,stage,attack,gait)
  local V,C,A=Vector3.new,CFrame.new,CFrame.Angles
  local fast,boss=kind==2,kind==3
  local k=if boss then 1.32 else 1
  local v=id%4
- local t=(tm%4096)*(if fast then 11.6 elseif boss then 5.2 else 6.4+v*.19)+id*.768
+ local crawl=kind==4
+ local t=if gait then gait+id*.768 else (tm%4096)*(if fast then 11.6 elseif boss then 5.2 elseif crawl then 4.1 else 6.4+v*.19)+id*.768
  local wave=math.sin(t+.26*math.sin(t*.51))
  local jerk=math.max(0,math.sin(t*.54))^14
  local swing=wave
@@ -120,11 +144,12 @@ function P.pose(id,kind,pos,yaw,tm,stage,attack)
  local vault=math.sin(math.pi*u)
  local slam=if bash then math.sin(math.pi*stage/100)^2 else 0
  local lunge=attack or 0
- local base=if fast then -.49 elseif boss then -.3 else -.28
+ local base=if fast then -.49 elseif boss then -.3 elseif crawl then -1.38 else -.28
  local bend=base-lunge*.31-vault*.59+slam*.29+.046*math.sin(2*t)
  if stage>0 then swing*=.16 end
  local height=k*(2.88+.102*math.abs(swing)-lunge*.09)+2.39*climb-.27*math.max(0,math.sin((u-.75)*math.pi*4))
  if u<.75 then height=k*(2.88+.102*math.abs(swing)-lunge*.09)+2.39*climb end
+ if crawl then height=.95+.08*math.abs(swing)+2.39*climb end
  local body=C(pos+V(0,height,0))*A(0,yaw,0)
  local torso=body*A(bend,.128*swing+.31*climb*tilt,.107*swing+(.074-.2*climb)*tilt)
  local head=torso*C(0,1.86*k,-.08*k)*A(-bend*.69+.079*math.cos(t)+jerk*.24,.09*swing-.19*jerk,tilt*(.174+.105*swing-.27*jerk))

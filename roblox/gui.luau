@@ -1,7 +1,7 @@
 local fs=require("@lune/fs")
 local r=require("@lune/roblox")
 local luau=require("@lune/luau")
-local d=r.deserializePlace(fs.readFile("Nachtschicht-4.rbxl"))
+local d=r.deserializePlace(fs.readFile("Nachtschicht-4-Blackout.rbxl"))
 local user=r.Instance.new("Player")
 user.Name="Tester"
 local gui=r.Instance.new("PlayerGui")
@@ -20,7 +20,7 @@ r.implementMethod("Workspace","BulkMoveTo",function(_,parts,cf) assert(#parts==#
 local ev={OnClientEvent=signal(),FireServer=function() end}
 local mov={OnClientEvent=signal()}
 local cam
-local rep={Funk=ev,Bewegung=mov,Plan="Plan",Infizierte="Infizierte",WaitForChild=function(o,k) return o[k] end}
+local rep={Funk=ev,Bewegung=mov,Plan="Plan",Infizierte="Infizierte",Regie="Regie",WaitForChild=function(o,k) return o[k] end}
 local char={Health=100}
 local ply={Character={GetDescendants=function() return {} end,FindFirstChildOfClass=function() return char end,FindFirstChild=function() return {Position=r.Vector3.new(0,3,9)} end},WaitForChild=function() return gui end,UserId=1}
 local services={ReplicatedStorage=rep,Players={LocalPlayer=ply,GetPlayerByUserId=function() return ply end},UserInputService={InputBegan=signal(),InputEnded=signal(),WindowFocusReleased=signal(),TouchEnabled=false,MouseEnabled=true},StarterGui={},TweenService={Create=function() return {Play=function() end} end},RunService={PreSimulation=signal(),BindToRenderStep=function(self,k,n,f) cam=f end},MarketplaceService={},Debris={AddItem=function() end}}
@@ -33,8 +33,9 @@ env.sizeMock=function() return size end
 env.cameramock={CFrame=r.CFrame.new(),Focus=r.CFrame.new()}
 env.clk=function() return 100 end
 local mods={}
-for _,o in d.ReplicatedStorage:GetChildren() do if o:IsA("ModuleScript") then mods[o.Name]=luau.load(o.Source,{environment=env})() end end
 env.require=function(n) return mods[n] end
+mods.Plan=luau.load(d.ReplicatedStorage.Plan.Source,{environment=env})()
+for _,o in d.ReplicatedStorage:GetChildren() do if o:IsA("ModuleScript") and o.Name~="Plan" then mods[o.Name]=luau.load(o.Source,{environment=env})() end end
 local P=mods.Plan
 local src=d.StarterPlayer.StarterPlayerScripts.Visite.Source:gsub("overlay.AbsoluteSize","sizeMock()"):gsub("workspace.CurrentCamera","cameramock"):gsub("workspace:GetServerTimeNow%(%)","clk()"):gsub("o.Position.Y","o.CFrame.Position.Y"):gsub("o.Position.X","o.CFrame.Position.X"):gsub("o.Position.Z","o.CFrame.Position.Z")
 local run=luau.load(src,{environment=env})

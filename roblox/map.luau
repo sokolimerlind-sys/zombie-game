@@ -30,9 +30,16 @@ l.EnvironmentDiffuseScale=.23
 l.EnvironmentSpecularScale=.35
 -- Future: echtzeitige Schatten aller Lampen, Taschenlampe inklusive
 pcall(function() l.Technology=E.Technology.Future end)
-new("BloomEffect",l,"Nachglühen",{Intensity=.32,Size=30,Threshold=1.1})
+-- THE BLACKOUT: realistischer Beleuchtungsstil, Lichtqualität vor Tempo
+pcall(function() l.LightingStyle=E.LightingStyle.Realistic end)
+pcall(function() l.PrioritizeLightingQuality=true end)
+-- Dezentes Bloom: Neon glimmt, statt zu blenden
+new("BloomEffect",l,"Nachglühen",{Intensity=.22,Size=26,Threshold=1.35})
 new("DepthOfFieldEffect",l,"Tiefe",{FarIntensity=.16,NearIntensity=0,FocusDistance=26,InFocusRadius=34})
-new("ColorCorrectionEffect",l,"Film",{Contrast=.18,Saturation=-.32,Brightness=-.02,TintColor=col("DCEBF0")})
+-- Kalte, entsättigte Grundstimmung; warme Akzente kommen nur von Lampen und Notstrom
+new("ColorCorrectionEffect",l,"Film",{Contrast=.2,Saturation=-.38,Brightness=-.03,TintColor=col("D6E6EE")})
+-- Hall im ganzen Gebäude: lange gekachelte Flure
+pcall(function() d:GetService("SoundService").AmbientReverb=E.ReverbType.Hallway end)
 -- Dunst in der Luft: die Ferne versinkt im Dunkeln
 new("Atmosphere",l,"Dunst",{Density=.42,Offset=.18,Color=col("1A252D"),Decay=col("090D12"),Glare=0,Haze=1.8})
 local map=group(w,"Klinik13")
@@ -49,6 +56,14 @@ local function box(p,n,cf,x,y,z,h,m,solid,shape)
 end
 local function rod(p,n,cf,r,h,c,m)
  return box(p,n,cf*C.Angles(0,0,math.pi/2),h,r*2,r*2,c,m,false,"Cylinder")
+end
+-- Volumetrischer Lichtkegel: ein Beam zwischen Lampe und Boden, kaum sichtbar
+local function cone(p,h,power,depth,w0,w1)
+ local top=new("Attachment",p,"Kegeloben",{CFrame=C.new(0,-.1,0)})
+ local bottom=new("Attachment",p,"Kegelunten",{CFrame=C.new(0,-(depth or 15.5),0)})
+ return new("Beam",p,"Lichtkegel",{Attachment0=top,Attachment1=bottom,Width0=w0 or 3.2,Width1=w1 or 15,FaceCamera=true,Segments=1,
+  Color=rb.ColorSequence.new(col(h)),LightEmission=.4,LightInfluence=0,
+  Transparency=rb.NumberSequence.new({rb.NumberSequenceKeypoint.new(0,1-.07*math.min(power,1.2)),rb.NumberSequenceKeypoint.new(.6,.985),rb.NumberSequenceKeypoint.new(1,1)})})
 end
 local function lamp(p,h,b,r,spot)
  local o=new(spot and "SurfaceLight" or "PointLight",p,"Licht",{Range=r,Brightness=b,Color=col(h),Shadows=false})
@@ -101,6 +116,16 @@ local function window(p,cf)
  end
  local glow=box(p,"Fensterlicht",cf*C.new(0,12.7,.58),23,.08,.08,"66BAFF","Neon")
  lamp(glow,"5CA8FF",.76,17)
+ -- Mondlicht fällt schräg durch die Scheibe
+ for i=-1,1 do
+  local shaft=box(p,"Lichtschacht",cf*C.new(i*7,10.5,.4)*C.Angles(-.75,0,0),.1,.1,.1,"66BAFF","SmoothPlastic")
+  shaft.Transparency=1 shaft.CastShadow=false
+  cone(shaft,"8FB8E0",.8,15,5,11)
+ end
+ -- Blitzquelle draußen, von der Regie gesteuert
+ local sky=box(p,"Blitzquelle",cf*C.new(0,13,-10),1,1,1,"B8CCFF","SmoothPlastic")
+ sky.Transparency=1 sky.CastShadow=false
+ new("PointLight",sky,"Blitz",{Range=60,Brightness=0,Color=col("B8CCFF"),Shadows=true})
 end
 local function outside(p,cf,id)
  -- Two recessed isolation bays. The sill and jambs remain solid after a breach.
@@ -249,7 +274,11 @@ for i,room in P.rooms do
     local h=if a==1 and b==1 then red elseif power==0 then "2F3A40" elseif a==0 and b==0 then pale else "708F9D"
     local strip=box(p,if a==1 and b==1 then "Flackerlicht" else "Lichtband",q*C.new(0,-.36,j*.85),7.6,.15,.53,h,if power==0 then "Metal" else "Neon")
     -- Future-Licht: jede Deckenlampe wirft echte Schatten
-    if j==0 and power>0 then local light=lamp(strip,h,power,26,true) light.Shadows=true end
+    if j==0 and power>0 then
+     local light=lamp(strip,h,power,26,true) light.Shadows=true
+     light:SetAttribute("Rang",if a==0 and b==0 then 1 else 2)
+     cone(strip,h,power)
+    end
    end
   end
  end
@@ -445,6 +474,137 @@ for n,room in P.rooms do
   end
  end
 end
+-- THE BLACKOUT: Spuren der Katastrophe. Alles ohne Kollision, damit Wege frei bleiben.
+local function wheelchair(p,f)
+ local m=group(p,"Rollstuhl")
+ box(m,"Sitz",f*C.new(0,1.75,0),1.9,.18,1.8,"1C2326","Fabric")
+ box(m,"Lehne",f*C.new(0,2.85,.95)*C.Angles(-.12,0,0),1.9,2,.14,"1C2326","Fabric")
+ for _,s in {-1,1} do
+  box(m,"Rad",f*C.new(s*1.12,1.25,.25),.12,2.5,2.5,"191B1D","Rubber",false,"Cylinder")
+  box(m,"Greifring",f*C.new(s*1.22,1.25,.25),.05,2.25,2.25,steel,"Metal",false,"Cylinder")
+  box(m,"Lenkrolle",f*C.new(s*.82,.3,-.85),.12,.6,.6,"191B1D","Rubber",false,"Cylinder")
+  box(m,"Rohr",f*C.new(s*.98,2.2,.2),.1,1.9,2.1,steel,"Metal")
+  box(m,"Griff",f*C.new(s*.85,3.85,1.18)*C.Angles(math.pi/2,0,0),.14,.5,.14,"111111","Rubber")
+  box(m,"Fussraste",f*C.new(s*.45,.55,-1.15),.7,.08,.45,steel,"Metal")
+ end
+ if rng()<.6 then box(m,"Blutfleck",f*C.new(.3,1.86,-.2),1,.02,.8,"3A0605","Fabric") end
+ return m
+end
+local function drip(p,f)
+ local m=group(p,"Infusionsständer")
+ for k=0,4 do box(m,"Fuss",f*C.new(0,.12,0)*C.Angles(0,k*math.pi*.4,0)*C.new(0,0,.55),.12,.1,1.1,steel,"Metal") end
+ rod(m,"Stange",f*C.new(0,3.4,0)*C.Angles(0,0,math.pi/2),.06,6.6,steel,"Metal")
+ box(m,"Haken",f*C.new(0,6.7,0),1.2,.06,.06,steel,"Metal")
+ local bag=box(m,"Beutel",f*C.new(.5,6.1,0),.5,.8,.18,"C9D9C2","Glass")
+ bag.Transparency=.35
+ box(m,"Inhalt",f*C.new(.5,5.9,0),.42,.35,.14,if rng()<.5 then "5B0A08" else "C9C47C","Glass").Transparency=.2
+ box(m,"Schlauch",f*C.new(.5,4.4,.05),.03,2.6,.03,"D9E3E0","Glass").Transparency=.4
+ return m
+end
+local function wreck(p,f)
+ -- Umgekipptes Bett, Matratze daneben
+ local m=group(p,"Umgekippt")
+ local side=f*C.new(0,2.3,0)*C.Angles(0,0,math.pi/2-.08)
+ box(m,"Gestell",side,4.6,.5,8.2,steel,"Metal")
+ for _,j in {-1,1} do
+  box(m,"Bein",side*C.new(-.9,1.4*j,3.6),1.2,.12,.12,steel,"Metal")
+  box(m,"Rolle",side*C.new(-1.6,1.4*j,3.6),.45,.5,.5,ink,"Rubber",false,"Cylinder")
+  box(m,"Bein",side*C.new(-.9,1.4*j,-3.6),1.2,.12,.12,steel,"Metal")
+ end
+ box(m,"Matratze",f*C.new(-2.6,.35,.4)*C.Angles(0,.25,.06),4.2,.6,7.8,"B4C3C0","Fabric")
+ box(m,"Blutfleck",f*C.new(-2.4,.67,1.2)*C.Angles(0,.25,0),2.2,.02,2.8,"3A0605","Fabric")
+ box(m,"Laken",f*C.new(-.2,.06,-3.4)*C.Angles(0,.8,0),3,.06,2.6,"8FA3A2","Fabric")
+ return m
+end
+local function ceilingHole(p,f)
+ -- Herabgestürzte Deckenplatten, darüber ein dunkles Loch mit Kabeln
+ box(p,"Deckenloch",f*C.new(0,16.97,0),5.4,.04,5.4,"040506","SmoothPlastic")
+ local hang=box(p,"Deckenplatte",f*C.new(2.1,15.6,0)*C.Angles(0,0,1.1),3,.12,2.8,"9AA3A0","Concrete")
+ hang.Transparency=.02
+ for k=1,3 do
+  box(p,"Deckenplatte",f*C.new(rng(-20,20)*.1,.07+k*.05,rng(-20,20)*.1)*C.Angles(rng(-8,8)*.01,rng()*6.28,rng(-8,8)*.01),2.6,.1,2.2+rng(),"9AA3A0","Concrete")
+ end
+ for k=1,6 do
+  box(p,"Bruch",f*C.new(rng(-30,30)*.1,.05,rng(-30,30)*.1)*C.Angles(0,rng()*6.28,0),rng(3,9)*.1,.08,rng(3,9)*.1,"8C9590","Concrete")
+ end
+ for k=-1,1,2 do
+  local a=(f*C.new(k*.8,16.9,.5)).Position
+  local b=(f*C.new(k*1.1,12.6+rng(),.2)).Position
+  box(p,"Kabel",C.lookAt((a+b)*.5,b),.09,.09,(a-b).Magnitude,"101010","Rubber")
+ end
+end
+local function damp(p,cf,w,h)
+ -- Feuchte Wandstelle mit Rostläufern
+ local o=box(p,"Feuchte",cf,w,h,.03,"1C2420","Concrete")
+ o.Transparency=.35
+ for k=1,4 do
+  local len=rng(10,40)*.1
+  box(p,"Rostspur",cf*C.new(rng(-10,10)*w*.04,-h*.5-len*.4,.01),.08+rng()*.12,len,.02,"5A2E18","CorrodedMetal").Transparency=.25
+ end
+end
+local blocked={}
+for _,m in P.machines do table.insert(blocked,{m.x,m.z,9}) end
+for _,b in P.boxes do table.insert(blocked,{b.x,b.z,8}) end
+for _,o in P.doors do table.insert(blocked,{o.x,o.z,11}) end
+local furniture={
+ {{-3,-10,7},{-16,7,6},{17,9,6},{26.9,-16,5},{0,15,5}},
+ {{-12,-16,6},{12,-16,6},{-10,12,6},{10,12,6},{-17,-14,6},{17,-14,6}},
+ {{0,0,8},{-12,-12,4},{12,-12,4},{-26,-14,4},{-26,14,4}},
+ {{-6,-4,10},{-6,4,6},{17,27,4},{16,0,6}},
+}
+local function free(i,x,z,r)
+ local room=P.rooms[i]
+ for _,b in blocked do if (V(b[1],0,b[2])-V(room.x+x,0,room.z+z)).Magnitude<b[3]+r then return false end end
+ for _,b in furniture[i] do if (V(b[1],0,b[2])-V(x,0,z)).Magnitude<b[3]+r then return false end end
+ for _,s in {-1,1} do for _,j in {-1,1} do if (V(21*s,0,20*j)-V(x,0,z)).Magnitude<3.5+r then return false end end end
+ return true
+end
+local function spot(i,r,edge)
+ for _=1,80 do
+  local x,z
+  if edge then
+   local s=if rng()<.5 then -1 else 1
+   if rng()<.5 then x,z=s*rng(22,26),rng(-24,24) else x,z=rng(-24,24),s*rng(22,26) end
+  else x,z=rng(-24,24),rng(-24,24) end
+  if free(i,x,z,r) then return x,z end
+ end
+ return nil
+end
+for i,room in P.rooms do
+ local p=group(rooms:FindFirstChild(room.name),"Spuren")
+ local f=at(room.x,0,room.z)
+ for n=1,2 do
+  local x,z=spot(i,2,true)
+  if x then wheelchair(p,f*at(x,0,z,rng(0,359))) end
+ end
+ for n=1,2 do
+  local x,z=spot(i,1,true)
+  if x then
+   -- der zweite Ständer ist umgestürzt
+   drip(p,f*at(x,if n==2 then .35 else 0,z,rng(0,359))*C.Angles(0,0,if n==2 then 1.45 else 0))
+  end
+ end
+ if i~=3 then
+  local x,z=spot(i,5,true)
+  if x then wreck(p,f*at(x,0,z,if math.abs(x)>math.abs(z) then 0 else 90)) end
+ end
+ for n=1,2 do
+  local x,z=spot(i,3,false)
+  if x then ceilingHole(p,f*at(x,0,z,rng(0,90))) end
+ end
+ -- Feuchte und Rost an den Pfeilern
+ for _,s in {-1,1} do
+  for _,j in {-1,1} do
+   if rng()<.7 then damp(p,f*at(21*s,0,20*j,if j<0 then 180 else 0)*C.new(rng(-6,6)*.1,rng(100,140)*.1,1.42),rng(9,16)*.1,rng(18,40)*.1) end
+  end
+ end
+ -- Mehr Pfützen unter den Deckenlöchern und den undichten Rohren
+ for n=1,6 do
+  local q=f*at(rng(-26,26),.008,rng(-26,26))
+  local o=rod(p,"Pfütze",q,rng(10,32)/10,.02,"0F2430","Glass")
+  o.Transparency=.38 o.Reflectance=.32
+ end
+end
 -- Eigenes Kistenmodell. Die Sockel bleiben bei einem Ortswechsel stehen.
 local boxes=group(map,"Fundstellen")
 for id,v in P.boxes do
@@ -490,15 +650,15 @@ new("UnreliableRemoteEvent",rs,"Bewegung")
 local s=d:GetService("ServerScriptService")
 d:GetService("StarterPlayer").EnableMouseLockOption=false
 local sp=new("StarterPlayerScripts",d:GetService("StarterPlayer"),"StarterPlayerScripts")
-for _,name in {"Plan","Wege","Kasse","Dienst","Visite","Infizierte"} do
+for _,name in {"Plan","Wege","Kasse","Dienst","Visite","Infizierte","Regie"} do
  if fs.isFile(name..".luau") then
   local src=fs.readFile(name..".luau")
   require("@lune/luau").compile(src)
-  new(if name=="Visite" then "LocalScript" elseif name=="Dienst" then "Script" else "ModuleScript",if name=="Visite" then sp elseif name=="Plan" or name=="Infizierte" then rs else s,name,{Source=src})
+  new(if name=="Visite" then "LocalScript" elseif name=="Dienst" then "Script" else "ModuleScript",if name=="Visite" then sp elseif name=="Plan" or name=="Infizierte" or name=="Regie" then rs else s,name,{Source=src})
  end
 end
 local bin=rb.serializePlace(d)
-fs.writeFile("Nachtschicht-4.rbxl",bin)
+fs.writeFile("Nachtschicht-4-Blackout.rbxl",bin)
 local copy=rb.deserializePlace(bin)
 print(#copy:GetDescendants(),#bin,copy.Workspace.CurrentCamera)
-fs.writeFile("Nachtschicht-4.rbxlx",rb.serializePlace(copy,true))
+fs.writeFile("Nachtschicht-4-Blackout.rbxlx",rb.serializePlace(copy,true))

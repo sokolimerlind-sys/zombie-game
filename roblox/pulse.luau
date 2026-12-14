@@ -2,14 +2,21 @@ math.randomseed(13)
 local fs=require("@lune/fs")
 local r=require("@lune/roblox")
 local luau=require("@lune/luau")
-local d=r.deserializePlace(fs.readFile("Nachtschicht-4.rbxl"))
+local d=r.deserializePlace(fs.readFile("Nachtschicht-4-Blackout.rbxl"))
 local mods={}
 for _,o in d:GetDescendants() do
  if o:IsA("LuaSourceContainer") then
   assert(fs.readFile(o.Name..".luau")==o.Source)
   print(o.Name,#luau.compile(o.Source))
-  if o.ClassName=="ModuleScript" and o.Name~="Infizierte" then mods[o.Name]=luau.load(o.Source,{environment=table.clone(r)})() end
+  if o.ClassName=="ModuleScript" and o.Name~="Infizierte" and o.Name~="Regie" then mods[o.Name]=luau.load(o.Source,{environment=table.clone(r)})() end
  end
+end
+do
+ local renv=table.clone(r)
+ renv.game={GetService=function() return {Plan="Plan"} end}
+ renv.require=function(k) return mods[k] end
+ renv.workspace=d.Workspace
+ mods.Regie=luau.load(d.ReplicatedStorage.Regie.Source,{environment=renv})()
 end
 assert(d.StarterPlayer.StarterPlayerScripts.Visite.Disabled==false and d.ServerScriptService.Dienst.Disabled==false)
 local P=mods.Plan
@@ -57,7 +64,7 @@ local function run(demo)
  local market={prompts=0}
  function market:GetDeveloperProductsAsync() return {IsFinished=true,GetCurrentPage=function() return {{Name=P.product.name,ProductId=256}} end} end
  function market:PromptProductPurchase(p,id) self.prompts+=1 assert(id==256) end
- local services={Players=people,RunService=runService,PhysicsService={IsCollisionGroupRegistered=function() return true end,CollisionGroupSetCollidable=function() end},MarketplaceService=market,DataStoreService={GetDataStore=function() return db end},HttpService={GenerateGUID=function() return tostring(math.random()) end},ReplicatedStorage={Plan="Plan",Funk=ev,Bewegung=move}}
+ local services={Players=people,RunService=runService,PhysicsService={IsCollisionGroupRegistered=function() return true end,CollisionGroupSetCollidable=function() end},MarketplaceService=market,DataStoreService={GetDataStore=function() return db end},HttpService={GenerateGUID=function() return tostring(math.random()) end},ReplicatedStorage={Plan="Plan",Regie="Regie",Funk=ev,Bewegung=move}}
  local map=d.Workspace.Klinik13
  local function proxy(child)
   local t={Position=child.CFrame.Position,CFrame=child.CFrame,Name=child.Name}

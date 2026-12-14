@@ -60,13 +60,14 @@ local OUTFITS={
 }
 function I.new(id,kind,pos)
  local boss,fast=kind==3,kind==2
- local a=actor(if boss then "Der Pförtner" elseif fast then "Hetzer" else ({"Patient","Arzt","Pfleger","Hausmeister","Krankenschwester"})[id%5+1])
+ local crawl=kind==4
+ local a=actor(if boss then "Der Pförtner" elseif fast then "Hetzer" elseif crawl then "Kriecher" else ({"Patient","Arzt","Pfleger","Hausmeister","Krankenschwester"})[id%5+1])
  local k=if boss then 1.32 else 1
  local v=id%5
- local skin=if boss then "5A534D" elseif fast then "6C6A60" else ({"6E6A5E","646A60","72685C","5E6258","6A6258"})[v+1]
- local outfit=if boss then {top="1B1C20",pants="141518",shoes="0C0C0E",sleeves=true} elseif fast then {pants="3A2A22"} else OUTFITS[v+1]
+ local skin=if boss then "5A534D" elseif fast then "6C6A60" elseif crawl then "77746A" else ({"6E6A5E","646A60","72685C","5E6258","6A6258"})[v+1]
+ local outfit=if boss then {top="1B1C20",pants="141518",shoes="0C0C0E",sleeves=true} elseif fast then {pants="3A2A22"} elseif crawl then OUTFITS[1] else OUTFITS[v+1]
  local dark,blood,old,bone="0A0707","4A0707","2C0605","A99A80"
- local eyes=if boss then "FF3C18" elseif fast then "FF963B" else "FFD890"
+ local eyes=if boss then "FF3C18" elseif fast then "FF963B" elseif crawl then "D8F0FF" else "FFD890"
  local thin=if fast then .82 elseif boss then 1.18 else 1
  a.pos=pos a.goal=pos a.kind=kind a.rot=0 a.yaw=0 a.phase=id*.768 a.k=k a.id=id
  -- kind: "skin", "cloth", "metal" oder "glow"
@@ -209,6 +210,12 @@ function I.new(id,kind,pos)
   if outfit.shoes then F(foot,0,-J.shin-.06,-.14,.26,.2,.52,outfit.shoes)
   else S(foot,0,-J.shin-.07,-.14,.22,.14,.46) S(foot,0,-J.shin-.08,-.36,.2,.08,.08,"3A332A") end
   if fast then F(leg,0,-.9,-.1,.3,.4,.1,"2A1C16",0,0,.4*s) end
+  if crawl then
+   -- Kriecher: aufgeschürfte, blutverschmierte Beine, die nachgeschleift werden
+   S(foot,0,-.7,.12,.24,.5,.08,blood)
+   S(foot,0,-.2,.15,.2,.3,.06,old)
+   S(leg,0,-.7,.18,.28,.6,.06,old)
+  end
  end
  local plate=Instance.new("BillboardGui")
  plate.Name="Vitalwerte" plate.Size=UDim2.fromOffset(if boss then 105 else 50,if boss then 8 else 4)
@@ -216,7 +223,15 @@ function I.new(id,kind,pos)
  local bg=Instance.new("Frame") bg.Size=UDim2.fromScale(1,1) bg.BackgroundColor3=col("14202D") bg.BorderSizePixel=0 bg.Parent=plate
  local bar=bg:Clone() bar.BackgroundColor3=col(eyes) bar.Parent=bg
  function a:animate(dt,here,time)
+  local last=self.pos
   self.pos=self.pos:Lerp(self.goal,1-math.exp(-dt*21))
+  -- Schrittphase folgt der zurückgelegten Strecke: keine rutschenden Füße
+  local moved=Vector3.new(self.pos.X-last.X,0,self.pos.Z-last.Z).Magnitude
+  if moved>4 then moved=0 end
+  local stride=if fast then 1.22 elseif boss then 1.0 elseif crawl then 1.7 else 1.42
+  local idle=if fast then 1.8 elseif boss then 1.1 elseif crawl then .9 else 1.25
+  self.gait=(self.gait or 0)+(if (self.stage or 0)>0 then dt*(if fast then 11.6 elseif boss then 5.2 elseif crawl then 4.1 else 6.4) else moved*stride+dt*idle*math.clamp(1-moved/(dt*1.5),0,1))
+  self.flinch=(self.flinch or 0)*math.exp(-dt*7)
   self.rot+=math.atan2(math.sin(self.yaw-self.rot),math.cos(self.yaw-self.rot))*(1-math.exp(-dt*14))
   self.timer=(self.timer or 0)+dt
   local tm=time or self.timer
@@ -228,12 +243,20 @@ function I.new(id,kind,pos)
   else stage=target end
   self.blend=stage
   local lunge=if stage>0 then 0 else math.clamp((6.3-range)/2.3,0,1)*math.max(0,math.sin(tm*5.7+id))^2
-  local torso,head,body,t,swing,vault,slam,u=I.pose(id,kind,self.pos,self.rot,tm,stage,lunge)
+  local torso,head,body,t,swing,vault,slam,u=I.pose(id,kind,self.pos,self.rot,tm,stage,lunge,self.gait)
+  local f=self.flinch
+  if f>.01 then
+   -- Trefferreaktion: Rumpf kippt weg, Kopf schnappt nach hinten
+   local side=self.flinchSide or 1
+   local hit=torso*A(.38*f,.22*f*side,.16*f*side)
+   head=hit*(torso:Inverse()*head)*A(.34*f,0,-.2*f*side)
+   torso=hit
+  end
   self.phase=t
   local pose={Becken=body*A(0,-.12*swing,.04*swing),Rumpf=torso,Kopf=head}
   local gape=.05*math.sin(t*.82)+lunge*.2+slam*.12
   pose.Kiefer=head*C(0,-.2*k,-.04*k)*A(-.08-gape*1.5,0,.04)
-  local gait=if fast then .62 elseif boss then .398 else .442
+  local gait=if fast then .62 elseif boss then .398 elseif crawl then .1 else .442
   local contact=if stage>0 and stage<=100 then 1 else 0
   for _,s in {-1,1} do
    local r=swing*s
@@ -247,12 +270,17 @@ function I.new(id,kind,pos)
     reach+=(1.63-.48*math.sin(u*math.pi)+.22*s-reach)*vault
    end
    local arm=torso*C(J.shoulderX*thin*s*k,(J.shoulderY+.04*flail)*k,0)*A(reach,.096*flail,.1*s+.17*s*vault)
+   if crawl and stage==0 then
+    -- Arme ziehen den Körper abwechselnd nach vorne
+    arm=torso*C(J.shoulderX*thin*s*k,J.shoulderY*k,0)*A(1.75+.55*r,.1*s,.28*s+.2*math.max(0,r))
+   end
    pose["Arm"..s]=arm
    pose["Hand"..s]=arm*C(0,-J.upper*k,0)*A(.3+.18*math.cos(t+s)+lunge*.24+slam*.49+.22*vault,0,s*(.08+.06*flail))
    local raise=math.max(0,math.sin(math.pi*u+(s*.4)))*vault
    local thigh=body*C(J.hipX*thin*s*k,J.hipY*k,0)*A(gait*r*limp+.12+raise*1.64,.15*s*vault,.04*s+.29*s*vault)
+   if crawl then thigh=body*C(J.hipX*thin*s*k,J.hipY*k,0)*A(-1.36+.08*r,.12*s,.1*s+.05*r) end
    pose["Bein"..s]=thigh
-   pose["Fuss"..s]=thigh*C(0,-J.thigh*k,0)*A(-.12-math.max(0,math.cos(t)*s)*(fast and .83 or .5)*(1-vault)-raise*1.16,0,.017*s)
+   pose["Fuss"..s]=thigh*C(0,-J.thigh*k,0)*A(if crawl then -.1-.06*r else -.12-math.max(0,math.cos(t)*s)*(fast and .83 or .5)*(1-vault)-raise*1.16,0,.017*s)
   end
   self.bones=pose
   bar.Size=UDim2.fromScale(self.health or 1,1)
