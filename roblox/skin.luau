@@ -144,3 +144,23 @@ local g=I.new(32,1,V(0,0,0))
 H.templateName="GibtEsNicht"
 g:skin(true) assert(not g.huelle and not g.meshable,"ohne modell")
 print("Gore-Rückfall, Pool und fehlendes Modell OK")
+
+-- Laden vom Server: InsertService-Ersatz liefert das Modell verpackt, Oberflächen werden kopiert
+H.templateName="ZombiePatient"
+T.Parent=nil
+local looks=r.Instance.new("Folder") looks.Name="Oberflaechen" looks.Parent=d.ReplicatedStorage
+for _,k in {"Koerper","Haare"} do local sa=r.Instance.new("SurfaceAppearance") sa.Name=k sa.Parent=looks end
+local mp=r.Instance.new("MeshPart") mp.Name="Koerper_Mesh" mp.Parent=T
+local box=r.Instance.new("Model") T.Parent=box
+local asked
+local fake={LoadAsset=function(_,id) asked=id return box end}
+assert(H.loadServer({zombieModel={model=0}},fake)==nil and asked==nil,"ohne ID nichts laden")
+local got=H.loadServer({zombieModel={model=4242}},fake)
+assert(asked==4242 and got==T and T.Parent==d.ReplicatedStorage and T.Name=="ZombiePatient","laden")
+assert(mp:FindFirstChildOfClass("SurfaceAppearance"),"oberfläche nicht kopiert")
+assert(H.loadServer({zombieModel={model=4242}},{LoadAsset=function() error("zweimal") end})==T,"nicht doppelt laden")
+local bad=H.loadServer
+H.templateName="Fehlt"
+assert(bad({zombieModel={model=7}},{LoadAsset=function() error("kein Zugriff") end})==nil,"fehler abgefangen")
+H.templateName="ZombiePatient"
+print("Laden per InsertService und Oberflächen OK")

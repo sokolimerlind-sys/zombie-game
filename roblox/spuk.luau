@@ -61,7 +61,10 @@ local l=d.Lighting
 assert(l.Technology==r.Enum.Technology.Future)
 pcall(function() assert(l.LightingStyle==r.Enum.LightingStyle.Realistic) end)
 assert(d.SoundService.AmbientReverb==r.Enum.ReverbType.Hallway)
-for k,v in P.sounds do assert(type(v)=="number" and v>=0,k) end
+for k,v in P.sounds do
+ if type(v)=="table" then for _,x in v do assert(type(x)=="number" and x>0,k) end
+ else assert(type(v)=="number" and v>=0,k) end
+end
 
 -- Requisiten: ohne Kollision, nicht im Weg von Automaten, Kisten und Türen
 local props=0

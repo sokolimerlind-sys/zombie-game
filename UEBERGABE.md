@@ -100,7 +100,7 @@ Läuft mit Blender 5.x oder dem Python-Modul `bpy` 5.3 (CPU, Cycles).
 
 ### Bekannte Schwächen / nächste Grafik-Schritte
 - Zombie: Kittel könnte lockerer fallen; Zähne nur bei offenem Mund sichtbar.
-- Upload nach Roblox steht noch aus (siehe 6.).
+- Upload nach Roblox erledigt (siehe 6.); im echten Spiel noch zu prüfen.
 - In der Flur-Szene: Liege zu klotzig, hängende Deckenplatte wirkt unnatürlich, Tür nur angedeutet.
 - Weitere Figuren (Arzt, Pflegekraft, Wachmann, Besucher): gleiche Pipeline, andere Targets und Kleidung.
 - **Realistische Erwartung:** Roblox rendert in Echtzeit. Das Ergebnis im Spiel wird
@@ -132,7 +132,7 @@ Hörproben: `assets/audio/hoerprobe_flur.mp3` (Szene, 60 s, mit Raumklang) und `
 `P.sounds` in `Plan.luau` nimmt IDs oder Listen von IDs. `P.soundFiles` ordnet jedem Schlüssel die Dateien zu. Solange keine ID eingetragen ist, laufen die eingebauten Ersatzklänge.
 
 **Noch offen:**
-- Upload der OGG-Dateien und Eintragen der IDs.
+- Upload erledigt (siehe 6.); 35 Klänge warten noch auf die Prüfung durch Roblox.
 - Echte, lizenzierte Stimmaufnahmen als Ersatz für die synthetischen Stimmen, falls gewünscht:
   - Quellen: Freesound (nur CC0 oder CC-BY), Sonniss GDC Bundle, Roblox Creator Store;
   - die Lizenz jeder Datei dokumentieren.
@@ -167,30 +167,45 @@ und schlichtem Shooter-HUD. Übernommen werden nur Look und HUD.
 
 **Offen aus der Referenz:** detailliertes Waffenmodell mit Rotpunkt-Visier und Händen (Blender → FBX), Knister-Sound.
 
-## 6. Upload nach Roblox (offen, wartet auf den Nutzer)
+## 6. Upload nach Roblox (erledigt am 14.12.2026)
 
-Gewählter Weg: **Roblox Open Cloud API** (Assets-API, `https://apis.roblox.com/assets/v1/assets`).
+Weg: **Roblox Open Cloud API**, Skript `roblox/hochladen.py`.
+- Schlüssel liegt als Umgebungsvariable `ROBLOX_API_KEY` in der Cloud-Umgebung „zombie-game“, Berechtigung Assets Read + Write.
+  Er wird nur im Header `x-api-key` gesendet und nie ausgegeben.
+- Creator ist der Nutzer selbst. Das Skript liest die Nutzer-ID aus dem Schlüssel; `--nutzer` überschreibt sie.
+- Hochgeladen wurden alle 52 Dateien ohne Fehler:
+  - 10 Texturen als Typ **Image**, damit die ID direkt die Bild-ID ist;
+  - das Modell `zombie_patient.fbx` als **Model**;
+  - 41 Klänge als **Audio**.
+- Ein erster Versuch als Decal steht unter `ungenutzt` im Protokoll. Decals liefern keine Bild-ID; diese Assets sind im Spiel nicht benutzt.
+- Protokoll: `assets/roblox-ids.json` (ID, Typ, SHA-256 je Datei). Ein neuer Lauf lädt nur Neues oder Geändertes hoch.
+- Die IDs stehen in `Plan.luau`: `P.sounds` (Zahl oder Liste) und `P.zombieModel` (Modell + Bild-IDs je Teil).
+  `python roblox/hochladen.py --eintragen` schreibt sie aus dem Protokoll neu.
+- Prüfstatus direkt nach dem Upload:
+  - Bilder, Modell und 6 Klänge: Approved;
+  - 35 Klänge: noch „Reviewing“, bis zur Freigabe bleiben sie stumm.
 
-Der Nutzer muss Folgendes besorgen:
-- einen API-Schlüssel mit Berechtigung **Assets: Read + Write**;
-- seine **Roblox-Nutzer-ID** (als Creator).
+**Einbindung im Spiel** (umgesetzt, in Lune getestet, in echtem Roblox noch nicht gesehen):
+- `map.luau` legt `ReplicatedStorage.Oberflaechen` mit vier SurfaceAppearances an: Koerper, Hemd, Hose, Haare.
+  Deren Bild-Eigenschaften lassen sich im Spiel nicht per Skript setzen, deshalb passiert das schon beim Bauen.
+- `Dienst.luau` ruft beim Start `Huelle.loadServer(P)` auf:
+  - lädt das Modell per `InsertService:LoadAsset`;
+  - kopiert die Oberflächen in die MeshParts (Zuordnung über den Namen);
+  - legt das Ergebnis als `ReplicatedStorage.ZombiePatient` ab.
+  - Schlägt das fehl, bleiben die Teile-Figuren und es kommt nur eine Warnung.
+- **Wichtig für den Test:** `LoadAsset` und private Audio funktionieren nur in einem Spiel, das dem Nutzer selbst gehört.
+  Also die `.rbxl` zuerst in Studio veröffentlichen (Datei → Auf Roblox veröffentlichen), dann testen.
+- Noch offen:
+  - ob der FBX-Import über die API das Skelett behält; sonst greift der Rückfall;
+  - ob die Teilenamen im Modell zu Koerper/Hemd/Hose/Haare passen. Sonst `H.partLook` anpassen.
 
-Den Schlüssel nie in einen Chat kopieren.
-
-**Stand 14.12.2026:** Der Schlüssel ist als **Umgebungsvariable `ROBLOX_API_KEY`** in der Cloud-Umgebung „zombie-game“ hinterlegt.
-Netzwerk-Secrets ging nicht, weil es dort keinen Typ für einen eigenen Header gibt.
-Im Header `x-api-key` senden; den Wert nie ausgeben, loggen oder in Dateien schreiben.
-Die Roblox-Nutzer-ID nennt der Nutzer in der neuen Sitzung.
-
-Alternative ohne API: Der Nutzer importiert die FBX-Dateien selbst in Roblox Studio
-(Avatar-Tab → 3D-Importer bzw. „Import 3D“) und trägt die erhaltenen IDs in `Plan.luau` ein.
-
-Danach:
-- `Infizierte.luau` so erweitern, dass es das Skinned-Mesh-Modell lädt und die Knochen
-  per `Bone.Transform` animiert;
-- die bisherigen Part-Zombies als Rückfallebene behalten.
+**Nebenbei behoben:** `Visite.luau` kompilierte seit dem HUD-Commit nicht mehr, weil auf oberster Ebene mehr als 200 lokale Namen standen.
+Docks und Beschriftungen liegen jetzt in den Tabellen `fit` und `look`, einige Hilfsnamen in `do … end`-Blöcken.
+Reserve: etwa 9 weitere lokale Namen auf oberster Ebene. Neue Werte deshalb in Tabellen ablegen.
 
 ## 7. Verlauf (Commits auf `claude/threejs-port`, neueste zuerst)
+
+- Roblox-Upload (52 Dateien) und Einbindung von Modell, Oberflächen und Klängen; Kompilierfehler in Visite behoben
 
 - Feuer und Rauch (Brandherde, flackerndes Licht, Löschwasser)
 - HUD im Shooter-Stil nach Referenzvideo

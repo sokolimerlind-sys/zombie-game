@@ -34,6 +34,9 @@ local char={Health=100}
 local ply={Character={GetDescendants=function() return {} end,FindFirstChildOfClass=function() return char end,FindFirstChild=function() return {Position=r.Vector3.new(0,3,9)} end},WaitForChild=function() return gui end,UserId=1}
 local services={ReplicatedStorage=rep,Players={LocalPlayer=ply,GetPlayerByUserId=function() return ply end},UserInputService={InputBegan=signal(),InputEnded=signal(),WindowFocusReleased=signal(),TouchEnabled=false,MouseEnabled=true},StarterGui={},TweenService={Create=function() return {Play=function() end} end},RunService={PreSimulation=signal(),BindToRenderStep=function(self,k,n,f) cam=f end},MarketplaceService={},Debris={AddItem=function() end}}
 local env=table.clone(r)
+-- Roblox rundet Pixel-Versätze selbst, Lune verlangt ganze Zahlen
+env.UDim2=setmetatable({fromOffset=function(x,y) return r.UDim2.fromOffset(math.round(x),math.round(y)) end,
+ new=function(a,b,c,d) return r.UDim2.new(a,math.round(b),c,math.round(d)) end},{__index=r.UDim2})
 env.game={GetService=function(_,key) return services[key] or d:GetService(key) end}
 env.workspace=d.Workspace
 env.TweenInfo={new=function() end}

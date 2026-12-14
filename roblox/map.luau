@@ -1017,6 +1017,22 @@ pcall(function() d:GetService("Players").MaxPlayers=P.maxPlayers end)
 local rs=d:GetService("ReplicatedStorage")
 new("RemoteEvent",rs,"Funk")
 new("UnreliableRemoteEvent",rs,"Bewegung")
+-- Oberflächen der Hülle (Bild-IDs aus P.zombieModel, eingetragen von hochladen.py)
+do
+ local looks=P.zombieModel and P.zombieModel.looks or {}
+ local folder
+ for _,part in {"Koerper","Hemd","Hose","Haare"} do
+  local t=looks[part]
+  if t and (t.color or 0)>0 then
+   folder=folder or new("Folder",rs,"Oberflaechen")
+   local sa=new("SurfaceAppearance",folder,part)
+   sa.ColorMap="rbxassetid://"..t.color
+   if (t.normal or 0)>0 then sa.NormalMap="rbxassetid://"..t.normal end
+   if (t.rough or 0)>0 then sa.RoughnessMap="rbxassetid://"..t.rough end
+   sa.AlphaMode=if t.alpha then E.AlphaMode.Transparency else E.AlphaMode.Overlay
+  end
+ end
+end
 local s=d:GetService("ServerScriptService")
 d:GetService("StarterPlayer").EnableMouseLockOption=false
 local sp=new("StarterPlayerScripts",d:GetService("StarterPlayer"),"StarterPlayerScripts")

@@ -133,10 +133,14 @@ P.quality={
 -- dann nutzt das Spiel eingebaute Ersatzklänge. IDs bitte selbst eintragen, keine erfundenen.
 -- Eine Zahl oder eine Liste {id,id,...} für Varianten (zufällige Auswahl).
 P.sounds={
- rain=0,thunder=0,heartbeat=0,drip=0,hum=0,vent=0,whisper=0,doorCreak=0,monitor=0,flicker=0,board=0,stinger=0,
- zombieMoan=0,zombieGrowl=0,zombieScream=0,runnerScream=0,crawlerGurgle=0,bossRoar=0,zombieDrag=0,
- stepTile=0,stepMetal=0,stepWater=0,
- musicCalm=0,musicTension=0,musicFight=0,musicBoss=0,
+ rain=140481977560016,thunder={109804558199023,121272371228080},heartbeat=77679119073731,drip=101083084491246,
+ hum=82706061452080,vent=115667303893242,whisper=0,doorCreak=101856914157682,monitor=108852993002286,flicker=112871118894376,
+ board=132858701715081,stinger=132119962597255,zombieMoan={97938075081144,117291817581838,137332635868289,78439287335840},
+ zombieGrowl={94836316984724,76624380565953,129740284485229},zombieScream=119490149643886,runnerScream={131771175409346,119490149643886},
+ crawlerGurgle={104942199866563,93217665953120},bossRoar=96541521266731,zombieDrag={78584536917075,73073516981269,132512494321071},
+ stepTile={84764629430776,120588792658576,123933720226851,103347309236882},stepMetal={89300411065882,82102822257632,122994337895233},
+ stepWater={109142605498647,120370464109344,131016911487906},musicCalm=118161937971818,musicTension=110545340460698,
+ musicFight=70509680109022,musicBoss=87807178568691,
 }
 -- Welche eigene Datei (assets/audio/*.ogg, klang/synth.py) zu welchem Schlüssel gehört.
 -- Das Hochlade-Werkzeug trägt die erhaltenen IDs oben ein.
@@ -150,6 +154,17 @@ P.soundFiles={
  stepTile={"schritt_fliese_1","schritt_fliese_2","schritt_fliese_3","schritt_fliese_4"},
  stepMetal={"schritt_metall_1","schritt_metall_2","schritt_metall_3"},stepWater={"schritt_wasser_1","schritt_wasser_2","schritt_wasser_3"},
  musicCalm={"musik_ruhe"},musicTension={"musik_spannung"},musicFight={"musik_kampf"},musicBoss={"musik_boss"},
+}
+-- Hochgeladenes Skinned-Mesh-Modell (assets/modelle/zombie-patient). Trägt roblox/hochladen.py ein.
+-- model: Modell-ID für InsertService; looks: Bild-IDs der Oberflächen je Teil. 0 = nicht hochgeladen.
+P.zombieModel={
+ model=135856164288504,
+ looks={
+  Koerper={color=136537960621899,normal=72209045082493,rough=131504688136057},
+  Hemd={color=126965661888381,normal=79814379029866,rough=110468875982817},
+  Hose={color=94496009616012,normal=128594954208448,rough=78733328205793},
+  Haare={color=128348473224421,alpha=true},
+ },
 }
 -- Spukereignisse: selten, zufällig, nie zweimal hintereinander gleich. Gewicht pro Art.
 P.spook={

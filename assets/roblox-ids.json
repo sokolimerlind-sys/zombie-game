@@ -1,0 +1,462 @@
+{
+ "dateien": {
+  "assets/audio/amb_brummen.ogg": {
+   "id": 82706061452080,
+   "name": "Klinik13 amb_brummen",
+   "sha256": "8e7441e5aef36a2b0b3a3a2b8ee2cc9d97ffdddc23b32a8137307f4da52c637d",
+   "typ": "Audio",
+   "zeit": "2026-12-14T22:10:30Z"
+  },
+  "assets/audio/amb_lueftung.ogg": {
+   "id": 115667303893242,
+   "name": "Klinik13 amb_lueftung",
+   "sha256": "984aadf298c8eeff7beecf000c40899909a7bed9cc7e61d29c267715e252a4d1",
+   "typ": "Audio",
+   "zeit": "2026-12-14T22:10:35Z"
+  },
+  "assets/audio/amb_regen.ogg": {
+   "id": 140481977560016,
+   "name": "Klinik13 amb_regen",
+   "sha256": "ef772d651464b5859b44ac0b0d3842939b31d9521f50be6693234afd116cae89",
+   "typ": "Audio",
+   "zeit": "2026-12-14T22:09:52Z"
+  },
+  "assets/audio/barrikade_brett.ogg": {
+   "id": 132858701715081,
+   "name": "Klinik13 barrikade_brett",
+   "sha256": "d3f39dbf208d6f4dcfc5c2f3cb78800c59fd2092e43ca61fd8c69a0d09206cbb",
+   "typ": "Audio",
+   "zeit": "2026-12-14T22:10:21Z"
+  },
+  "assets/audio/donner_1.ogg": {
+   "id": 109804558199023,
+   "name": "Klinik13 donner_1",
+   "sha256": "6513992e49c0f1dfe813d9cc3175308f7385d5235fe4bf60ca7a316bc1117e96",
+   "typ": "Audio",
+   "zeit": "2026-12-14T22:09:57Z"
+  },
+  "assets/audio/donner_2.ogg": {
+   "id": 121272371228080,
+   "name": "Klinik13 donner_2",
+   "sha256": "d49651db9f0ec7010042edd70914f3f42d5f3bb506a679d286d4b31f3cae341e",
+   "typ": "Audio",
+   "zeit": "2026-12-14T22:10:02Z"
+  },
+  "assets/audio/flackern.ogg": {
+   "id": 112871118894376,
+   "name": "Klinik13 flackern",
+   "sha256": "16e46605ca024c1c4561db6e6efa56b28ff4d303fed9e49473a65a02715a59c6",
+   "typ": "Audio",
+   "zeit": "2026-12-14T22:11:17Z"
+  },
+  "assets/audio/herzschlag.ogg": {
+   "id": 77679119073731,
+   "name": "Klinik13 herzschlag",
+   "sha256": "68b44613fe6cc05a5c3780be482216b410971bd1236254b97c99e5111dc49f01",
+   "typ": "Audio",
+   "zeit": "2026-12-14T22:10:38Z"
+  },
+  "assets/audio/hetzer_schrei_1.ogg": {
+   "id": 131771175409346,
+   "name": "Klinik13 hetzer_schrei_1",
+   "sha256": "0a8f1eef6a1edf9a93a13da2c38b021e19b682da90703288de3bacb28a6d3f87",
+   "typ": "Audio",
+   "zeit": "2026-12-14T22:10:06Z"
+  },
+  "assets/audio/hetzer_schrei_2.ogg": {
+   "id": 119490149643886,
+   "name": "Klinik13 hetzer_schrei_2",
+   "sha256": "de8021dd1c9ebcbda761b56c9ba4bd1f2a65efcdba5cdceae6a3f34da4860254",
+   "typ": "Audio",
+   "zeit": "2026-12-14T22:10:10Z"
+  },
+  "assets/audio/kriecher_gurgeln_1.ogg": {
+   "id": 104942199866563,
+   "name": "Klinik13 kriecher_gurgeln_1",
+   "sha256": "91b66acf7399aa7d7aab5bb8ec2d040cd94c95735ff85741a3693b3ae8e9e373",
+   "typ": "Audio",
+   "zeit": "2026-12-14T22:10:13Z"
+  },
+  "assets/audio/kriecher_gurgeln_2.ogg": {
+   "id": 93217665953120,
+   "name": "Klinik13 kriecher_gurgeln_2",
+   "sha256": "cd8455da5a5f839edcd3d22c224dd1be4fa2f81391924d9a2230e589ed19c45d",
+   "typ": "Audio",
+   "zeit": "2026-12-14T22:10:16Z"
+  },
+  "assets/audio/monitor.ogg": {
+   "id": 108852993002286,
+   "name": "Klinik13 monitor",
+   "sha256": "fb33af86dc8d52aa636f83d2aca83977b1f68ac2438be84d72535e61d687f87e",
+   "typ": "Audio",
+   "zeit": "2026-12-14T22:11:14Z"
+  },
+  "assets/audio/musik_boss.ogg": {
+   "id": 87807178568691,
+   "name": "Klinik13 musik_boss",
+   "sha256": "5c68e5cd505368fc3e5ad42e388fbd9a43b61b7e2ff1f80aee8d9090b7c8bd8b",
+   "typ": "Audio",
+   "zeit": "2026-12-14T22:10:28Z"
+  },
+  "assets/audio/musik_kampf.ogg": {
+   "id": 70509680109022,
+   "name": "Klinik13 musik_kampf",
+   "sha256": "eda848c38bbf817b6fc9d3ae2e71fb762290831ac6a6a542beef4e3ebd58a3fc",
+   "typ": "Audio",
+   "zeit": "2026-12-14T22:09:41Z"
+  },
+  "assets/audio/musik_ruhe.ogg": {
+   "id": 118161937971818,
+   "name": "Klinik13 musik_ruhe",
+   "sha256": "7e925cf77148651c174c0798ded95789c407286fd5737508ec6c06438de7ae77",
+   "typ": "Audio",
+   "zeit": "2026-12-14T22:09:46Z"
+  },
+  "assets/audio/musik_spannung.ogg": {
+   "id": 110545340460698,
+   "name": "Klinik13 musik_spannung",
+   "sha256": "1fc9b3f983e9c616f71479ee58e2a1b0d549172ff0a07604b83243ecb68a1dd9",
+   "typ": "Audio",
+   "zeit": "2026-12-14T22:09:35Z"
+  },
+  "assets/audio/pfoertner_bruellen.ogg": {
+   "id": 96541521266731,
+   "name": "Klinik13 pfoertner_bruellen",
+   "sha256": "e2503f7692e25532fc6cd95e73ed99a3825785b8ab3117618867c2f73d68fe3d",
+   "typ": "Audio",
+   "zeit": "2026-12-14T22:10:19Z"
+  },
+  "assets/audio/schritt_fliese_1.ogg": {
+   "id": 84764629430776,
+   "name": "Klinik13 schritt_fliese_1",
+   "sha256": "53beddadbe4da31e81d2ed707f0a57a1c4548f01c3f1d373b2681e62dc84b0fa",
+   "typ": "Audio",
+   "zeit": "2026-12-14T22:09:22Z"
+  },
+  "assets/audio/schritt_fliese_2.ogg": {
+   "id": 120588792658576,
+   "name": "Klinik13 schritt_fliese_2",
+   "sha256": "fb241d50424a1b56bfbf5620e63788718c8b903630c2524a1d26156f5514827d",
+   "typ": "Audio",
+   "zeit": "2026-12-14T22:09:25Z"
+  },
+  "assets/audio/schritt_fliese_3.ogg": {
+   "id": 123933720226851,
+   "name": "Klinik13 schritt_fliese_3",
+   "sha256": "30ea73cbd1cb033e4d94be223c6f5bb906e53832387cdf6ab761004caaba4182",
+   "typ": "Audio",
+   "zeit": "2026-12-14T22:09:28Z"
+  },
+  "assets/audio/schritt_fliese_4.ogg": {
+   "id": 103347309236882,
+   "name": "Klinik13 schritt_fliese_4",
+   "sha256": "2597ea876ed6e8cbeb530c56c89341b01597f23460bfcfe5b5dfbcf731e7723c",
+   "typ": "Audio",
+   "zeit": "2026-12-14T22:09:30Z"
+  },
+  "assets/audio/schritt_metall_1.ogg": {
+   "id": 89300411065882,
+   "name": "Klinik13 schritt_metall_1",
+   "sha256": "66e9bf6872392386915bdca7cf17c1c45c7170be45fb6790178452a1002ae662",
+   "typ": "Audio",
+   "zeit": "2026-12-14T22:10:59Z"
+  },
+  "assets/audio/schritt_metall_2.ogg": {
+   "id": 82102822257632,
+   "name": "Klinik13 schritt_metall_2",
+   "sha256": "3489a3881c354613f362f86876c482559311af250fb9faba14a23b38d96d0621",
+   "typ": "Audio",
+   "zeit": "2026-12-14T22:11:03Z"
+  },
+  "assets/audio/schritt_metall_3.ogg": {
+   "id": 122994337895233,
+   "name": "Klinik13 schritt_metall_3",
+   "sha256": "afc61cd24510f5526b5ee0bd548bcafec7b1f40bc57c7dbf03973ec27d94b889",
+   "typ": "Audio",
+   "zeit": "2026-12-14T22:11:07Z"
+  },
+  "assets/audio/schritt_schleifen_1.ogg": {
+   "id": 78584536917075,
+   "name": "Klinik13 schritt_schleifen_1",
+   "sha256": "1cec6993e15e8488a3a866eb2e8b8f4ffd00bb48a6e6335eb0f3b0aec1d989b7",
+   "typ": "Audio",
+   "zeit": "2026-12-14T22:10:41Z"
+  },
+  "assets/audio/schritt_schleifen_2.ogg": {
+   "id": 73073516981269,
+   "name": "Klinik13 schritt_schleifen_2",
+   "sha256": "79f854476ed0f65697a0e32c8153e7db33dbc1a9c906b9da34ec9d341ea1f69b",
+   "typ": "Audio",
+   "zeit": "2026-12-14T22:10:44Z"
+  },
+  "assets/audio/schritt_schleifen_3.ogg": {
+   "id": 132512494321071,
+   "name": "Klinik13 schritt_schleifen_3",
+   "sha256": "47c2e10b0e59f2b5e879cf93fa016dc759b3fcfd9ee3e0d87912d2cbbe4a5539",
+   "typ": "Audio",
+   "zeit": "2026-12-14T22:10:47Z"
+  },
+  "assets/audio/schritt_wasser_1.ogg": {
+   "id": 109142605498647,
+   "name": "Klinik13 schritt_wasser_1",
+   "sha256": "0e6cc7876cb6ec7e78f717ef67a25f2b34a668f1690824e1554a664685dbfd93",
+   "typ": "Audio",
+   "zeit": "2026-12-14T22:10:50Z"
+  },
+  "assets/audio/schritt_wasser_2.ogg": {
+   "id": 120370464109344,
+   "name": "Klinik13 schritt_wasser_2",
+   "sha256": "13f08dcf75178c4e39a74f1c5b928d85a7625788026d5a392c1060bc452d70f5",
+   "typ": "Audio",
+   "zeit": "2026-12-14T22:10:54Z"
+  },
+  "assets/audio/schritt_wasser_3.ogg": {
+   "id": 131016911487906,
+   "name": "Klinik13 schritt_wasser_3",
+   "sha256": "49330ad022ccaad47ec9277ec7c5f215bcd406d68e9a4d9b7095b910de4da505",
+   "typ": "Audio",
+   "zeit": "2026-12-14T22:10:57Z"
+  },
+  "assets/audio/stinger_schreck.ogg": {
+   "id": 132119962597255,
+   "name": "Klinik13 stinger_schreck",
+   "sha256": "5eed2d379258ab51957a5365e98ae18bb4d1115c4d8230230fc66ffcebd59b33",
+   "typ": "Audio",
+   "zeit": "2026-12-14T22:10:25Z"
+  },
+  "assets/audio/tropfen.ogg": {
+   "id": 101083084491246,
+   "name": "Klinik13 tropfen",
+   "sha256": "056bcfc77d85ac23bb2b05556dc32e00ffdc1dc249753df400868bf27e5815c7",
+   "typ": "Audio",
+   "zeit": "2026-12-14T22:11:20Z"
+  },
+  "assets/audio/tuer_knarren.ogg": {
+   "id": 101856914157682,
+   "name": "Klinik13 tuer_knarren",
+   "sha256": "ce1d9262d644f4bf0dfbc44921b86e83a7c446591ab4d7f5783d7c323c403665",
+   "typ": "Audio",
+   "zeit": "2026-12-14T22:11:11Z"
+  },
+  "assets/audio/zombie_knurren_1.ogg": {
+   "id": 94836316984724,
+   "name": "Klinik13 zombie_knurren_1",
+   "sha256": "21f8b4b69693065cef61a36cd2670d10bb417d13c49de72747e9dc2055d06dd8",
+   "typ": "Audio",
+   "zeit": "2026-12-14T22:09:12Z"
+  },
+  "assets/audio/zombie_knurren_2.ogg": {
+   "id": 76624380565953,
+   "name": "Klinik13 zombie_knurren_2",
+   "sha256": "3fe031bf1b8e8efdb42961fbe5e881fd74508486bd4c9e5ecac932c70d57d9f7",
+   "typ": "Audio",
+   "zeit": "2026-12-14T22:09:15Z"
+  },
+  "assets/audio/zombie_knurren_3.ogg": {
+   "id": 129740284485229,
+   "name": "Klinik13 zombie_knurren_3",
+   "sha256": "79a849b062d0a69de16717d861786e43882c042b99644ac829e0caf089eefb77",
+   "typ": "Audio",
+   "zeit": "2026-12-14T22:09:18Z"
+  },
+  "assets/audio/zombie_stoehnen_1.ogg": {
+   "id": 97938075081144,
+   "name": "Klinik13 zombie_stoehnen_1",
+   "sha256": "2fdd0a8ea52dcd732f3a1c6951243d5ee39c2e81ba668784d5248512d61479dd",
+   "typ": "Audio",
+   "zeit": "2026-12-14T22:09:00Z"
+  },
+  "assets/audio/zombie_stoehnen_2.ogg": {
+   "id": 117291817581838,
+   "name": "Klinik13 zombie_stoehnen_2",
+   "sha256": "91564432464cc51861c433bc3e0273504703331b17d1b86c06d4b7b324f4799d",
+   "typ": "Audio",
+   "zeit": "2026-12-14T22:09:04Z"
+  },
+  "assets/audio/zombie_stoehnen_3.ogg": {
+   "id": 137332635868289,
+   "name": "Klinik13 zombie_stoehnen_3",
+   "sha256": "473bb722266ca67a18cf95733af424a0b937f95ce810636dd4166aa2a5c0303e",
+   "typ": "Audio",
+   "zeit": "2026-12-14T22:09:07Z"
+  },
+  "assets/audio/zombie_stoehnen_4.ogg": {
+   "id": 78439287335840,
+   "name": "Klinik13 zombie_stoehnen_4",
+   "sha256": "8ba54a89eeaecc9bc24d5b5f33ff2aedf6674782484d447e5684c368771aced8",
+   "typ": "Audio",
+   "zeit": "2026-12-14T22:09:09Z"
+  },
+  "assets/modelle/zombie-patient/haar_farbe.png": {
+   "bild": 128348473224421,
+   "id": 128348473224421,
+   "name": "Klinik13 haar_farbe bild",
+   "sha256": "bafafe40cd877df4d2a438282f67139ead96afed790d097be632fa05240afbeb",
+   "typ": "Image",
+   "zeit": "2026-12-14T22:07:44Z"
+  },
+  "assets/modelle/zombie-patient/hemd_farbe.png": {
+   "bild": 126965661888381,
+   "id": 126965661888381,
+   "name": "Klinik13 hemd_farbe",
+   "sha256": "2c45d6b5bd48f8135e7c0e898164387d8279ada99ee7e3456ddb3004ae66f148",
+   "typ": "Image",
+   "zeit": "2026-12-14T22:08:20Z"
+  },
+  "assets/modelle/zombie-patient/hemd_normal.png": {
+   "bild": 79814379029866,
+   "id": 79814379029866,
+   "name": "Klinik13 hemd_normal",
+   "sha256": "3c9c6801c5d6c39e2ac98f38e92c87afafc18cd08fa4b58d238533e0a7796479",
+   "typ": "Image",
+   "zeit": "2026-12-14T22:08:23Z"
+  },
+  "assets/modelle/zombie-patient/hemd_rauheit.png": {
+   "bild": 110468875982817,
+   "id": 110468875982817,
+   "name": "Klinik13 hemd_rauheit",
+   "sha256": "b62844328a33b4ed00682c7e73a20a66d5f795709c8bfbf2236ac4f9547b3010",
+   "typ": "Image",
+   "zeit": "2026-12-14T22:08:27Z"
+  },
+  "assets/modelle/zombie-patient/hose_farbe.png": {
+   "bild": 94496009616012,
+   "id": 94496009616012,
+   "name": "Klinik13 hose_farbe",
+   "sha256": "e85401be8ca40a71937223a42db775bda228a1fddd2940f64b741601222323d1",
+   "typ": "Image",
+   "zeit": "2026-12-14T22:08:29Z"
+  },
+  "assets/modelle/zombie-patient/hose_normal.png": {
+   "bild": 128594954208448,
+   "id": 128594954208448,
+   "name": "Klinik13 hose_normal",
+   "sha256": "142a73f8718472e5663a757e4a28683cce5e03a2ba915be1b432f3a9abb11a87",
+   "typ": "Image",
+   "zeit": "2026-12-14T22:08:34Z"
+  },
+  "assets/modelle/zombie-patient/hose_rauheit.png": {
+   "bild": 78733328205793,
+   "id": 78733328205793,
+   "name": "Klinik13 hose_rauheit",
+   "sha256": "1452e4b147238399ab9ddf29879657c710ca568f10a66bf7009e8e8925f09943",
+   "typ": "Image",
+   "zeit": "2026-12-14T22:08:36Z"
+  },
+  "assets/modelle/zombie-patient/koerper_farbe.png": {
+   "bild": 136537960621899,
+   "id": 136537960621899,
+   "name": "Klinik13 koerper_farbe",
+   "sha256": "d0c0ee473d31f4b0d8559a274b78267026c26f387805d9e0c951544f3349bcca",
+   "typ": "Image",
+   "zeit": "2026-12-14T22:08:06Z"
+  },
+  "assets/modelle/zombie-patient/koerper_normal.png": {
+   "bild": 72209045082493,
+   "id": 72209045082493,
+   "name": "Klinik13 koerper_normal",
+   "sha256": "be2dbbe4bbc1f2b3a06c21782ba12a91cd41111775b6f9e23b8538862e6df8b7",
+   "typ": "Image",
+   "zeit": "2026-12-14T22:08:14Z"
+  },
+  "assets/modelle/zombie-patient/koerper_rauheit.png": {
+   "bild": 131504688136057,
+   "id": 131504688136057,
+   "name": "Klinik13 koerper_rauheit",
+   "sha256": "5ac04ed9b97bbedfafcba5357576e2299978b1239d9c5a77d78c4bbab934f867",
+   "typ": "Image",
+   "zeit": "2026-12-14T22:08:17Z"
+  },
+  "assets/modelle/zombie-patient/zombie_patient.fbx": {
+   "id": 135856164288504,
+   "name": "Klinik13 ZombiePatient",
+   "sha256": "d7a0b76d04cb143a5bbd51c4ff6b68879f807bbc4e3f39425149fc4f2fca95bc",
+   "typ": "Model",
+   "zeit": "2026-12-14T22:08:56Z"
+  }
+ },
+ "hinweis": "Von roblox/hochladen.py geschrieben. IDs stammen aus Antworten der Roblox-API.",
+ "ungenutzt": {
+  "assets/modelle/zombie-patient/haar_farbe.png": {
+   "bild": 0,
+   "id": 77321374666570,
+   "name": "Klinik13 haar_farbe",
+   "sha256": "bafafe40cd877df4d2a438282f67139ead96afed790d097be632fa05240afbeb",
+   "typ": "Decal",
+   "zeit": "2026-12-14T22:06:55Z"
+  },
+  "assets/modelle/zombie-patient/hemd_farbe.png": {
+   "bild": 0,
+   "id": 81184713687344,
+   "name": "Klinik13 hemd_farbe",
+   "sha256": "2c45d6b5bd48f8135e7c0e898164387d8279ada99ee7e3456ddb3004ae66f148",
+   "typ": "Decal",
+   "zeit": "2026-12-14T22:06:11Z"
+  },
+  "assets/modelle/zombie-patient/hemd_normal.png": {
+   "bild": 0,
+   "id": 122786109825577,
+   "name": "Klinik13 hemd_normal",
+   "sha256": "3c9c6801c5d6c39e2ac98f38e92c87afafc18cd08fa4b58d238533e0a7796479",
+   "typ": "Decal",
+   "zeit": "2026-12-14T22:06:20Z"
+  },
+  "assets/modelle/zombie-patient/hemd_rauheit.png": {
+   "bild": 0,
+   "id": 121697827402672,
+   "name": "Klinik13 hemd_rauheit",
+   "sha256": "b62844328a33b4ed00682c7e73a20a66d5f795709c8bfbf2236ac4f9547b3010",
+   "typ": "Decal",
+   "zeit": "2026-12-14T22:06:28Z"
+  },
+  "assets/modelle/zombie-patient/hose_farbe.png": {
+   "bild": 0,
+   "id": 82022942154934,
+   "name": "Klinik13 hose_farbe",
+   "sha256": "e85401be8ca40a71937223a42db775bda228a1fddd2940f64b741601222323d1",
+   "typ": "Decal",
+   "zeit": "2026-12-14T22:06:36Z"
+  },
+  "assets/modelle/zombie-patient/hose_normal.png": {
+   "bild": 0,
+   "id": 83904419761557,
+   "name": "Klinik13 hose_normal",
+   "sha256": "142a73f8718472e5663a757e4a28683cce5e03a2ba915be1b432f3a9abb11a87",
+   "typ": "Decal",
+   "zeit": "2026-12-14T22:06:45Z"
+  },
+  "assets/modelle/zombie-patient/hose_rauheit.png": {
+   "bild": 0,
+   "id": 86900777979185,
+   "name": "Klinik13 hose_rauheit",
+   "sha256": "1452e4b147238399ab9ddf29879657c710ca568f10a66bf7009e8e8925f09943",
+   "typ": "Decal",
+   "zeit": "2026-12-14T22:06:50Z"
+  },
+  "assets/modelle/zombie-patient/koerper_farbe.png": {
+   "bild": 0,
+   "id": 103581764005627,
+   "name": "Klinik13 koerper_farbe",
+   "sha256": "d0c0ee473d31f4b0d8559a274b78267026c26f387805d9e0c951544f3349bcca",
+   "typ": "Decal",
+   "zeit": "2026-12-14T22:05:42Z"
+  },
+  "assets/modelle/zombie-patient/koerper_normal.png": {
+   "bild": 0,
+   "id": 73108313723658,
+   "name": "Klinik13 koerper_normal",
+   "sha256": "be2dbbe4bbc1f2b3a06c21782ba12a91cd41111775b6f9e23b8538862e6df8b7",
+   "typ": "Decal",
+   "zeit": "2026-12-14T22:05:56Z"
+  },
+  "assets/modelle/zombie-patient/koerper_rauheit.png": {
+   "bild": 0,
+   "id": 139674082633557,
+   "name": "Klinik13 koerper_rauheit",
+   "sha256": "5ac04ed9b97bbedfafcba5357576e2299978b1239d9c5a77d78c4bbab934f867",
+   "typ": "Decal",
+   "zeit": "2026-12-14T22:06:03Z"
+  },
+  "hinweis": "Erster Versuch als Decal (liefert keine Bild-ID). Nicht im Spiel verwendet; im Creator Dashboard löschbar."
+ }
+}

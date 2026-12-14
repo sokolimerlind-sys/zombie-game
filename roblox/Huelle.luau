@@ -52,6 +52,52 @@ function H.template()
  return nil
 end
 
+-- Server: hochgeladenes Modell (P.zombieModel.model) per InsertService laden und als
+-- ReplicatedStorage.ZombiePatient bereitstellen. Die Oberflächen (SurfaceAppearance) legt
+-- das Build-Skript fertig in ReplicatedStorage.Oberflaechen ab, weil ihre Bild-Eigenschaften
+-- im Spiel nicht per Skript gesetzt werden können; hier werden sie nur in die Teile kopiert.
+function H.partLook(name)
+ local n=string.lower(name)
+ for _,k in {"Koerper","Hemd","Hose","Haare"} do
+  if string.find(n,string.lower(k),1,true) then return k end
+ end
+ return nil
+end
+function H.dress(model,looks)
+ if not looks then return 0 end
+ local n=0
+ for _,p in model:GetDescendants() do
+  if p:IsA("MeshPart") and not p:FindFirstChildOfClass("SurfaceAppearance") then
+   local k=H.partLook(p.Name)
+   local sa=k and looks:FindFirstChild(k)
+   if sa then sa:Clone().Parent=p n+=1 end
+  end
+ end
+ return n
+end
+function H.loadServer(P,insert)
+ local cfg=P.zombieModel
+ local id=cfg and cfg.model or 0
+ if id<=0 then return nil end
+ local rs=game:GetService("ReplicatedStorage")
+ local have=rs:FindFirstChild(H.templateName)
+ if have then return have end
+ insert=insert or game:GetService("InsertService")
+ local ok,box=pcall(function() return insert:LoadAsset(id) end)
+ if not ok or not box then
+  warn("Hülle: Modell "..id.." nicht ladbar ("..tostring(box).."), Teile-Figuren bleiben")
+  return nil
+ end
+ local m=box
+ local kids=box:GetChildren()
+ if #kids==1 and kids[1]:IsA("Model") then m=kids[1] end
+ H.dress(m,rs:FindFirstChild("Oberflaechen"))
+ m.Name=H.templateName
+ m.Parent=rs
+ if m~=box then box:Destroy() end
+ return m
+end
+
 -- Ruhelage aller Knochen relativ zum Wurzelteil (eigene Rechnung, keine WorldCFrame nötig)
 local function restFrames(root,bones)
  local rest={}

@@ -5,6 +5,11 @@ local Http=game:GetService("HttpService")
 local Rep=game:GetService("ReplicatedStorage")
 local Physics=game:GetService("PhysicsService")
 local P=require(Rep.Plan)
+-- Realistische Hülle: hochgeladenes Modell laden, falls eingetragen (sonst nichts)
+task.spawn(function()
+ local ok,H=pcall(function() return require(Rep:WaitForChild("Huelle",10)) end)
+ if ok and type(H)=="table" and H.loadServer then H.loadServer(P) end
+end)
 local Regie=require(Rep.Regie)
 local Store=require(script.Parent.Kasse)
 local map=workspace.Klinik13

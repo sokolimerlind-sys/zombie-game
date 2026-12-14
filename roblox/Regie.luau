@@ -189,7 +189,8 @@ function R.play(key,volume,speed,pos,follow)
  s.PlaybackSpeed=(speed or (f and f[3]) or 1)
  s.RollOffMinDistance=8 s.RollOffMaxDistance=90
  s.RollOffMode=Enum.RollOffMode.InverseTapered
- s.SoundGroup=R.group(KEYGROUP[key] or "Effekte")
+ local g=R.group(KEYGROUP[key] or "Effekte")
+ if g then s.SoundGroup=g end
  s.Parent=parent
  s:Play()
  if pos and state then
@@ -218,7 +219,8 @@ function R.start(opts)
   if id and id>0 then
    local s=Instance.new("Sound")
    s.Name=key s.SoundId="rbxassetid://"..id s.Looped=true s.Volume=0
-   s.SoundGroup=R.group(KEYGROUP[key])
+   local g=R.group(KEYGROUP[key])
+   if g then s.SoundGroup=g end
    s.Parent=opts.ui
    s:Play()
    state.loops[key]={sound=s,goal=if key=="rain" then .32 elseif key=="hum" then .12 elseif key=="vent" then .18 else 0,max=if key=="rain" or key=="hum" or key=="vent" then 1 else .45}
@@ -471,7 +473,7 @@ function R.footsteps(dt)
  local tile=pickId(P.sounds.stepTile)
  if not tile or tile==0 then return end
  local ok,char=pcall(function() return game:GetService("Players").LocalPlayer.Character end)
- if not ok or not char then return end
+ if not ok or typeof(char)~="Instance" then return end
  local hum=char:FindFirstChildOfClass("Humanoid")
  local root=char:FindFirstChild("HumanoidRootPart")
  if not hum or not root then return end

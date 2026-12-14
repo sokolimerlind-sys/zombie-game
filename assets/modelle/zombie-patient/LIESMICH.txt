@@ -54,3 +54,9 @@ NEU ERZEUGEN
   python blender/zombie.py           (Modell, ~1 min)
   python blender/export_roblox.py    (Backen + FBX, ~1 min)
   SRC=zombie_spiel python blender/render.py   (Vorschau des Spielmodells)
+
+HOCHGELADEN (14.12.2026, roblox/hochladen.py)
+  Modell und alle Texturen (Typ Image) sind hochgeladen. Die IDs stehen in
+  assets/roblox-ids.json und in roblox/Plan.luau (P.zombieModel). Das Spiel
+  lädt das Modell beim Start selbst (Huelle.loadServer). Der Import oben ist
+  damit nur noch der Weg von Hand, falls etwas nicht klappt.

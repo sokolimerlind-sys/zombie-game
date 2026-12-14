@@ -58,18 +58,20 @@ local overlay=new("Frame",ui,{Size=full,BackgroundTransparency=1})
 local hud=new("Frame",overlay,{Size=full,BackgroundTransparency=1,Visible=false})
 local sound
 -- Hauptmenü: dunkler Verlauf von links, rechts bleibt die Klinik sichtbar
-local kp=NumberSequenceKeypoint.new
 local OSWALD=Font.fromName("Oswald",Enum.FontWeight.Bold)
 local OSWALD_L=Font.fromName("Oswald",Enum.FontWeight.Regular)
 local TYPE=Font.fromName("SpecialElite")
 local blood=col("B01E16")
 local function face(t,f) t.FontFace=f return t end
 local menu=new("Frame",overlay,{Size=full,BackgroundColor3=col("020304"),BackgroundTransparency=0})
+do
+local kp=NumberSequenceKeypoint.new
 new("UIGradient",menu,{Transparency=NumberSequence.new({kp(0,.03),kp(.34,.18),kp(.62,.8),kp(1,.97)})})
 local floorShade=new("Frame",menu,{Size=full,BackgroundColor3=col("020304"),BorderSizePixel=0})
 new("UIGradient",floorShade,{Rotation=90,Transparency=NumberSequence.new({kp(0,1),kp(.55,1),kp(1,.25)})})
 local redGlow=new("Frame",menu,{Size=full,BackgroundColor3=col("3A0705"),BorderSizePixel=0})
 new("UIGradient",redGlow,{Rotation=-40,Transparency=NumberSequence.new({kp(0,.5),kp(.4,.9),kp(.65,1),kp(1,1)})})
+end
 local version=face(text(menu,"VERSION 4.0 THE BLACKOUT   ·   KOOP BIS 4 SPIELER",0,0,420,18,13,col("59605F"),Enum.TextXAlignment.Right),TYPE)
 version.AnchorPoint=V2(1,1) version.Position=UDim2.new(1,-24,1,-16)
 local flash=new("Frame",overlay,{Size=full,BackgroundColor3=red,BackgroundTransparency=1})
@@ -122,7 +124,9 @@ local function stack()
 end
 stack()
 -- Seitenfenster für Score-Bildschirm und Skin-Spind
-local side,sideScale=dock(menu,.5,.5,0,8,520,436)
+-- Skalierer der Docks und Beschriftungen in Tabellen: die oberste Ebene darf höchstens 200 lokale Namen haben
+local fit={}
+local side side,fit.side=dock(menu,.5,.5,0,8,520,436)
 side.Visible=false
 local sideTitle=face(text(side,"",24,12,360,34,28,col("ECEFEA")),OSWALD)
 box(side,10,16,3,26,blood)
@@ -144,26 +148,24 @@ look.bare(top)
 box(top,0,6,4,44,look.accent)
 local waveText=look.shade(text(top,"",14,0,280,34,30,white),OSWALD)
 local detail=look.shade(text(top,"",14,36,280,20,15,col("FF9A8C")),OSWALD_L)
-local stats,ss=dock(hud,0,1,18,-20,300,95)
+local stats stats,fit.stats=dock(hud,0,1,18,-20,300,95)
 look.bare(stats)
 look.cross=look.shade(text(stats,"+",8,2,30,44,40,look.accent,center),OSWALD)
 local life=look.shade(text(stats,"",40,2,120,44,40,white),OSWALD)
 local money=look.shade(text(stats,"",160,14,128,26,20,gold,right),OSWALD)
-local hpBar=box(stats,14,50,0,8,white)
-hpBar.Visible=false
+box(stats,14,50,0,8,white).Visible=false
 for k=1,5 do
  local back=box(stats,14+(k-1)*38,52,34,7,col("000000"))
  back.BackgroundTransparency=.55
  look.segs[k]=box(back,0,0,34,7,white)
 end
 local perks=look.shade(text(stats,"",14,66,280,22,14,col("C8D2D0")),OSWALD_L)
-local gear,gs=dock(hud,1,1,-18,-20,300,95)
+local gear gear,fit.gear=dock(hud,1,1,-18,-20,300,95)
 look.bare(gear)
 look.ammoIcon=new("Frame",gear,{Position=off(16,14),Size=off(24,26),BackgroundTransparency=1})
 for k=0,2 do box(look.ammoIcon,k*8,0,4,26,look.accent) end
 local weapon=look.shade(text(gear,"",44,0,244,50,46,white,right),OSWALD)
-local magBar=box(gear,12,40,0,8,gold)
-magBar.Visible=false
+box(gear,12,40,0,8,gold).Visible=false
 local thermal=look.shade(text(gear,"",12,54,276,22,15,col("C8D2D0"),right),OSWALD_L)
 look.mode=look.shade(text(gear,"",12,74,276,18,12,gray,right),OSWALD_L)
 -- Kompass: Himmelsrichtungen laufen mit der Blickrichtung (Norden = -Z)
@@ -188,7 +190,7 @@ look.center.AnchorPoint=V2(.5,0)
 look.reload=look.shade(text(hud,"",0,0,200,20,15,white,center),OSWALD)
 look.reload.AnchorPoint=V2(.5,.5) look.reload.Position=UDim2.new(.5,-120,.5,70)
 -- Kein Radar mehr: nur der Raumname oben rechts
-local roomDock,rs=dock(hud,1,0,-18,14,190,30)
+local roomDock roomDock,fit.room=dock(hud,1,0,-18,14,190,30)
 local room=look.shade(text(roomDock,"",8,3,174,24,16,white,right),OSWALD)
 look.bare(roomDock)
 -- Aktive Power-ups
@@ -198,7 +200,7 @@ local aim=new("Frame",hud,{Size=off(2,2),Position=scale(.5,.5),AnchorPoint=V2(.5
 local ticks={}
 for i=0,3 do
  local a=i*math.pi/2
- local f=box(aim,1+math.cos(a)*10,1+math.sin(a)*10,7,2,white)
+ local f=box(aim,math.round(1+math.cos(a)*10),math.round(1+math.sin(a)*10),7,2,white)
  f.AnchorPoint=V2(.5,.5) f.Rotation=i*90 table.insert(ticks,f)
 end
 local critical=false
@@ -207,14 +209,14 @@ damageText.AnchorPoint=V2(.5,.5) damageText.Position=UDim2.new(.5,0,.5,-37)
 local moneyPop=text(hud,"",0,0,132,28,17,gold,center)
 moneyPop.AnchorPoint=V2(.5,.5) moneyPop.Position=UDim2.new(.5,0,.5,34)
 moneyPop.TextStrokeTransparency=.4
-local alert,als=dock(overlay,.5,0,0,91,460,40)
+local alert alert,fit.alert=dock(overlay,.5,0,0,91,460,40)
 local note=look.shade(text(alert,"",6,2,448,36,22,white,center),OSWALD)
 look.bare(alert)
 alert.Visible=false
-local helper,hs=dock(hud,.5,1,0,-16,355,36)
+local helper helper,fit.helper=dock(hud,.5,1,0,-16,355,36)
 local hint=look.shade(text(helper,"",7,1,341,34,16,mint,center),OSWALD_L)
 look.bare(helper)
-local shoot,shootText=button(hud,"PULS",0,0,86,86,mint,ink)
+local shoot shoot,look.shootText=button(hud,"PULS",0,0,86,86,mint,ink)
 shoot.AnchorPoint=V2(1,.5) shoot.Position=UDim2.new(1,-22,.57,0)
 round(shoot,43)
 local swap=button(hud,"Wechsel",0,0,88,41,slate,white)
@@ -225,9 +227,9 @@ shoot.Visible=touch swap.Visible=touch
 local function layout()
  local size=overlay.AbsoluteSize
  local k=math.clamp(math.min(size.X/1000,size.Y/680),.59,1.14)
- ts.Scale=k ss.Scale=k gs.Scale=k rs.Scale=k als.Scale=math.min(k,(size.X-24)/460) hs.Scale=k look.cs.Scale=k
+ ts.Scale=k fit.stats.Scale=k fit.gear.Scale=k fit.room.Scale=k fit.alert.Scale=math.min(k,(size.X-24)/460) fit.helper.Scale=k look.cs.Scale=k
  local wide=size.X>=1000
- sideScale.Scale=math.clamp(math.min((size.X-26)/520,(size.Y-74)/436,if wide then size.X*.4/520 else 9),.44,1.15)
+ fit.side.Scale=math.clamp(math.min((size.X-26)/520,(size.Y-74)/436,if wide then size.X*.4/520 else 9),.44,1.15)
  side.Position=UDim2.new(if wide then .76 else .5,0,.5,16)
  intro.Visible=wide or not side.Visible
  -- Breit: Menü links wie bei großen Shootern; schmal: mittig auf dunkler Karte
@@ -250,8 +252,7 @@ local function layout()
 end
 overlay:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
 layout()
-local air=new("Sound",ui,{SoundId="rbxasset://sounds/action_falling.mp3",Volume=.043,PlaybackSpeed=.62,Looped=true})
-air:Play()
+new("Sound",ui,{SoundId="rbxasset://sounds/action_falling.mp3",Volume=.043,PlaybackSpeed=.62,Looped=true}):Play()
 local msgId=0
 local function show(str,c,duration)
  msgId+=1
@@ -285,10 +286,12 @@ local dives={}
 local debris={}
 local reveal=nil
 local pads={}
+do
 local shroud=new("Frame",overlay,{Size=full,BackgroundTransparency=1,ZIndex=0})
 for _,a in {0,90,180,270} do
  local edge=new("Frame",shroud,{Size=full,BackgroundColor3=col("020409"),BorderSizePixel=0})
  new("UIGradient",edge,{Rotation=a,Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,.69),NumberSequenceKeypoint.new(.16,1),NumberSequenceKeypoint.new(1,1)})})
+end
 end
 for i,b in P.boxes do
  local chest=map.Fundstellen[tostring(i)].Truhe
@@ -343,10 +346,9 @@ local function showDraw(t)
  r.model:move({Basis=pos})
 end
 -- Blut: Partikelstoß, Lachen am Boden, spritzende Stümpfe
-local bloodColor=ColorSequence.new(col("6A0707"),col("2A0202"))
 local pools={}
 local function emitter(parent,rate)
- return new("ParticleEmitter",parent,{Color=bloodColor,LightEmission=0,LightInfluence=1,Texture="rbxasset://textures/particles/sparkles_main.dds",
+ return new("ParticleEmitter",parent,{Color=ColorSequence.new(col("6A0707"),col("2A0202")),LightEmission=0,LightInfluence=1,Texture="rbxasset://textures/particles/sparkles_main.dds",
   Size=NumberSequence.new({NumberSequenceKeypoint.new(0,.22),NumberSequenceKeypoint.new(1,.06)}),
   Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,.05),NumberSequenceKeypoint.new(1,.6)}),
   Lifetime=NumberRange.new(.45,.9),Speed=NumberRange.new(5,13),SpreadAngle=V2(32,32),Acceleration=V(0,-55,0),Drag=1.2,
@@ -513,7 +515,7 @@ Run.PreSimulation:Connect(function()
   if t>=1 then dives[uid]=nil end
  end
 end)
-local grenade,grenadeText=button(hud,"Impuls",0,0,78,40,slate,mint)
+local grenade grenade,look.grenadeText=button(hud,"Impuls",0,0,78,40,slate,mint)
 grenade.AnchorPoint=V2(1,.5) grenade.Position=UDim2.new(1,-119,.57,-47)
 grenade.Visible=touch
 local function throw()
@@ -523,9 +525,11 @@ local function throw()
  event:FireServer("orb",workspace.CurrentCamera.CFrame.LookVector)
 end
 grenade.Activated:Connect(throw)
-local runButton,runLabel=button(hud,"Sprint",0,0,76,39,slate,white)
-local diveButton,diveLabel=button(hud,"Hechten",0,0,76,39,slate,white)
-local lampButton,lampLabel=button(hud,"Licht",0,0,68,35,slate,white)
+do
+local runButton,diveButton,lampButton
+runButton,look.runLabel=button(hud,"Sprint",0,0,76,39,slate,white)
+diveButton,look.diveLabel=button(hud,"Hechten",0,0,76,39,slate,white)
+lampButton,look.lampLabel=button(hud,"Licht",0,0,68,35,slate,white)
 for i,b in {runButton,diveButton,lampButton} do
  b.Visible=touch b.AnchorPoint=V2(0,.5)
  b.Position=UDim2.new(0,15,.34,(i-1)*45-44)
@@ -540,9 +544,10 @@ knifeButton.Activated:Connect(stab)
 runButton.Activated:Connect(function() sprint(not running) end)
 diveButton.Activated:Connect(dive)
 lampButton.Activated:Connect(function() lightOn=not lightOn end)
-local track,trackerScale=dock(hud,0,0,14,53,236,48)
-local tracking=look.shade(text(track,"",4,2,226,21,13,gold),OSWALD_L)
-local motion=look.shade(text(track,"",4,23,226,23,13,gray),OSWALD_L)
+end
+local track track,fit.tracker=dock(hud,0,0,14,53,236,48)
+look.tracking=look.shade(text(track,"",4,2,226,21,13,gold),OSWALD_L)
+look.motion=look.shade(text(track,"",4,23,226,23,13,gray),OSWALD_L)
 look.bare(track)
 local function feedback(cam,dt,t)
  local c=me.Character
@@ -565,13 +570,13 @@ local function feedback(cam,dt,t)
  torch.Enabled=lightOn
  bounce.Enabled=true bounce.Brightness=.45
  local delay=math.max(0,(data.nextDive or 0)-t)
- runLabel.Text=running and "Sprint an" or "Sprint"
- diveLabel.Text=delay>0 and string.format("%.1f s",delay) or "Hechten"
- lampLabel.Text=lightOn and "Licht an" or "Licht aus"
+ look.runLabel.Text=running and "Sprint an" or "Sprint"
+ look.diveLabel.Text=delay>0 and string.format("%.1f s",delay) or "Hechten"
+ look.lampLabel.Text=lightOn and "Licht an" or "Licht aus"
  local pad=P.boxes[data.boxIndex or 1]
- tracking.Text="KISTE   /   "..P.rooms[pad.room].name
- motion.Text=if delay>.01 then string.format("Hechtsprung   /   %.1f s",delay) elseif running then "SPRINT   /   Hechtsprung bereit" else (if touch then "750 CR   /   Kiste" else "R  Nachladen    V  Messer    F  Licht")
- trackerScale.Scale=ts.Scale
+ look.tracking.Text="KISTE   /   "..P.rooms[pad.room].name
+ look.motion.Text=if delay>.01 then string.format("Hechtsprung   /   %.1f s",delay) elseif running then "SPRINT   /   Hechtsprung bereit" else (if touch then "750 CR   /   Kiste" else "R  Nachladen    V  Messer    F  Licht")
+ fit.tracker.Scale=ts.Scale
  track.Position=UDim2.new(0,14,0,math.floor(top.Position.Y.Offset+70*ts.Scale))
  track.Visible=overlay.AbsoluteSize.X>560
  return dip
@@ -619,7 +624,7 @@ local function update()
   local mag,cap=m.mag or 0,m.cap or g.mag
   local reloading=(m.reloading or 0)>0
   local stock=tostring(m.orbs or 0)
-  grenadeText.Text="Impuls "..stock
+  look.grenadeText.Text="Impuls "..stock
   -- große Munitionszahl: Magazin / Vorrat
   weapon.Text=mag.."  /  "..(m.res or 0)
   weapon.TextColor3=if mag==0 then red elseif mag<=cap*.25 then gold else white
@@ -629,7 +634,7 @@ local function update()
   thermal.TextColor3=col(g.color)
   look.mode.Text=(if touch then "" elseif Input.GamepadEnabled then "LB  " else "G  ").."IMPULS ×"..stock
   look.reload.Text=if reloading then "NACHLADEN" else ""
-  shootText.Text=if reloading then "LÄDT" elseif mag==0 then "LEER" else "FEUER"
+  look.shootText.Text=if reloading then "LÄDT" elseif mag==0 then "LEER" else "FEUER"
   local skin=P.skins[1]
   for _,k in P.skins do if k.id==m.skin then skin=k end end
   local dk=tostring(m.gun).."/"..m.level.."/"..rank.."/"..skin.id
@@ -841,6 +846,7 @@ local scoreData=nil
 local lastSkinKey=""
 local lastPhase=nil
 local openSide
+do -- Seitenfenster: Hilfsfunktionen nur hier sichtbar (Grenze für lokale Namen)
 local function clearSide() for _,o in sideBody:GetChildren() do o:Destroy() end end
 local function boardTable(x,title,list,empty)
  local f=box(sideBody,x,150,232,224,col("10161A"),8)
@@ -948,6 +954,7 @@ openSide=function(mode)
  if mode=="score" then renderScore() elseif mode=="skins" then renderLocker() elseif mode=="settings" then cine.settings() end
  layout()
 end
+end
 sideClose.Activated:Connect(function() openSide(nil) end)
 lockerButton.Activated:Connect(function() openSide(if sideMode=="skins" then nil else "skins") end)
 boardButton.Activated:Connect(function() openSide(if sideMode=="score" then nil else "score") end)
@@ -1027,11 +1034,14 @@ move.OnClientEvent:Connect(function(b,t)
  for id,a in enemies do if t-a.time>.33 then remove(id) end end
  for id,tm in fallen do if t-tm>2 then fallen[id]=nil end end
 end)
-local lights,rain,alarms,contacts,ceiling={},{},{},{},{}
 local lastGrowl=0
 local steps=new("Sound",ui,{SoundId="rbxasset://sounds/action_footsteps_plastic.mp3",Looped=true,Volume=0,PlaybackSpeed=.76,SoundGroup=Regie.group("Gegner")})
 steps:Play()
 
+-- Licht und Regen der Karte; die Hilfsnamen bleiben im Block (Grenze für lokale Namen)
+local ambience
+do
+local lights,rain,alarms,contacts,ceiling={},{},{},{},{}
 local choke=0
 for _,o in map:GetDescendants() do
  if o.Name=="Flackerlicht" then table.insert(lights,o)
@@ -1043,7 +1053,7 @@ for _,o in map:GetDescendants() do
  elseif o.Name=="Alarm" then table.insert(alarms,o) end
 end
 local nextFx=0
-local function ambience(t)
+ambience=function(t)
  if t<nextFx then return end
  nextFx=t+.055
  local age=now()-nightfall
@@ -1075,6 +1085,7 @@ local function ambience(t)
   local y=4.2+((r[3]-4.2-t*(8+i%6))%8.4)
   r[1].CFrame=r[2]+V(0,y-r[3],0)
  end
+end
 end
 local time=0
 local preview=nil
