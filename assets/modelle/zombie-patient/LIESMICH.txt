@@ -1,0 +1,47 @@
+ZOMBIE "PATIENT" – Roblox-Paket (Skinned Mesh)
+==============================================
+
+Entstanden aus blender/zombie.py (Modell) und blender/export_roblox.py (Paket).
+Quelle des Basiskörpers: MakeHuman 1.x, Lizenz CC0 (siehe blender/QUELLEN.txt).
+Alles andere (Verformung, Kleidung, Zähne, Haare, Texturen) ist eigene Arbeit
+dieses Projekts. Keine fremden Spieldateien, keine erfundenen Asset-IDs.
+
+DATEIEN
+  zombie_patient.fbx      Skelett "ZombiePatient" (71 Knochen) + 4 Meshes:
+                            Koerper  18 430 Dreiecke (Haut, Augen, Zähne, Mundraum)
+                            Hemd     10 668 Dreiecke
+                            Hose      4 464 Dreiecke
+                            Haare     7 536 Dreiecke (Haarkarten, doppelseitig)
+                          max. 4 Knochen je Vertex, Ruheposition (A-Pose), Einheit Meter.
+  koerper_farbe/normal/rauheit.png   1024 px, für Koerper
+  hemd_farbe/normal/rauheit.png      1024 px, für Hemd
+  hose_farbe/normal/rauheit.png      1024 px, für Hose
+  haar_farbe.png                     512 px mit Alpha, für Haare
+  Normalmaps: Tangentenraum, OpenGL-Ausrichtung (wie Roblox es erwartet).
+
+KNOCHEN (Namen für die Animation per Bone.Transform)
+  root, spine01–05, neck01–03, head, jaw, eye.L/R,
+  pelvis/upperleg01/upperleg02/lowerleg01/lowerleg02/foot/toe1-1 .L/.R,
+  clavicle/shoulder01/upperarm01/upperarm02/lowerarm01/lowerarm02/wrist .L/.R,
+  finger1..5-1..3 .L/.R  (5 Finger mit je 3 Gliedern)
+
+IMPORT IN ROBLOX STUDIO (falls nicht per API hochgeladen)
+  1. Studio öffnen → Reiter "Home" (oder "Avatar") → "Import 3D".
+  2. zombie_patient.fbx wählen.
+  3. Im Import-Fenster: Rig bleibt erhalten (Skinned Mesh), Texturen sind
+     nicht eingebettet. Falls die Figur viel zu klein/groß ist: die
+     Größeneinheit der Datei auf Meter stellen oder nach dem Import im
+     Code skalieren (Model:ScaleTo). Ziel: ca. 5,5–6 Studs hoch.
+  4. Bilder hochladen: View → Asset Manager → Bulk Import → alle PNGs.
+  5. In jede MeshPart (Koerper, Hemd, Hose, Haare) eine SurfaceAppearance
+     einfügen und setzen:
+        ColorMap     = *_farbe     NormalMap = *_normal    RoughnessMap = *_rauheit
+     Für Haare nur ColorMap = haar_farbe und AlphaMode = Transparency.
+  6. Das Modell als "ZombiePatient" nach ReplicatedStorage legen.
+  STAND: Das Einbinden in die Spiel-Skripte (Infizierte.luau) ist noch
+  NICHT umgesetzt. Bis dahin laufen die bisherigen Teile-Zombies.
+
+NEU ERZEUGEN
+  python blender/zombie.py           (Modell, ~1 min)
+  python blender/export_roblox.py    (Backen + FBX, ~1 min)
+  SRC=zombie_spiel python blender/render.py   (Vorschau des Spielmodells)

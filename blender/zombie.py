@@ -164,6 +164,130 @@ gown, gownMat = garment('Hemd', lambda p: p.z > knee+.12 and p.z < neck-.015 and
 pants, pantsMat = garment('Hose', lambda p: p.z < hip+.06 and p.z > knee-.22 and abs(p.x) < .25,
                           .016, None, lambda c: c.z < knee-.15, 3)
 
+# Oberlippe leicht hochgezogen (Zähne frei), Unterlippe etwas zurück
+for v in mesh.vertices:
+    c_ = v.co
+    if abs(c_.x) < .03 and c_.y < -.134 and .7155 < c_.z < .734:
+        f_ = (1-abs(c_.x)/.03)*(1-(c_.z-.7155)/.0185)
+        c_.z += .0032*f_; c_.y += .0015*f_
+    if abs(c_.x) < .03 and c_.y < -.134 and .698 < c_.z < .7155:
+        f_ = (1-abs(c_.x)/.03)*(1-(.7155-c_.z)/.0175)
+        c_.z -= .0015*f_
+mesh.update()
+# ---------- Zähne: einzelne, vergilbte Zähne statt des Hilfsgitters ----------
+gH, gJ = body.vertex_groups['head'], body.vertex_groups['jaw']
+bm = bmesh.new(); bm.from_mesh(mesh)
+bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.material_index == 2], context='FACES')
+bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context='VERTS')
+bm.to_mesh(mesh); bm.free()
+tb = bmesh.new(); tuv = tb.loops.layers.uv.new('UV'); upper_verts = set()
+rt = random.Random(5)
+for upper in (True, False):
+    y0, y1, a, n = (-.1398, -.088, .032, 14) if upper else (-.1362, -.087, .03, 14)
+    for k in range(n):
+        s_ = (k+.5)/n*2-1; th = s_*1.32; side = abs(s_)
+        x = a*math.sin(th)/math.sin(1.32); y = y0+(y1-y0)*(1-math.cos(th))/(1-math.cos(1.32))
+        if rt.random() < .14: continue                      # fehlender Zahn
+        w = .0068+.0032*side; d = .0055+.004*side
+        h = (.0125 if side < .45 else .0095)*(.55 if rt.random() < .12 else 1)*(1 if upper else .85)
+        zc = (.7095+h/2) if upper else (.7085-h/2)
+        g = bmesh.ops.create_icosphere(tb, subdivisions=1, radius=.5)
+        vs = g['verts']; ang = math.atan2(math.cos(th)*a, math.sin(th)*(y1-y0)*1.0) if False else -th
+        Rm = Matrix.Rotation(ang, 3, 'Z') @ Matrix.Rotation(rt.uniform(-.12, .12), 3, 'X')
+        for v in vs:
+            v.co = Rm @ Vector((v.co.x*w, v.co.y*d, v.co.z*h)) + Vector((x, y, zc))
+            if upper: upper_verts.add(v)
+for f in tb.faces:
+    f.material_index = 0; f.smooth = True
+    for l in f.loops:
+        l[tuv].uv = (.68+.058*(l.vert.co.x/.075+.5), .878+.04*min(1, max(0, (l.vert.co.z-.69)/.05)))
+teeth_me = bpy.data.meshes.new('Zaehne'); up_idx = [v.index for v in tb.verts if v in upper_verts]
+tb.verts.index_update(); up_idx = [v.index for v in tb.verts if v in upper_verts]
+tb.to_mesh(teeth_me); tb.free()
+teeth = bpy.data.objects.new('Zaehne', teeth_me); bpy.context.scene.collection.objects.link(teeth)
+teeth_me.materials.append(mats['teeth']); teeth.parent = rig
+vh = teeth.vertex_groups.new(name='head'); vj = teeth.vertex_groups.new(name='jaw')
+upset = set(up_idx)
+vh.add([i for i in range(len(teeth_me.vertices)) if i in upset], 1, 'REPLACE')
+vj.add([i for i in range(len(teeth_me.vertices)) if i not in upset], 1, 'REPLACE')
+teeth.modifiers.new('Rig', 'ARMATURE').object = rig
+
+# ---------- Haare: dünne, graue Haarkarten (Alpha-Textur), Glatze oben ----------
+TEXOUT = os.path.join(HIER, '..', 'assets', 'modelle', 'zombie-patient'); os.makedirs(TEXOUT, exist_ok=True)
+def hair_texture(path, S=512):
+    import numpy as np
+    r = np.random.default_rng(3)
+    col = np.zeros((S, S, 3)); al = np.zeros((S, S))
+    vv = np.arange(S)/S
+    for _ in range(110):
+        x0 = r.uniform(0, S); amp = r.uniform(1, 6); fr = r.uniform(2, 7); ph = r.uniform(0, 6.3)
+        tip = r.uniform(.45, 1.0); th = r.uniform(.6, 1.6)
+        c = np.array([.86, .84, .78])*r.uniform(.7, 1.1) if r.random() > .2 else np.array([.42, .4, .36])
+        xs = x0+amp*np.sin(vv*fr+ph)+r.uniform(-8, 8)*vv**2
+        for yi in range(S):
+            if vv[yi] > tip: break
+            fade = min(1, (tip-vv[yi])/.15)*min(1, vv[yi]/.04+.3)
+            for xi in range(int(xs[yi]-2), int(xs[yi]+3)):
+                cov = max(0, 1-abs(xi-xs[yi])/th)*fade
+                xm = xi % S
+                if cov > al[yi, xm]:
+                    al[yi, xm] = cov; col[yi, xm] = np.minimum(1, c*(.7+.3*vv[yi]))
+    img = bpy.data.images.new('Haar', S, S, alpha=True)
+    px = np.dstack([col, al]).astype(np.float32)          # Zeile 0 = Wurzel (v=0)
+    img.pixels.foreach_set(px.ravel()); img.filepath_raw = path; img.file_format = 'PNG'; img.save()
+    return img
+hair_img = hair_texture(os.path.join(TEXOUT, 'haar_farbe.png'))
+hc = joint('head____head')*.45+joint('head____tail')*.55
+eyeZ, eyeY = (eyeL.z+eyeR.z)/2, (eyeL.y+eyeR.y)/2
+hidx = gH.index
+roots = []
+for p in mesh.polygons:
+    if p.material_index != 0: continue
+    c = p.center; nn = p.normal
+    wh = sum(g.weight for vi in p.vertices for g in mesh.vertices[vi].groups if g.group == hidx)/len(p.vertices)
+    if wh < .85 or c.z < eyeZ-.035 or c.y < eyeY+.05 or nn.z < -.35: continue
+    if abs(c.x) > .062 and c.z < eyeZ+.035 and c.y < -.005: continue        # Ohren frei
+    top = c.z > hc.z+.03 and c.y < hc.y+.03
+    dens = .12 if top else (1.0 if c.z < hc.z+.02 else .5)
+    cnt = dens*p.area/.00004; cnt = int(cnt)+(rt.random() < cnt % 1)
+    for _ in range(cnt):
+        q = c.lerp(mesh.vertices[rt.choice(p.vertices)].co, rt.random()*.8)
+        roots.append((q, nn.copy(), top))
+hb = bmesh.new(); huv = hb.loops.layers.uv.new('UV')
+down = Vector((0, 0, -1)); back = Vector((0, 1, 0))
+for c, nn, top in roots:
+    L = rt.uniform(.05, .09) if top else rt.uniform(.03, .06)
+    flow = (back*.75+down*.25) if top else (down*.8+back*.35+Vector((rt.uniform(-.2, .2), 0, 0)))
+    d = (flow-nn*flow.dot(nn)).normalized()
+    wa = nn.cross(d).normalized(); W = rt.uniform(.014, .024)
+    r0 = (c-hc).length; pts = []
+    for k in range(4):
+        t = k/3
+        q = c+nn*(.0015+.003*t)+d*L*t+down*L*.3*t*t
+        rq = (q-hc).length
+        if rq < r0+.001: q = hc+(q-hc)*(r0+.001)/rq
+        pts.append(q)
+    u0 = rt.uniform(0, .75)
+    for side in (1, -1):                                  # doppelseitig
+        row = []
+        for k, q in enumerate(pts):
+            ww = W*(1-.35*k/3)
+            row.append((hb.verts.new(q-wa*ww/2), hb.verts.new(q+wa*ww/2), k/3))
+        for k in range(3):
+            a0, b0, v0 = row[k]; a1, b1, v1 = row[k+1]
+            quad = (a0, b0, b1, a1) if side > 0 else (b0, a0, a1, b1)
+            f = hb.faces.new(quad); f.smooth = True
+            uvs_ = ((u0, v0), (u0+.25, v0), (u0+.25, v1), (u0, v1)) if side > 0 else ((u0+.25, v0), (u0, v0), (u0, v1), (u0+.25, v1))
+            for l, uvv in zip(f.loops, uvs_): l[huv].uv = uvv
+hair_me = bpy.data.meshes.new('Haare'); hb.to_mesh(hair_me); hb.free()
+hair = bpy.data.objects.new('Haare', hair_me); bpy.context.scene.collection.objects.link(hair)
+hair.parent = rig; hv = hair.vertex_groups.new(name='head'); hv.add(list(range(len(hair_me.vertices))), 1, 'REPLACE')
+hair.modifiers.new('Rig', 'ARMATURE').object = rig
+hairMat = bpy.data.materials.new('Haar'); hair_me.materials.append(hairMat)
+
+# Bartstoppeln-Zone (grau, Kinn, Wangen, Oberlippe) im Alpha-Kanal der Zonenfarbe
+
+
 # ---------- Materialien ----------
 def nodes(m):
     m.use_nodes = True
@@ -179,15 +303,19 @@ def bsdf(nt, out):
 zone = mesh.color_attributes.new('Zone', 'FLOAT_COLOR', 'POINT')
 mouth = joint('jaw____tail')
 bite = joint('neck02____head')+Vector((.045, -.03, 0))
+wound = min((v.co for v in mesh.vertices), key=lambda q: (q-(eyeR+Vector((-.012, -.02, .055)))).length).copy()
 fingertips = [joint(f'finger{k}-3.{s}____tail') for k in range(1, 6) for s in 'LR']
 for i, v in enumerate(mesh.vertices):
     p = v.co
     socket = max(0, 1-min((p-eyeL).length, (p-eyeR).length)/.028)
     blood = max(0, 1-(p-mouth).length/.06)*(1 if p.z < mouth.z+.01 else .3)
-    blood = max(blood, max(0, 1-(p-bite).length/.05))
+    blood = max(blood, max(0, 1-(p-bite).length/.05), max(0, 1-(p-wound).length/.022))
     drip = max(0, 1-abs(p.x-bite.x)/.02)*(1 if bite.z-.25 < p.z < bite.z else 0)*(.5+.5*math.sin(p.z*60))
     tips = max(max(0, 1-(p-t).length/.025) for t in fingertips)
-    zone.data[i].color = (socket, min(1, blood+drip*.6), tips, 1)
+    bz = 0.0
+    if p.y < head_c.y-.035 and eyeZ-.115 < p.z < eyeZ-.042 and mesh.vertices[i].groups and (p-mouth).length > .016:
+        bz = min(1, max(0, 1-abs(p.x)/.075)*3)*min(1, (eyeZ-.042-p.z)/.02)
+    zone.data[i].color = (socket, min(1, blood+drip*.6), tips, bz)
 
 def skin_material(m):
     nt, out = nodes(m)
@@ -203,6 +331,13 @@ def skin_material(m):
     ramp.color_ramp.elements[0].color = (.16, .15, .12, 1); ramp.color_ramp.elements[0].position = .35
     ramp.color_ramp.elements[1].color = (.26, .24, .2, 1); ramp.color_ramp.elements[1].position = .7
     e = ramp.color_ramp.elements.new(.5); e.color = (.22, .17, .17, 1)
+    blot = nt.nodes.new('ShaderNodeTexNoise'); blot.inputs['Scale'].default_value = 3.2; blot.inputs['Detail'].default_value = 3
+    L(tex.outputs['Object'], blot.inputs['Vector'])
+    br = nt.nodes.new('ShaderNodeValToRGB'); L(blot.outputs['Fac'], br.inputs[0])
+    br.color_ramp.elements[0].position = .38; br.color_ramp.elements[0].color = (.19, .18, .1, 1)
+    br.color_ramp.elements[1].position = .66; br.color_ramp.elements[1].color = (.15, .085, .11, 1)
+    bmx = nt.nodes.new('ShaderNodeMix'); bmx.data_type = 'RGBA'; bmx.inputs['Factor'].default_value = .55
+    L(ramp.outputs['Color'], bmx.inputs[6]); L(br.outputs['Color'], bmx.inputs[7])
     # Adern
     vein = nt.nodes.new('ShaderNodeTexWave'); vein.wave_type = 'RINGS'; vein.inputs['Scale'].default_value = 5
     vein.inputs['Distortion'].default_value = 30; vein.inputs['Detail'].default_value = 6
@@ -212,7 +347,7 @@ def skin_material(m):
     vr.color_ramp.elements[1].position = .06; vr.color_ramp.elements[1].color = (0, 0, 0, 1)
     vmix = nt.nodes.new('ShaderNodeMix'); vmix.data_type = 'RGBA'; vmix.blend_type = 'MULTIPLY'
     L(vr.outputs['Color'], vmix.inputs['Factor']); vmix.inputs['Factor'].default_value = .4
-    L(ramp.outputs['Color'], vmix.inputs[6]); vmix.inputs[7].default_value = (.3, .42, .5, 1)
+    L(bmx.outputs[2], vmix.inputs[6]); vmix.inputs[7].default_value = (.3, .42, .5, 1)
     vfac = nt.nodes.new('ShaderNodeMath'); vfac.operation = 'MULTIPLY'; vfac.inputs[1].default_value = .22
     L(vr.outputs['Color'], vfac.inputs[0]); L(vfac.outputs[0], vmix.inputs['Factor'])
     # Augenringe
@@ -227,8 +362,17 @@ def skin_material(m):
     bm_ = nt.nodes.new('ShaderNodeMath'); bm_.operation = 'MULTIPLY'; L(sep.outputs[1], bm_.inputs[0]); L(bn.outputs['Fac'], bm_.inputs[1])
     bc = nt.nodes.new('ShaderNodeMath'); bc.operation = 'GREATER_THAN'; bc.inputs[1].default_value = .22; L(bm_.outputs[0], bc.inputs[0])
     bl = nt.nodes.new('ShaderNodeMix'); bl.data_type = 'RGBA'
-    L(bc.outputs[0], bl.inputs['Factor']); L(tip.outputs[2], bl.inputs[6]); bl.inputs[7].default_value = (.09, .006, .005, 1)
-    L(bl.outputs[2], b.inputs['Base Color'])
+    L(bc.outputs[0], bl.inputs['Factor']); L(tip.outputs[2], bl.inputs[6])
+    clot = nt.nodes.new('ShaderNodeMix'); clot.data_type = 'RGBA'; L(bn.outputs['Fac'], clot.inputs['Factor'])
+    clot.inputs[6].default_value = (.11, .008, .006, 1); clot.inputs[7].default_value = (.018, .003, .002, 1)
+    L(clot.outputs[2], bl.inputs[7])
+    st = nt.nodes.new('ShaderNodeTexNoise'); st.inputs['Scale'].default_value = 2600; L(tex.outputs['Object'], st.inputs['Vector'])
+    sm = nt.nodes.new('ShaderNodeMath'); sm.operation = 'MULTIPLY'; L(attr.outputs['Alpha'], sm.inputs[0]); L(st.outputs['Fac'], sm.inputs[1])
+    sg = nt.nodes.new('ShaderNodeMath'); sg.operation = 'GREATER_THAN'; sg.inputs[1].default_value = .42; L(sm.outputs[0], sg.inputs[0])
+    sf = nt.nodes.new('ShaderNodeMath'); sf.operation = 'MULTIPLY'; sf.inputs[1].default_value = .7; L(sg.outputs[0], sf.inputs[0])
+    stub = nt.nodes.new('ShaderNodeMix'); stub.data_type = 'RGBA'; L(sf.outputs[0], stub.inputs['Factor'])
+    L(bl.outputs[2], stub.inputs[6]); stub.inputs[7].default_value = (.33, .32, .3, 1)
+    L(stub.outputs[2], b.inputs['Base Color'])
     # Rauheit: Blut glänzt feucht, Haut matt-speckig
     rr = nt.nodes.new('ShaderNodeMapRange'); L(bc.outputs[0], rr.inputs[0])
     rr.inputs[3].default_value = .52; rr.inputs[4].default_value = .2
@@ -242,7 +386,8 @@ def skin_material(m):
     L(tex.outputs['Object'], wr.inputs['Vector'])
     add = nt.nodes.new('ShaderNodeMath'); add.operation = 'ADD'; L(pore.outputs['Fac'], add.inputs[0]); L(wr.outputs['Fac'], add.inputs[1])
     bump = nt.nodes.new('ShaderNodeBump'); bump.inputs['Strength'].default_value = .1; bump.inputs['Distance'].default_value = .0006
-    L(add.outputs[0], bump.inputs['Height']); L(bump.outputs[0], b.inputs['Normal'])
+    wb = nt.nodes.new('ShaderNodeMath'); wb.operation = 'MULTIPLY_ADD'; L(bm_.outputs[0], wb.inputs[0]); wb.inputs[1].default_value = 2.5
+    L(add.outputs[0], wb.inputs[2]); L(wb.outputs[0], bump.inputs['Height']); L(bump.outputs[0], b.inputs['Normal'])
 
 def cloth_material(m, base, dirt):
     nt, out = nodes(m)
@@ -268,8 +413,12 @@ def cloth_material(m, base, dirt):
 skin_material(mats['skin'])
 nt, out = nodes(mats['eye']); b = bsdf(nt, out); b.inputs['Base Color'].default_value = (.55, .5, .38, 1); b.inputs['Roughness'].default_value = .05
 b.inputs['Coat Weight'].default_value = 1
-nt, out = nodes(mats['teeth']); b = bsdf(nt, out); b.inputs['Base Color'].default_value = (.45, .38, .24, 1); b.inputs['Roughness'].default_value = .35
+nt, out = nodes(mats['teeth']); b = bsdf(nt, out); b.inputs['Base Color'].default_value = (.52, .43, .27, 1); b.inputs['Roughness'].default_value = .25
 nt, out = nodes(mats['mouth']); b = bsdf(nt, out); b.inputs['Base Color'].default_value = (.12, .02, .02, 1); b.inputs['Roughness'].default_value = .3
+nt, out = nodes(hairMat); b = bsdf(nt, out)
+ht = nt.nodes.new('ShaderNodeTexImage'); ht.image = hair_img
+nt.links.new(ht.outputs['Color'], b.inputs['Base Color']); nt.links.new(ht.outputs['Alpha'], b.inputs['Alpha'])
+b.inputs['Roughness'].default_value = .55; b.inputs['Coat Weight'].default_value = .0
 cloth_material(gownMat, (.16, .23, .25, 1), (.07, .07, .05, 1))
 cloth_material(pantsMat, (.1, .11, .12, 1), (.04, .035, .03, 1))
 
@@ -313,4 +462,5 @@ bpy.context.view_layer.update()
 hp = rig.matrix_world @ rig.pose.bones['head'].head
 bpy.context.scene['kopf'] = list(hp)
 bpy.ops.wm.save_as_mainfile(filepath=OUT+'/zombie.blend')
+print('zaehne', len(teeth_me.polygons), 'haarkarten', len(roots), 'haar-polys', len(hair_me.polygons))
 print('verts', len(mesh.vertices), 'faces', len(mesh.polygons), 'bones', len(arm.bones))
