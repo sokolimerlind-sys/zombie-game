@@ -737,7 +737,7 @@ local nightfall=-100
 Regie.start({map=map,lighting=game:GetService("Lighting"),ui=ui,tier=settings.tier,flash=settings.flash,nightfall=function() nightfall=now() end})
 -- Roter Rand bei wenig Leben, dazu Herzschlag
 for i,v in {{0,0,1,.22,90},{0,.78,1,.22,-90},{0,0,.16,1,0},{.84,0,.16,1,180}} do
- local f=new("Frame",hud,{Position=scale(v[1],v[2]),Size=scale(v[3],v[4]),BackgroundColor3=col("6A0000"),BorderSizePixel=0,BackgroundTransparency=1,ZIndex=0})
+ local f=new("Frame",hud,{Position=scale(v[1],v[2]),Size=scale(v[3],v[4]),BackgroundColor3=col("8C0000"),BorderSizePixel=0,BackgroundTransparency=1,ZIndex=0})
  new("UIGradient",f,{Rotation=v[5],Transparency=NumberSequence.new(0,1)})
  cine.vignette[i]=f
 end
@@ -751,7 +751,7 @@ function cine.low(t,m)
   task.delay(.24,function() Regie.play("heartbeat",.18+.25*danger,.4) end)
  end
  local pulse=math.max(0,1-(t-cine.beatAt)/.5)
- local alpha=1-danger*(.45+.3*pulse)
+ local alpha=1-danger*(.6+.3*pulse)
  for _,f in cine.vignette do f.BackgroundTransparency=alpha end
 end
 local function cameraMode()
@@ -1019,6 +1019,7 @@ Run:BindToRenderStep("Nachtschicht",Enum.RenderPriority.Camera.Value+2,function(
  ambience(time)
  local t=now()
  Regie.step(t,dt,cam)
+ Regie.mood(if not data or not playing() or data.phase=="pause" then "calm" elseif data.wave%5==0 then "boss" else "fight")
  showDraw(t)
  animateOrbs(t)
  animatePowers(t)

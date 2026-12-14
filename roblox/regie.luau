@@ -75,3 +75,49 @@ for _,room in d.Workspace.Klinik13.Stationen:GetChildren() do
 end
 assert(props>150,"props "..props)
 print("Story props",props,"parts, none blocking")
+
+-- Client-Teil: Gewitter, Spuk, Vorhänge, Musikschleifen (mit Test-IDs)
+r.implementMethod("Workspace","GetServerTimeNow",function() return _G.now end)
+r.implementMethod("Sound","Play",function() end)
+local function pivotPart(m) for _,o in m:GetDescendants() do if o:IsA("BasePart") then return o end end end
+r.implementMethod("Model","GetPivot",function(m) return pivotPart(m).CFrame end)
+r.implementMethod("Model","PivotTo",function(m,cf)
+ local base=pivotPart(m).CFrame
+ for _,x in m:GetDescendants() do if x:IsA("BasePart") then x.CFrame=cf*base:Inverse()*x.CFrame end end
+end)
+_G.now=100
+env.task={delay=function() end}
+R=luau.load(d.ReplicatedStorage.Regie.Source,{environment=env})()
+P.sounds.rain=111 P.sounds.musicFight=222
+local ui=r.Instance.new("Folder")
+local dimmed=false
+R.start({map=d.Workspace.Klinik13,lighting=d.Lighting,ui=ui,tier="ULTRA",flash=1,nightfall=function() dimmed=true end})
+R.mood("fight")
+local curtain=w.curtains[1].part
+local before=curtain.CFrame
+for _,e in P.spook do R.spook(e.id,2,4242) end
+assert(dimmed,"blackout does not dim")
+local figures=0
+for _,o in d.Workspace:GetChildren() do if o.Name=="Schemen" then figures+=1 end end
+assert(figures==2,"figures "..figures)
+local chair=w.rooms[2].chairs[1] or w.chairs[1]
+local chairBefore=pivotPart(chair).CFrame.Position
+local peak=0
+for _=1,400 do
+ _G.now+=.05
+ R.step(_G.now,.05)
+ for _,l in w.storm do peak=math.max(peak,l.Brightness) end
+end
+assert(peak>0,"no lightning")
+for _,o in d.Workspace:GetChildren() do assert(o.Name~="Schemen","figure left behind") end
+assert((curtain.CFrame.Position-before.Position).Magnitude>0 or curtain.CFrame~=before,"curtains frozen")
+local rain,fight=ui:FindFirstChild("rain"),ui:FindFirstChild("musicFight")
+assert(rain and fight and rain.Volume>.25 and fight.Volume>.25 and rain.SoundId=="rbxassetid://111")
+R.mood("calm")
+for _=1,200 do _G.now+=.05 R.step(_G.now,.05) end
+assert(fight.Volume<.02,"music does not fade")
+R.setFlash(0)
+for _=1,15 do _G.now+=.05 R.step(_G.now,.05) end
+R.flash(1)
+for _=1,5 do _G.now+=.05 R.step(_G.now,.05) assert(w.storm[1].Brightness==0) end
+print("Client: lightning",("%.1f"):format(peak),"figures",figures,"curtains, music crossfade, flash off OK")

@@ -149,7 +149,7 @@ function P.pose(id,kind,pos,yaw,tm,stage,attack,gait)
  if stage>0 then swing*=.16 end
  local height=k*(2.88+.102*math.abs(swing)-lunge*.09)+2.39*climb-.27*math.max(0,math.sin((u-.75)*math.pi*4))
  if u<.75 then height=k*(2.88+.102*math.abs(swing)-lunge*.09)+2.39*climb end
- if crawl then height=.95+.08*math.abs(swing)+2.39*climb end
+ if crawl then height=1.2+.08*math.abs(swing)+2.39*climb end
  local body=C(pos+V(0,height,0))*A(0,yaw,0)
  local torso=body*A(bend,.128*swing+.31*climb*tilt,.107*swing+(.074-.2*climb)*tilt)
  local head=torso*C(0,1.86*k,-.08*k)*A(-bend*.69+.079*math.cos(t)+jerk*.24,.09*swing-.19*jerk,tilt*(.174+.105*swing-.27*jerk))

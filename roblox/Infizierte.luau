@@ -272,13 +272,13 @@ function I.new(id,kind,pos)
    local arm=torso*C(J.shoulderX*thin*s*k,(J.shoulderY+.04*flail)*k,0)*A(reach,.096*flail,.1*s+.17*s*vault)
    if crawl and stage==0 then
     -- Arme ziehen den Körper abwechselnd nach vorne
-    arm=torso*C(J.shoulderX*thin*s*k,J.shoulderY*k,0)*A(1.75+.55*r,.1*s,.28*s+.2*math.max(0,r))
+    arm=torso*C(J.shoulderX*thin*s*k,J.shoulderY*k,0)*A(2.4+.45*r,.1*s,.22*s+.15*math.max(0,r))
    end
    pose["Arm"..s]=arm
    pose["Hand"..s]=arm*C(0,-J.upper*k,0)*A(.3+.18*math.cos(t+s)+lunge*.24+slam*.49+.22*vault,0,s*(.08+.06*flail))
    local raise=math.max(0,math.sin(math.pi*u+(s*.4)))*vault
    local thigh=body*C(J.hipX*thin*s*k,J.hipY*k,0)*A(gait*r*limp+.12+raise*1.64,.15*s*vault,.04*s+.29*s*vault)
-   if crawl then thigh=body*C(J.hipX*thin*s*k,J.hipY*k,0)*A(-1.36+.08*r,.12*s,.1*s+.05*r) end
+   if crawl then thigh=body*C(J.hipX*thin*s*k,J.hipY*k,0)*A(-1.2+.08*r,.12*s,.1*s+.05*r) end
    pose["Bein"..s]=thigh
    pose["Fuss"..s]=thigh*C(0,-J.thigh*k,0)*A(if crawl then -.1-.06*r else -.12-math.max(0,math.cos(t)*s)*(fast and .83 or .5)*(1-vault)-raise*1.16,0,.017*s)
   end

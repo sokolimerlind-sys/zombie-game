@@ -207728,7 +207728,7 @@ function P.pose(id,kind,pos,yaw,tm,stage,attack,gait)
  if stage>0 then swing*=.16 end
  local height=k*(2.88+.102*math.abs(swing)-lunge*.09)+2.39*climb-.27*math.max(0,math.sin((u-.75)*math.pi*4))
  if u<.75 then height=k*(2.88+.102*math.abs(swing)-lunge*.09)+2.39*climb end
- if crawl then height=.95+.08*math.abs(swing)+2.39*climb end
+ if crawl then height=1.2+.08*math.abs(swing)+2.39*climb end
  local body=C(pos+V(0,height,0))*A(0,yaw,0)
  local torso=body*A(bend,.128*swing+.31*climb*tilt,.107*swing+(.074-.2*climb)*tilt)
  local head=torso*C(0,1.86*k,-.08*k)*A(-bend*.69+.079*math.cos(t)+jerk*.24,.09*swing-.19*jerk,tilt*(.174+.105*swing-.27*jerk))
@@ -208015,13 +208015,13 @@ function I.new(id,kind,pos)
    local arm=torso*C(J.shoulderX*thin*s*k,(J.shoulderY+.04*flail)*k,0)*A(reach,.096*flail,.1*s+.17*s*vault)
    if crawl and stage==0 then
     -- Arme ziehen den Körper abwechselnd nach vorne
-    arm=torso*C(J.shoulderX*thin*s*k,J.shoulderY*k,0)*A(1.75+.55*r,.1*s,.28*s+.2*math.max(0,r))
+    arm=torso*C(J.shoulderX*thin*s*k,J.shoulderY*k,0)*A(2.4+.45*r,.1*s,.22*s+.15*math.max(0,r))
    end
    pose["Arm"..s]=arm
    pose["Hand"..s]=arm*C(0,-J.upper*k,0)*A(.3+.18*math.cos(t+s)+lunge*.24+slam*.49+.22*vault,0,s*(.08+.06*flail))
    local raise=math.max(0,math.sin(math.pi*u+(s*.4)))*vault
    local thigh=body*C(J.hipX*thin*s*k,J.hipY*k,0)*A(gait*r*limp+.12+raise*1.64,.15*s*vault,.04*s+.29*s*vault)
-   if crawl then thigh=body*C(J.hipX*thin*s*k,J.hipY*k,0)*A(-1.36+.08*r,.12*s,.1*s+.05*r) end
+   if crawl then thigh=body*C(J.hipX*thin*s*k,J.hipY*k,0)*A(-1.2+.08*r,.12*s,.1*s+.05*r) end
    pose["Bein"..s]=thigh
    pose["Fuss"..s]=thigh*C(0,-J.thigh*k,0)*A(if crawl then -.1-.06*r else -.12-math.max(0,math.cos(t)*s)*(fast and .83 or .5)*(1-vault)-raise*1.16,0,.017*s)
   end
@@ -208666,7 +208666,28 @@ function R.start(opts)
  state={w=w,ui=opts.ui,nightfall=opts.nightfall,flash=opts.flash or 1,events={},nextStorm=now()+6,
   ambient=opts.lighting.OutdoorAmbient,figures={},rng=R.rng(os.clock()*1000)}
  R.apply(w,opts.tier or "HIGH")
+ -- Dauerschleifen nur mit eingetragenen, lizenzierten IDs: Regen, Brummen, Musik je Lage
+ state.loops={}
+ for _,key in {"rain","hum","musicCalm","musicFight","musicBoss"} do
+  local id=P.sounds[key]
+  if id and id>0 then
+   local s=Instance.new("Sound")
+   s.Name=key s.SoundId="rbxassetid://"..id s.Looped=true s.Volume=0
+   s.Parent=opts.ui
+   s:Play()
+   state.loops[key]={sound=s,goal=if key=="rain" then .32 elseif key=="hum" then .12 else 0,max=if key=="rain" or key=="hum" then 1 else .4}
+  end
+ end
  return w
+end
+-- Musiklage: "calm" (Lobby/Pause), "fight" (Welle), "boss" (Koloss-Welle), nil = still
+function R.mood(kind)
+ if not state then return end
+ for key,l in state.loops do
+  if key=="musicCalm" then l.goal=if kind=="calm" then .35 else 0
+  elseif key=="musicFight" then l.goal=if kind=="fight" then .3 else 0
+  elseif key=="musicBoss" then l.goal=if kind=="boss" then .38 else 0 end
+ end
 end
 function R.setTier(id) if state then R.apply(state.w,id) end end
 function R.setFlash(f) if state then state.flash=f end end
@@ -208810,6 +208831,7 @@ function R.step(t,dt,cam)
   if done then table.remove(state.events,i) end
  end
  for _,l in w.storm do l.Brightness=glow*9 end
+ for _,l in state.loops do l.sound.Volume+=(math.min(l.goal,l.max)-l.sound.Volume)*(1-math.exp(-dt*1.5)) end
  if state.w.lighting then
   local a=state.ambient
   state.w.lighting.OutdoorAmbient=a:Lerp(Color3.fromHex("9FB4D6"),math.clamp(glow*.7,0,1))
@@ -210852,7 +210874,7 @@ local nightfall=-100
 Regie.start({map=map,lighting=game:GetService("Lighting"),ui=ui,tier=settings.tier,flash=settings.flash,nightfall=function() nightfall=now() end})
 -- Roter Rand bei wenig Leben, dazu Herzschlag
 for i,v in {{0,0,1,.22,90},{0,.78,1,.22,-90},{0,0,.16,1,0},{.84,0,.16,1,180}} do
- local f=new("Frame",hud,{Position=scale(v[1],v[2]),Size=scale(v[3],v[4]),BackgroundColor3=col("6A0000"),BorderSizePixel=0,BackgroundTransparency=1,ZIndex=0})
+ local f=new("Frame",hud,{Position=scale(v[1],v[2]),Size=scale(v[3],v[4]),BackgroundColor3=col("8C0000"),BorderSizePixel=0,BackgroundTransparency=1,ZIndex=0})
  new("UIGradient",f,{Rotation=v[5],Transparency=NumberSequence.new(0,1)})
  cine.vignette[i]=f
 end
@@ -210866,7 +210888,7 @@ function cine.low(t,m)
   task.delay(.24,function() Regie.play("heartbeat",.18+.25*danger,.4) end)
  end
  local pulse=math.max(0,1-(t-cine.beatAt)/.5)
- local alpha=1-danger*(.45+.3*pulse)
+ local alpha=1-danger*(.6+.3*pulse)
  for _,f in cine.vignette do f.BackgroundTransparency=alpha end
 end
 local function cameraMode()
@@ -211134,6 +211156,7 @@ Run:BindToRenderStep("Nachtschicht",Enum.RenderPriority.Camera.Value+2,function(
  ambience(time)
  local t=now()
  Regie.step(t,dt,cam)
+ Regie.mood(if not data or not playing() or data.phase=="pause" then "calm" elseif data.wave%5==0 then "boss" else "fight")
  showDraw(t)
  animateOrbs(t)
  animatePowers(t)

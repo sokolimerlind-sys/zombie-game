@@ -139,7 +139,28 @@ function R.start(opts)
  state={w=w,ui=opts.ui,nightfall=opts.nightfall,flash=opts.flash or 1,events={},nextStorm=now()+6,
   ambient=opts.lighting.OutdoorAmbient,figures={},rng=R.rng(os.clock()*1000)}
  R.apply(w,opts.tier or "HIGH")
+ -- Dauerschleifen nur mit eingetragenen, lizenzierten IDs: Regen, Brummen, Musik je Lage
+ state.loops={}
+ for _,key in {"rain","hum","musicCalm","musicFight","musicBoss"} do
+  local id=P.sounds[key]
+  if id and id>0 then
+   local s=Instance.new("Sound")
+   s.Name=key s.SoundId="rbxassetid://"..id s.Looped=true s.Volume=0
+   s.Parent=opts.ui
+   s:Play()
+   state.loops[key]={sound=s,goal=if key=="rain" then .32 elseif key=="hum" then .12 else 0,max=if key=="rain" or key=="hum" then 1 else .4}
+  end
+ end
  return w
+end
+-- Musiklage: "calm" (Lobby/Pause), "fight" (Welle), "boss" (Koloss-Welle), nil = still
+function R.mood(kind)
+ if not state then return end
+ for key,l in state.loops do
+  if key=="musicCalm" then l.goal=if kind=="calm" then .35 else 0
+  elseif key=="musicFight" then l.goal=if kind=="fight" then .3 else 0
+  elseif key=="musicBoss" then l.goal=if kind=="boss" then .38 else 0 end
+ end
 end
 function R.setTier(id) if state then R.apply(state.w,id) end end
 function R.setFlash(f) if state then state.flash=f end end
@@ -283,6 +304,7 @@ function R.step(t,dt,cam)
   if done then table.remove(state.events,i) end
  end
  for _,l in w.storm do l.Brightness=glow*9 end
+ for _,l in state.loops do l.sound.Volume+=(math.min(l.goal,l.max)-l.sound.Volume)*(1-math.exp(-dt*1.5)) end
  if state.w.lighting then
   local a=state.ambient
   state.w.lighting.OutdoorAmbient=a:Lerp(Color3.fromHex("9FB4D6"),math.clamp(glow*.7,0,1))
