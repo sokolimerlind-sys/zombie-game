@@ -175,8 +175,12 @@ Der Nutzer muss Folgendes besorgen:
 - einen API-Schlüssel mit Berechtigung **Assets: Read + Write**;
 - seine **Roblox-Nutzer-ID** (als Creator).
 
-Den Schlüssel nie in einen Chat kopieren. Er wird lokal gesetzt, etwa als Umgebungsvariable
-`ROBLOX_API_KEY`, und im Header `x-api-key` gesendet.
+Den Schlüssel nie in einen Chat kopieren.
+
+**Stand 14.12.2026:** Der Schlüssel ist als **Umgebungsvariable `ROBLOX_API_KEY`** in der Cloud-Umgebung „zombie-game“ hinterlegt.
+Netzwerk-Secrets ging nicht, weil es dort keinen Typ für einen eigenen Header gibt.
+Im Header `x-api-key` senden; den Wert nie ausgeben, loggen oder in Dateien schreiben.
+Die Roblox-Nutzer-ID nennt der Nutzer in der neuen Sitzung.
 
 Alternative ohne API: Der Nutzer importiert die FBX-Dateien selbst in Roblox Studio
 (Avatar-Tab → 3D-Importer bzw. „Import 3D“) und trägt die erhaltenen IDs in `Plan.luau` ein.
