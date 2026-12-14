@@ -49,8 +49,13 @@ function R.scan(map,lighting)
   for i,r in w.rooms do if r.model and o:IsDescendantOf(r.model) then return i end end
   return nil
  end
+ w.puddles={}
  for _,o in map:GetDescendants() do
   local c=o.ClassName
+  if o.Name=="Pfütze" and o:IsA("BasePart") then
+   local q=o.CFrame.Position
+   table.insert(w.puddles,{Vector3.new(q.X,0,q.Z),math.max(o.Size.Y,o.Size.Z)/2+.4})
+  end
   if (c=="SurfaceLight" or c=="SpotLight" or c=="PointLight") and o:GetAttribute("Rang") then
    local entry={light=o,rank=o:GetAttribute("Rang"),base=o.Brightness,part=o.Parent}
    table.insert(w.lamps,entry)
@@ -105,14 +110,65 @@ local FALLBACK={
  monitor={"electronicpingshort.wav",.25,.78},whisper={"swoosh.wav",.16,.36},
  doorCreak={"clickfast.wav",.3,.42},drip={"action_jump_land.mp3",.08,2.4},
  zombieScream={"ouch.ogg",.3,.4},hum={"action_falling.mp3",.05,.3},
+ zombieMoan={"ouch.ogg",.19,.5},zombieGrowl={"ouch.ogg",.22,.44},runnerScream={"ouch.ogg",.26,.62},
+ crawlerGurgle={"ouch.ogg",.16,.36},bossRoar={"ouch.ogg",.34,.3},
 }
+-- ===== Mischpult: Gruppen mit eigenen Reglern =====
+R.GROUPS={{"Master","Gesamt"},{"Musik","Musik"},{"Ambiente","Umgebung"},{"Gegner","Gegner"},{"Stimmen","Stimmen"},{"Effekte","Effekte"},{"Oberflaeche","Menü"}}
+local KEYGROUP={rain="Ambiente",hum="Ambiente",vent="Ambiente",thunder="Ambiente",drip="Ambiente",
+ musicCalm="Musik",musicTension="Musik",musicFight="Musik",musicBoss="Musik",stinger="Musik",
+ zombieMoan="Gegner",zombieGrowl="Gegner",zombieScream="Gegner",runnerScream="Gegner",crawlerGurgle="Gegner",bossRoar="Gegner",zombieDrag="Gegner",
+ whisper="Stimmen",
+ heartbeat="Effekte",monitor="Effekte",doorCreak="Effekte",flicker="Effekte",board="Effekte",stepTile="Effekte",stepMetal="Effekte",stepWater="Effekte"}
+-- Lautstärke der eigenen Klänge (assets/audio), wenn IDs eingetragen sind
+local REALVOL={rain=.4,hum=.25,vent=.3,thunder=.8,drip=.35,musicCalm=.5,musicTension=.5,musicFight=.5,musicBoss=.55,stinger=.7,
+ zombieMoan=.8,zombieGrowl=.9,zombieScream=.9,runnerScream=.9,crawlerGurgle=.8,bossRoar=1,zombieDrag=.4,whisper=.5,
+ heartbeat=.6,monitor=.4,doorCreak=.6,flicker=.45,board=.7,stepTile=.35,stepMetal=.4,stepWater=.4}
+-- Hall je Raum (Enum.ReverbType); außerhalb: Flur
+local ROOMREV={NOTAUFNAHME="StoneRoom",INTENSIV="Room",["OP 03"]="Bathroom",DIAGNOSTIK="Room"}
+function R.mixer()
+ if R.groups then return R.groups end
+ local ok,g=pcall(function()
+  local ss=game:GetService("SoundService")
+  local master=ss:FindFirstChild("Master") or Instance.new("SoundGroup")
+  master.Name="Master" master.Parent=ss
+  local g={Master=master}
+  for _,n in R.GROUPS do
+   if n[1]~="Master" then
+    local x=master:FindFirstChild(n[1]) or Instance.new("SoundGroup")
+    x.Name=n[1] x.Parent=master g[n[1]]=x
+   end
+  end
+  return g
+ end)
+ if ok then R.groups=g return g end
+ return nil
+end
+function R.group(name) local g=R.mixer() return g and g[name] end
+function R.setVolume(name,v) local x=R.group(name) if x then x.Volume=v end end
+-- ID aus P.sounds: Zahl oder Liste von Zahlen (Varianten)
+local function pickId(id)
+ if type(id)=="table" then
+  if #id==0 then return nil end
+  return id[math.random(#id)]
+ end
+ return id
+end
+R.pickId=pickId
 -- Spielt einen Klang: lizenzierte ID aus P.sounds, sonst eingebauter Ersatzklang.
 -- Mit pos räumlich (3D) an einem Punkt in der Welt.
-function R.play(key,volume,speed,pos)
- local id=P.sounds[key]
+function R.play(key,volume,speed,pos,follow)
+ local id=pickId(P.sounds[key])
  local f=FALLBACK[key]
- local src=if id and id>0 then "rbxassetid://"..id elseif f then "rbxasset://sounds/"..f[1] else nil
+ local real=id and id>0
+ local src=if real then "rbxassetid://"..id elseif f then "rbxasset://sounds/"..f[1] else nil
  if not src then return nil end
+ if real then
+  -- Aufrufer stimmen Lautstärke/Tempo auf die Ersatzklänge ab: für echte Klänge nur das Verhältnis übernehmen
+  local rel=if volume and f then math.clamp(volume/f[2],.3,2) else 1
+  volume=(REALVOL[key] or .5)*rel
+  speed=.94+math.random()*.12
+ end
  local parent
  if pos then
   parent=Instance.new("Attachment")
@@ -127,8 +183,16 @@ function R.play(key,volume,speed,pos)
  s.Volume=(volume or (f and f[2]) or .3)
  s.PlaybackSpeed=(speed or (f and f[3]) or 1)
  s.RollOffMinDistance=8 s.RollOffMaxDistance=90
+ s.RollOffMode=Enum.RollOffMode.InverseTapered
+ s.SoundGroup=R.group(KEYGROUP[key] or "Effekte")
  s.Parent=parent
  s:Play()
+ if pos and state then
+  -- Verdeckung: Equalizer, den R.step je nach Sichtlinie absenkt
+  local eq=Instance.new("EqualizerSoundEffect")
+  eq.HighGain=0 eq.MidGain=0 eq.LowGain=0 eq.Parent=s
+  table.insert(state.spatial,{sound=s,eq=eq,att=parent,pos=pos,follow=follow,block=0,die=os.clock()+8})
+ end
  local junk=if pos then parent else s
  task.delay(8,function() junk:Destroy() end)
  return s
@@ -141,26 +205,56 @@ function R.start(opts)
  R.apply(w,opts.tier or "HIGH")
  -- Dauerschleifen nur mit eingetragenen, lizenzierten IDs: Regen, Brummen, Musik je Lage
  state.loops={}
- for _,key in {"rain","hum","musicCalm","musicFight","musicBoss"} do
-  local id=P.sounds[key]
+ state.spatial={} state.danger=0 state.mood="calm" state.voices=0 state.stride=0
+ state.map=opts.map
+ R.mixer()
+ for _,key in {"rain","hum","vent","musicCalm","musicTension","musicFight","musicBoss"} do
+  local id=pickId(P.sounds[key])
   if id and id>0 then
    local s=Instance.new("Sound")
    s.Name=key s.SoundId="rbxassetid://"..id s.Looped=true s.Volume=0
+   s.SoundGroup=R.group(KEYGROUP[key])
    s.Parent=opts.ui
    s:Play()
-   state.loops[key]={sound=s,goal=if key=="rain" then .32 elseif key=="hum" then .12 else 0,max=if key=="rain" or key=="hum" then 1 else .4}
+   state.loops[key]={sound=s,goal=if key=="rain" then .32 elseif key=="hum" then .12 elseif key=="vent" then .18 else 0,max=if key=="rain" or key=="hum" or key=="vent" then 1 else .45}
   end
  end
  return w
 end
 -- Musiklage: "calm" (Lobby/Pause), "fight" (Welle), "boss" (Koloss-Welle), nil = still
+-- Dynamische Musik: im Kampf blendet die Spannung je nach Nähe der Gegner in den Kampf-Loop über
 function R.mood(kind)
  if not state then return end
+ state.mood=kind
+ local d=state.danger or 0
  for key,l in state.loops do
   if key=="musicCalm" then l.goal=if kind=="calm" then .35 else 0
-  elseif key=="musicFight" then l.goal=if kind=="fight" then .3 else 0
-  elseif key=="musicBoss" then l.goal=if kind=="boss" then .38 else 0 end
+  elseif key=="musicTension" then l.goal=if kind=="fight" then .32*(1-d)+.05 elseif kind=="boss" then .08 else 0
+  elseif key=="musicFight" then l.goal=if kind=="fight" then .34*d else 0
+  elseif key=="musicBoss" then l.goal=if kind=="boss" then .4 else 0 end
  end
+end
+-- Nähe des nächsten Gegners in Studs (für Musik und Herzschlag)
+function R.danger(closest)
+ if not state then return end
+ local want=math.clamp((32-closest)/22,0,1)
+ state.danger+=(want-state.danger)*(if want>state.danger then .2 else .02)
+end
+-- Gegnerstimme an einer Figur, folgt ihr. kind: 1 Normal, 2 Hetzer, 3 Pförtner, 4 Kriecher
+local VOICE={[1]="zombieMoan",[2]="runnerScream",[3]="bossRoar",[4]="crawlerGurgle"}
+function R.voice(kind,attacking,follow)
+ if not state or state.voices>=6 then return nil end
+ local key=if attacking and kind~=3 then "zombieGrowl" else VOICE[kind] or "zombieMoan"
+ local p=follow()
+ local s=R.play(key,nil,nil,p+V(0,if kind==4 then 1 else 4.6,0),function() return follow()+V(0,if kind==4 then 1 else 4.6,0) end)
+ if s then
+  state.voices+=1
+  local done=false
+  local function free() if not done then done=true state.voices-=1 end end
+  s.Ended:Connect(free)
+  task.delay(7,free)
+ end
+ return s
 end
 function R.setTier(id) if state then R.apply(state.w,id) end end
 function R.setFlash(f) if state then state.flash=f end end
@@ -225,6 +319,7 @@ function R.spook(kind,room,seed)
   local cf=CFrame.lookAt(at,center)
   table.insert(state.events,{kind="silhouette",model=figure(cf),ends=t+2.4})
   R.flash(1,light)
+  R.play("stinger",.5)
  elseif kind=="monitor" then
   local list=if #slot.displays>0 then slot.displays else w.displays
   for i,d in list do
@@ -309,6 +404,7 @@ function R.step(t,dt,cam)
   local a=state.ambient
   state.w.lighting.OutdoorAmbient=a:Lerp(Color3.fromHex("9FB4D6"),math.clamp(glow*.7,0,1))
  end
+ R.listen(dt,cam)
  -- Vorhänge wehen im Luftzug der kaputten Fenster
  if w.tier and w.tier.curtains then
   for _,c in w.curtains do
@@ -316,5 +412,76 @@ function R.step(t,dt,cam)
    c.part.CFrame=c.base*C(0,5,0)*A(sway,0,.02*math.sin(t*1.3+c.seed))*C(0,-5,0)
   end
  end
+end
+
+-- Raumklang: Verdeckung, mitlaufende Quellen, Hall je Raum, Schritte je Untergrund
+local rayParams=nil
+function R.listen(dt,cam)
+ if not state or not cam then return end
+ local eye=cam.CFrame.Position
+ if not rayParams and state.map then
+  pcall(function()
+   local rp=RaycastParams.new()
+   rp.FilterType=Enum.RaycastFilterType.Include
+   rp.FilterDescendantsInstances={state.map}
+   rayParams=rp
+  end)
+ end
+ for i=#state.spatial,1,-1 do
+  local e=state.spatial[i]
+  local playing=true
+  pcall(function() playing=e.sound.IsPlaying end)
+  if not e.sound.Parent or not playing or os.clock()>e.die then
+   table.remove(state.spatial,i)
+  else
+   if e.follow then
+    local ok,p=pcall(e.follow)
+    if ok and p then e.pos=p e.att.WorldPosition=p end
+   end
+   local blocked=0
+   if rayParams then
+    local dir=e.pos-eye
+    local ok,hit=pcall(function() return workspace:Raycast(eye,dir,rayParams) end)
+    if ok and hit and (hit.Position-e.pos).Magnitude>1.5 then blocked=1 end
+   end
+   e.block+=(blocked-e.block)*(1-math.exp(-dt*8))
+   e.eq.HighGain=-26*e.block e.eq.MidGain=-9*e.block
+  end
+ end
+ -- Hall nach Raum der Kamera
+ local rev="StoneCorridor"
+ for _,r in P.rooms do
+  if math.abs(eye.X-r.x)<21 and math.abs(eye.Z-r.z)<21 then rev=ROOMREV[r.name] or "Room" end
+ end
+ if rev~=state.reverb then
+  state.reverb=rev
+  pcall(function() game:GetService("SoundService").AmbientReverb=Enum.ReverbType[rev] end)
+ end
+ R.footsteps(dt)
+end
+-- Eigene Schritte je Untergrund (nur wenn Schritt-IDs eingetragen sind; sonst Roblox-Standard)
+function R.footsteps(dt)
+ local tile=pickId(P.sounds.stepTile)
+ if not tile or tile==0 then return end
+ local ok,char=pcall(function() return game:GetService("Players").LocalPlayer.Character end)
+ if not ok or not char then return end
+ local hum=char:FindFirstChildOfClass("Humanoid")
+ local root=char:FindFirstChild("HumanoidRootPart")
+ if not hum or not root then return end
+ local run=root:FindFirstChild("Running")
+ if run and run:IsA("Sound") then run.Volume=0 end
+ if hum.FloorMaterial==Enum.Material.Air then return end
+ local v=root.AssemblyLinearVelocity
+ local speed=Vector3.new(v.X,0,v.Z).Magnitude
+ state.stride+=speed*dt
+ if state.stride<2.5 then return end
+ state.stride=0
+ local m=hum.FloorMaterial
+ local key="stepTile"
+ if m==Enum.Material.Metal or m==Enum.Material.DiamondPlate or m==Enum.Material.CorrodedMetal then key="stepMetal" end
+ for _,p in state.w.puddles or {} do
+  if (Vector3.new(root.Position.X,0,root.Position.Z)-p[1]).Magnitude<p[2] then key="stepWater" break end
+ end
+ R.play(key,nil,nil,root.Position-Vector3.new(0,2.6,0))
 end
 return R

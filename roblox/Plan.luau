@@ -105,9 +105,25 @@ P.quality={
 }
 -- Lizenzierte Audiodateien aus dem Roblox Creator Store. 0 = nicht eingerichtet,
 -- dann nutzt das Spiel eingebaute Ersatzklänge. IDs bitte selbst eintragen, keine erfundenen.
+-- Eine Zahl oder eine Liste {id,id,...} für Varianten (zufällige Auswahl).
 P.sounds={
- rain=0,thunder=0,heartbeat=0,drip=0,hum=0,whisper=0,doorCreak=0,monitor=0,
- zombieMoan=0,zombieScream=0,musicCalm=0,musicFight=0,musicBoss=0,
+ rain=0,thunder=0,heartbeat=0,drip=0,hum=0,vent=0,whisper=0,doorCreak=0,monitor=0,flicker=0,board=0,stinger=0,
+ zombieMoan=0,zombieGrowl=0,zombieScream=0,runnerScream=0,crawlerGurgle=0,bossRoar=0,zombieDrag=0,
+ stepTile=0,stepMetal=0,stepWater=0,
+ musicCalm=0,musicTension=0,musicFight=0,musicBoss=0,
+}
+-- Welche eigene Datei (assets/audio/*.ogg, klang/synth.py) zu welchem Schlüssel gehört.
+-- Das Hochlade-Werkzeug trägt die erhaltenen IDs oben ein.
+P.soundFiles={
+ rain={"amb_regen"},hum={"amb_brummen"},vent={"amb_lueftung"},thunder={"donner_1","donner_2"},drip={"tropfen"},
+ heartbeat={"herzschlag"},monitor={"monitor"},doorCreak={"tuer_knarren"},flicker={"flackern"},board={"barrikade_brett"},stinger={"stinger_schreck"},
+ zombieMoan={"zombie_stoehnen_1","zombie_stoehnen_2","zombie_stoehnen_3","zombie_stoehnen_4"},
+ zombieGrowl={"zombie_knurren_1","zombie_knurren_2","zombie_knurren_3"},zombieScream={"hetzer_schrei_2"},
+ runnerScream={"hetzer_schrei_1","hetzer_schrei_2"},crawlerGurgle={"kriecher_gurgeln_1","kriecher_gurgeln_2"},bossRoar={"pfoertner_bruellen"},
+ zombieDrag={"schritt_schleifen_1","schritt_schleifen_2","schritt_schleifen_3"},
+ stepTile={"schritt_fliese_1","schritt_fliese_2","schritt_fliese_3","schritt_fliese_4"},
+ stepMetal={"schritt_metall_1","schritt_metall_2","schritt_metall_3"},stepWater={"schritt_wasser_1","schritt_wasser_2","schritt_wasser_3"},
+ musicCalm={"musik_ruhe"},musicTension={"musik_spannung"},musicFight={"musik_kampf"},musicBoss={"musik_boss"},
 }
 -- Spukereignisse: selten, zufällig, nie zweimal hintereinander gleich. Gewicht pro Art.
 P.spook={

@@ -1,0 +1,45 @@
+Klangbibliothek NACHTSCHICHT 4.0 – alle Klänge synthetisch erzeugt mit klang/synth.py
+Urheber: eigenes Projekt. Keine Fremdaufnahmen, keine Samples. Frei verwendbar im Spiel.
+
+Datei                        Gruppe     Dauer  Kanäle  Beschreibung
+amb_brummen.ogg              Ambiente    24.0s  stereo  Netzbrummen 50 Hz, Vorschaltgerät der Neonröhren, Raumton (Schleife)
+amb_lueftung.ogg             Ambiente    30.0s  stereo  Lüftungsschacht, tiefes Rumpeln, Luftrauschen (Schleife)
+amb_regen.ogg                Ambiente    30.0s  stereo  Regen am Fenster, Tropfen, Scheibe, ferner Donner (Schleife)
+donner_1.ogg                 Ambiente     9.0s  stereo  Donner: Krachen und Grollen
+donner_2.ogg                 Ambiente     9.0s  stereo  Donner: Krachen und Grollen
+tropfen.ogg                  Ambiente     2.0s  mono    Wassertropfen mit Hall
+herzschlag.ogg               Spieler      1.1s  mono    Herzschlag (lub-dub), gedämpft
+monitor.ogg                  Spuk         1.3s  mono    Piepton eines Patientenmonitors
+tuer_knarren.ogg             Spuk         3.8s  mono    Knarrende Tür (Haft-Gleit-Reibung, Holzresonanzen)
+flackern.ogg                 Spuk         1.5s  mono    Flackernde Neonröhre, elektrisches Knistern
+barrikade_brett.ogg          Foley        2.5s  mono    Brett wird aus der Barrikade gerissen
+schritt_fliese_1.ogg         Foley        1.1s  mono    Schritt: fliese
+schritt_fliese_2.ogg         Foley        1.1s  mono    Schritt: fliese
+schritt_fliese_3.ogg         Foley        1.1s  mono    Schritt: fliese
+schritt_fliese_4.ogg         Foley        1.1s  mono    Schritt: fliese
+schritt_metall_1.ogg         Foley        1.1s  mono    Schritt: metall
+schritt_metall_2.ogg         Foley        1.1s  mono    Schritt: metall
+schritt_metall_3.ogg         Foley        1.1s  mono    Schritt: metall
+schritt_wasser_1.ogg         Foley        1.1s  mono    Schritt: wasser
+schritt_wasser_2.ogg         Foley        1.1s  mono    Schritt: wasser
+schritt_wasser_3.ogg         Foley        1.1s  mono    Schritt: wasser
+schritt_schleifen_1.ogg      Foley        1.1s  mono    Schritt: schleifen
+schritt_schleifen_2.ogg      Foley        1.1s  mono    Schritt: schleifen
+schritt_schleifen_3.ogg      Foley        1.1s  mono    Schritt: schleifen
+zombie_stoehnen_1.ogg        Gegner       3.3s  mono    Zombie (Patient): Stöhnen
+zombie_stoehnen_2.ogg        Gegner       2.8s  mono    Zombie (Patient): Stöhnen
+zombie_stoehnen_3.ogg        Gegner       3.7s  mono    Zombie (Patient): Stöhnen
+zombie_stoehnen_4.ogg        Gegner       2.5s  mono    Zombie (Patient): Stöhnen
+zombie_knurren_1.ogg         Gegner       1.8s  mono    Zombie: Knurren beim Angriff
+zombie_knurren_2.ogg         Gegner       1.8s  mono    Zombie: Knurren beim Angriff
+zombie_knurren_3.ogg         Gegner       1.8s  mono    Zombie: Knurren beim Angriff
+hetzer_schrei_1.ogg          Gegner       2.3s  mono    Hetzer: Schrei
+hetzer_schrei_2.ogg          Gegner       2.3s  mono    Hetzer: Schrei
+kriecher_gurgeln_1.ogg       Gegner       3.1s  mono    Kriecher: nasses Gurgeln
+kriecher_gurgeln_2.ogg       Gegner       3.1s  mono    Kriecher: nasses Gurgeln
+pfoertner_bruellen.ogg       Gegner       4.1s  mono    Pförtner (Boss): Brüllen
+musik_ruhe.ogg               Musik       64.0s  stereo  Ruhige, dunkle Fläche (D-Moll-Cluster, Glocken), Schleife 60 s
+musik_spannung.ogg           Musik       33.3s  stereo  Spannung: Herzschlag-Puls (72 BPM), Cluster, Ticken, Schleife 40 Schläge
+musik_kampf.ogg              Musik       32.0s  stereo  Kampf: 120 BPM, Trommeln, verzerrter Bass-Riff, Schleife 16 Takte
+musik_boss.ogg               Musik       30.0s  stereo  Boss: 96 BPM, Blech, Chor (Formantsynthese), Schleife 12 Takte
+stinger_schreck.ogg          Musik        4.8s  mono    Schreck-Stinger: Tiefer Schlag, kreischender Cluster

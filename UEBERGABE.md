@@ -41,7 +41,7 @@ In Studio: `Plan`, `Regie`, `Infizierte` → ReplicatedStorage;
 ### Bauen / Testen
 - Lune 0.11.x installieren (https://github.com/lune-org/lune/releases)
 - `cd roblox && lune run map` → erzeugt die `.rbxl`
-- Tests: `lune run paths`, `joint`, `pulse`, `gui`, `boss`, `spuk`, `skin`
+- Tests: `lune run paths`, `joint`, `pulse`, `gui`, `boss`, `spuk`, `skin`, `klang`
 
 ## 3. Aktueller Auftrag (vom Nutzer)
 
@@ -109,18 +109,33 @@ Läuft mit Blender 5.x oder dem Python-Modul `bpy` 5.3 (CPU, Cycles).
   - weniger indirektes Licht und Spiegelungen;
   - kein Subsurface-Scattering.
 
-## 5. Sound (noch nicht begonnen)
+## 5. Sound (Stand: umgesetzt, im Spiel noch mit Ersatzklängen bis zum Upload)
 
-Plan:
-- **Ambience, Drones, Regen, Netzbrummen, Donner und Musik** selbst synthetisieren (z. B. Python/numpy oder REAPER). Das ist eigene Arbeit, also lizenzfrei.
-- **Stimmen** aus lizenzierten Quellen beziehen, Lizenz pro Datei notieren:
-  - Freesound: nur CC0 oder CC-BY, mit Namensnennung;
-  - Sonniss GDC Bundle;
-  - Roblox Creator Store.
-- **In Roblox:**
-  - SoundGroups Master/Musik/Ambient/Gegner/Stimmen/SFX/UI mit Reglern im Einstellungsmenü;
-  - Hall pro Raum über `SoundService.AmbientReverb` oder Reverb-Effekte je Raum-Zone;
-  - Verdeckung über Raycast zwischen Spieler und Quelle, dann Equalizer-/Lowpass-Effekt.
+**Klangbibliothek** `assets/audio/` (41 Dateien, OGG), erzeugt mit `klang/synth.py`:
+- komplett synthetisch, also eigene Arbeit ohne Fremdaufnahmen; Liste in `assets/audio/KLANGLISTE.txt`;
+- Ambiente: Brummen, Lüftung, Regen, Donner, Tropfen;
+- Foley: Schritte auf Fliese, Metall, Wasser und schleifend; Brett aus der Barrikade;
+- Spuk: Tür, Monitor, Flackern;
+- Gegnerstimmen per Formantsynthese: Stöhnen, Knurren, Hetzer-Schrei, Kriecher-Gurgeln, Pförtner-Brüllen;
+- Musik: Ruhe, Spannung, Kampf, Boss, Stinger.
+
+Hörproben: `assets/audio/hoerprobe_flur.mp3` (Szene, 60 s, mit Raumklang) und `klangauswahl.mp3`.
+
+**Im Spiel** (`roblox/Regie.luau`, Test `lune run klang`):
+- SoundGroups Master/Musik/Ambiente/Gegner/Stimmen/Effekte/Oberflaeche mit Reglern im Einstellungsmenü;
+- 3D-Quellen mit Verdeckung: Raycast zur Kamera, dann Equalizer, Höhen −26 dB;
+- Hall je Raum über `AmbientReverb`;
+- jede Figur hat eine eigene Stimme, die ihr folgt (höchstens 6 gleichzeitig);
+- Musik-Schichten nach Gefahr (Spannung → Kampf);
+- Schritte je Untergrund, mit Pfützen-Erkennung.
+
+`P.sounds` in `Plan.luau` nimmt IDs oder Listen von IDs. `P.soundFiles` ordnet jedem Schlüssel die Dateien zu. Solange keine ID eingetragen ist, laufen die eingebauten Ersatzklänge.
+
+**Noch offen:**
+- Upload der OGG-Dateien und Eintragen der IDs.
+- Echte, lizenzierte Stimmaufnahmen als Ersatz für die synthetischen Stimmen, falls gewünscht:
+  - Quellen: Freesound (nur CC0 oder CC-BY), Sonniss GDC Bundle, Roblox Creator Store;
+  - die Lizenz jeder Datei dokumentieren.
 
 ## 6. Upload nach Roblox (offen, wartet auf den Nutzer)
 

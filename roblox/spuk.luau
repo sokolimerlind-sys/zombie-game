@@ -92,6 +92,7 @@ P.sounds.rain=111 P.sounds.musicFight=222
 local ui=r.Instance.new("Folder")
 local dimmed=false
 R.start({map=d.Workspace.Klinik13,lighting=d.Lighting,ui=ui,tier="ULTRA",flash=1,nightfall=function() dimmed=true end})
+for _=1,40 do R.danger(4) end
 R.mood("fight")
 local curtain=w.curtains[1].part
 local before=curtain.CFrame
@@ -105,6 +106,7 @@ local chairBefore=pivotPart(chair).CFrame.Position
 local peak=0
 for _=1,400 do
  _G.now+=.05
+ R.danger(4) R.mood("fight")
  R.step(_G.now,.05)
  for _,l in w.storm do peak=math.max(peak,l.Brightness) end
 end

@@ -12,7 +12,7 @@ local I=require(Rep:WaitForChild("Infizierte"))
 I.pose=P.pose
 local Regie=require(Rep:WaitForChild("Regie"))
 -- Einstellungen: Grafikstufe, Kamerawackeln, Lichtblitze (0 / .5 / 1)
-local settings={tier="HIGH",shake=true,flash=1}
+local settings={tier="HIGH",shake=true,flash=1,volumes={Master=1,Musik=.8,Ambiente=1,Gegner=1,Stimmen=1,Effekte=1,Oberflaeche=.8}}
 -- Kino-Zustand: Herzschlag, Rütteln, Kopfbewegung, Vignette
 local cine={beat=0,beatAt=-10,shake=-10,phase=0,amp=0,vignette={}}
 local map=workspace:WaitForChild("Klinik13")
@@ -213,7 +213,7 @@ local function show(str,c,duration)
  task.delay(duration or 2.4,function() if msgId==n then alert.Visible=false end end)
 end
 sound=function(file,volume,speed)
- local s=new("Sound",ui,{SoundId="rbxasset://sounds/"..file,Volume=volume,PlaybackSpeed=speed})
+ local s=new("Sound",ui,{SoundId="rbxasset://sounds/"..file,Volume=volume,PlaybackSpeed=speed,SoundGroup=Regie.group("Oberflaeche")})
  s:Play() game:GetService("Debris"):AddItem(s,3)
 end
 local data,device,devkey,price,requested=nil,nil,nil,nil,nil
@@ -735,6 +735,7 @@ local lock=false
 local nightfall=-100
 -- Regie: Grafikstufe, Gewitter, Spuk, Vorhänge
 Regie.start({map=map,lighting=game:GetService("Lighting"),ui=ui,tier=settings.tier,flash=settings.flash,nightfall=function() nightfall=now() end})
+for name,v in settings.volumes do Regie.setVolume(name,v) end
 -- Roter Rand bei wenig Leben, dazu Herzschlag
 for i,v in {{0,0,1,.22,90},{0,.78,1,.22,-90},{0,0,.16,1,0},{.84,0,.16,1,180}} do
  local f=new("Frame",hud,{Position=scale(v[1],v[2]),Size=scale(v[3],v[4]),BackgroundColor3=col("8C0000"),BorderSizePixel=0,BackgroundTransparency=1,ZIndex=0})
@@ -844,26 +845,43 @@ end
 function cine.settings()
  sideTitle.Text="EINSTELLUNGEN"
  local function row(y,label,note,options,current,pick)
-  text(sideBody,label,22,y,476,22,17,white)
-  text(sideBody,note,22,y+22,476,18,12,gray)
+  text(sideBody,label,22,y,160,22,16,white)
+  text(sideBody,note,180,y+2,318,18,11,gray)
   local w=math.floor((476-(#options-1)*8)/#options)
   for i,o in options do
    local on=o[1]==current
-   local b=button(sideBody,o[2],22+(i-1)*(w+8),y+46,w,34,if on then col("1C2A28") else col("10161A"),if on then mint else gray)
+   local b=button(sideBody,o[2],22+(i-1)*(w+8),y+24,w,30,if on then col("1C2A28") else col("10161A"),if on then mint else gray)
    stroke(b,if on then mint else slate,if on then .1 else .6)
    b.Activated:Connect(function() pick(o[1]) sound("clickfast.wav",.1,1.3) openSide("settings") end)
   end
  end
  local tiers={}
  for _,q in P.quality do table.insert(tiers,{q.id,q.name}) end
- row(0,"Grafikqualität","Schatten, Lichtkegel, Staub, Blut und Tiefenschärfe. Ziel: 60 FPS.",tiers,settings.tier,function(v)
+ row(0,"Grafikqualität","Schatten, Licht, Staub, Blut, Figuren. Ziel: 60 FPS.",tiers,settings.tier,function(v)
   settings.tier=v Regie.setTier(v)
  end)
- row(96,"Kamerawackeln","Kopfbewegung beim Laufen und Rütteln bei Treffern.",{{true,"An"},{false,"Aus"}},settings.shake,function(v) settings.shake=v end)
- row(192,"Lichtblitze","Helligkeit der Gewitterblitze (für lichtempfindliche Spieler).",{{1,"100 %"},{.5,"50 %"},{0,"Aus"}},settings.flash,function(v)
+ row(62,"Kamerawackeln","Kopfbewegung beim Laufen, Rütteln bei Treffern.",{{true,"An"},{false,"Aus"}},settings.shake,function(v) settings.shake=v end)
+ row(124,"Lichtblitze","Gewitterblitze (für lichtempfindliche Spieler).",{{1,"100 %"},{.5,"50 %"},{0,"Aus"}},settings.flash,function(v)
   settings.flash=v Regie.setFlash(v)
  end)
- text(sideBody,"Die Einstellungen gelten für diese Sitzung.",22,300,476,20,13,gray)
+ -- Lautstärke je Gruppe: zwei Spalten mit − / +
+ text(sideBody,"Lautstärke",22,190,476,22,16,white)
+ for i,g in Regie.GROUPS do
+  local x,y=22+((i-1)%2)*244,216+math.floor((i-1)/2)*34
+  local v=settings.volumes[g[1]] or 1
+  text(sideBody,g[2],x,y+6,92,20,13,gray)
+  text(sideBody,math.floor(v*100+.5).." %",x+130,y+6,56,20,13,white)
+  for k,dv in {{-1,"−"},{1,"+"}} do
+   local b=button(sideBody,dv[2],x+(if k==1 then 96 else 190),y+2,30,26,col("10161A"),mint)
+   stroke(b,slate,.6)
+   b.Activated:Connect(function()
+    settings.volumes[g[1]]=math.clamp(math.floor((v+dv[1]*.1)*10+.5)/10,0,1)
+    Regie.setVolume(g[1],settings.volumes[g[1]])
+    sound("clickfast.wav",.1,1.3) openSide("settings")
+   end)
+  end
+ end
+ text(sideBody,"Die Einstellungen gelten für diese Sitzung.",22,358,476,20,12,gray)
 end
 openSide=function(mode)
  sideMode=mode
@@ -952,7 +970,7 @@ move.OnClientEvent:Connect(function(b,t)
 end)
 local lights,rain,alarms,contacts,ceiling={},{},{},{},{}
 local lastGrowl=0
-local steps=new("Sound",ui,{SoundId="rbxasset://sounds/action_footsteps_plastic.mp3",Looped=true,Volume=0,PlaybackSpeed=.76})
+local steps=new("Sound",ui,{SoundId="rbxasset://sounds/action_footsteps_plastic.mp3",Looped=true,Volume=0,PlaybackSpeed=.76,SoundGroup=Regie.group("Gegner")})
 steps:Play()
 
 local choke=0
@@ -1120,9 +1138,17 @@ Run:BindToRenderStep("Nachtschicht",Enum.RenderPriority.Camera.Value+2,function(
  end
  local activeHorde=playing() and data.phase=="fight"
  steps.Volume=if activeHorde then math.clamp((24-closest)/120,0,.15) else 0
- if activeHorde and closest<12 and t>lastGrowl then
-  lastGrowl=t+4.8+math.random()*4
-  sound("ouch.ogg",.19,.47+math.random()*.09)
+ Regie.danger(if activeHorde then closest else 100)
+ if activeHorde and t>lastGrowl then
+  -- Jede Figur hat ihre eigene Stimme, räumlich an ihr, hinter Wänden gedämpft
+  lastGrowl=t+.25
+  for _,e in enemies do
+   if not e.voiceAt then e.voiceAt=t+math.random()*6 end
+   if t>e.voiceAt and (e.pos-eye).Magnitude<48 then
+    e.voiceAt=t+5+math.random()*8
+    Regie.voice(e.kind,(e.stage or 0)>0,function() return e.pos end)
+   end
+  end
  end
 end)
 task.spawn(function()
