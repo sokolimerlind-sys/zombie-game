@@ -1,0 +1,24 @@
+NACHTSCHICHT 3.0 – DURCHBRUCH | KLINIK 13
+Roblox Studio • Luau • Projektstand aus dem Chat
+
+Ziel und Stil
+Eigenständiges deutsches Horror-Spiel in einer verlassenen Klinik, solo und im Team.
+Wichtig sind unheimliche, weniger kantige Figuren, flüssige Bewegungen, lesbare dunkle Räume und ein spürbarer Spielfortschritt. Die Wünsche für die nächste Änderung stehen in der begleitenden Nachricht.
+
+Projektstand
+Vier Räume, endlose Wellen, jeder fünfte Durchgang mit Koloss. Acht Fenster mit bis zu vier reparierbaren Brettern. Die Gegner brechen ein, klettern über den Sims und fallen mit lokaler Ragdoll-Physik. Zwei Impulsgranaten zum Start, eine nach jeder Welle bis maximal vier. Direkte Kopftreffer zählen 2,25-fach. Solo ohne Ausgaben nach Welle 1 und 2 jeweils 440 und 885 CR.
+Türen, Perks, Resonator und Zufallskiste verwenden erspielte Credits. Der Stoffbär Flick löst einen Ortswechsel und eine Rückzahlung aus. Nur die optionale Wiederbelebung ist für Robux vorgesehen. Das Produkt ist nicht eingerichtet. In Studio wird der Kauf simuliert.
+
+Dateien und Verantwortung
+1. Plan.luau – ReplicatedStorage, ModuleScript. Konfiguration, Preise, Wellen, gemeinsame Körperhaltung für Grafik und Treffer.
+2. Wege.luau – ServerScriptService, ModuleScript. Navigation und offene Schleusen.
+3. Kasse.luau – ServerScriptService, ModuleScript. Datenspeicher und Wiederbelebungen.
+4. Dienst.luau – ServerScriptService, Script. Autoritative Spiellogik und Netzwerk.
+5. Infizierte.luau – ReplicatedStorage, ModuleScript. Modelle und Animationen.
+6. Visite.luau – StarterPlayer/StarterPlayerScripts, LocalScript. HUD, Eingabe, Kamera, Darstellung und Effekte.
+7. map.luau – separater Generator für Lune 0.11.2. Erzeugt die Welt und bindet die sechs Spielskripte ein. Für dieses Paket sind die Ausgabepfade relativ zum Arbeitsordner angepasst.
+
+Weiterbearbeitung
+Die sieben Quelltexte stehen einzeln im ZIP und hintereinander in der TXT. Bei Verwendung der TXT die Abschnitte unter den jeweiligen Dateinamen als UTF-8 im selben Ordner speichern. Die Markierungen außerhalb der Quelltexte weglassen.
+Im Quellordner mit Lune den Befehl "lune run map" ausführen. Er erzeugt Nachtschicht-3-Neubau.rbxl und Nachtschicht-3-Neubau.rbxlx, vorhandene Neubauten werden überschrieben. Das mitgelieferte Original Nachtschicht-3.rbxl bleibt separat erhalten. Manuelle lokale Änderungen an anderen Kopien enthält dieser Stand nicht.
+Das ZIP enthält zusätzlich Tests. Nach dem Neubau nacheinander "lune run paths", "lune run joint", "lune run pulse", "lune run gui" und "lune run boss" ausführen. Die Tests simulieren Roblox-Dienste. Darstellung, Physik, echte Käufe und Netzwerk in Roblox Studio bzw. in einer geeigneten Testumgebung gesondert prüfen.

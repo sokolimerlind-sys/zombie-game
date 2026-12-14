@@ -1,0 +1,205 @@
+NACHTSCHICHT   /   KLINIK 13
+Roblox Studio   •   Version 3.0   •   Durchbruch   •   Solo und Koop
+
+DIE ERSTE SCHICHT
+
+1. Nur für die ZIP-Datei im Windows-Explorer „Alle extrahieren“ wählen.
+2. Nachtschicht-3.rbxl mit Roblox Studio öffnen. Wenn Windows Dateiendungen
+   ausblendet, heißt die Datei „Nachtschicht-3“ und hat den Typ „Roblox Place“.
+3. Mit F5 oder Play starten und „Schicht beginnen“ auswählen.
+4. Zum Beenden des Tests in Studio auf Stopp klicken. Änderungen am Projekt
+   anschließend im Bearbeitungsmodus vornehmen.
+
+DEIN ERSTER TEST
+
+Die Startwaffe ist die Pistole 13. Die Taschenlampe ist an. In der Notaufnahme
+steht rechts vom Empfang eine dunkle Holzkiste mit goldener Fuge. Eine goldene
+Raute markiert die aktuelle Position auf dem Radar. Achte beim Beginn einer
+Kolosswelle auf den Stromausfall. Die Notbeleuchtung bleibt aktiv.
+
+DURCHBRUCH
+
+Vor dir liegen zwei rot eingerahmte Isolationsfenster. Geh dicht an ein
+Fenster und halte E für je ein Brett. Zu Beginn sind zwei der vier Bretter
+montiert. Holz kostet nichts. In jedem freigeschalteten Raum gibt es zwei
+dieser Einstiege. Die Fenster mit intakter Glasscheibe bleiben geschlossen.
+
+Ein Infizierter nähert sich von hinten, reißt die Bretter einzeln ab und
+klettert über den Sims. Während er dort ist, kannst du durch die Bretter
+hindurch Treffer erzielen. Sobald der Einstieg wieder frei ist, lässt er
+sich erneut sichern. Noch vorhandene Bretter bleiben zwischen Wellen stehen.
+Beim Neustart gehen alle acht Fenster auf zwei Bretter zurück.
+
+Die Schadenszahl steht oberhalb des Fadenkreuzes. Direkte Kopftreffer sind
+golden und verursachen den 2,25-fachen Schaden. Mit der Pistole 13 auf
+Stufe 0 sind das 90 statt 40 Punkte. Der Bonus gilt nur für den direkten
+Treffer. Ketten- und Flächeneffekte erhalten keinen Multiplikator.
+
+Du startest mit zwei fiktiven Impulsgranaten. Drücke G in einer laufenden
+Welle. Der blaue Impuls trifft Infizierte in der Umgebung und schadet dem
+Team nicht. Der Vorrat steht rechts unten. Pro abgeschlossener Welle erhältst
+du eine Granate zurück, bis maximal vier. Wiederbeleben füllt sie nicht auf.
+
+PC
+  WASD                 Gehen
+  Umschalt halten      Sprinten
+  C oder linke Strg    Im Sprint nach vorne hechten
+  F                    Taschenlampe umschalten
+  G                    Impulsgranate
+  E halten             Brett anbringen, Kiste, Automat oder Schleuse nutzen
+  Linke Maustaste      Feuern, für Dauerfeuer gedrückt halten
+  Q oder 1 bis 7       Zwischen freigeschalteten Waffen wechseln
+
+Der Hechtsprung benötigt Anlauf, Bodenkontakt und Platz. Er hat 3,2 Sekunden
+Abklingzeit und gibt keine Unverwundbarkeit. Die Anzeige blickt beim Sprung
+tiefer, die Figur legt sich kurz nach vorn. Die Waffen haben weiter das
+Hitze-System. Nach einer kurzen Pause kühlen sie automatisch ab.
+
+Auf dem Handy ist „Impuls“ die Granatentaste. Auf dem Gamepad ist es LB/L1.
+Tippe zur Interaktion auf die Hinweise an den Objekten. Auf dem Gamepad
+startet A. Linken Stick drücken schaltet Sprint um, B löst den Sprung aus,
+Steuerkreuz hoch schaltet die Lampe, X benutzt Objekte, RT feuert und Y
+wechselt die Waffe. Nach einer Niederlage aktiviert Y die angezeigte
+Wiederbelebungsoption.
+
+FUNDSACHE 13
+
+Ein Zug kostet 750 erspielte Credits. Die ganze Gruppe teilt eine Kiste.
+Die gezogene Waffe landet sofort in deiner Ausrüstung. Wenn du sie bereits
+besitzt, bekommst du 375 CR zurück. Der Stoffbär Flick erstattet alle 750 CR.
+Er nimmt die Kiste mit an einen der übrigen, bereits erreichbaren Standorte.
+Es gibt zwei Plätze in der Notaufnahme und je einen in den anderen Bereichen.
+Neue Schichten beginnen wieder rechts vom Empfang.
+
+  18 %   Stromkarabiner  /  Ketteneffekt
+  18 %   Nova-Flinte     /  Flächeneffekt
+  20 %   MP Nebel        /  Hohe Impulsrate
+  15 %   Gewehr Rabe     /  Vielseitig
+  11 %   Wächter         /  Starke Einzeltreffer
+   6 %   Nachtruf        /  Kurze Energiewelle
+  12 %   Flick           /  Bär, Ortswechsel und voller Einsatz zurück
+
+Alle Modelle wurden für dieses Spiel erfunden. Die Kiste nutzt nur erspielte
+Credits. Sie hat keine Verbindung zum kostenpflichtigen Wiederbelebungsprodukt.
+
+DER GRUNDRISS
+
+     DIAGNOSTIK   ─── 1.200 CR ───  OP 03
+         │                            │
+       850 CR                      1.200 CR
+         │                            │
+     NOTAUFNAHME  ───   600 CR ───  STATION B
+
+Start mit 100 Credits in der Notaufnahme. Geöffnete Schleusen gelten für
+das Team und bleiben bis zum Neustart offen. In zugänglichen Räumen
+kommen weitere Infizierte aus den Isolationsfenstern. Das Radar zeigt ihre
+Richtung. Rot steht für Patienten, Gelb für Läufer und Violett für Kolosse.
+
+Ein praktischer erster Weg führt über Station B in den OP. Solo hast du
+nach der ersten Welle 440 CR und nach der zweiten 885 CR, wenn du noch
+nichts ausgegeben hast. Das reicht für eine Tür oder einen Kistenzug.
+Für Vitalplus fehlen dann noch 15 CR. Nach fünf Sekunden ohne Treffer beginnt die Heilung.
+
+NOTAUFNAHME
+  Pistole 13      Startwaffe      Direkt ab Spielbeginn
+  Vitalplus           900 CR      Erhöht die maximalen LP von 100 auf 180
+
+STATION B
+  Nova-Flinte       1.450 CR      Flächenimpuls bei einem Treffer
+  Adrenalin           800 CR      Erhöht das Lauftempo von 17 auf 23
+  Sturmzelle        1.100 CR      Verkürzt das Intervall zwischen Impulsen
+
+DIAGNOSTIK
+  Stromkarabiner    1.250 CR      Springt auf bis zu zwei weitere Ziele über
+  Kryokern            950 CR      Verdoppelt die Kühlgeschwindigkeit
+
+OP 03
+  Transfusion       1.650 CR      Heilt 12 LP pro Abschuss
+  Resonator    ab   1.600 CR      Verstärkt alle eigenen Waffen, auch später
+                                  gekaufte. Jede Stufe erhöht den nächsten
+                                  Preis um 850 CR. Es gibt keine feste Grenze.
+
+WELLEN UND BELOHNUNGEN
+
+Solo beginnt Welle 1 mit acht Patienten und je 58 LP. Pro Welle kommen
+mindestens drei Gegner dazu. Ihre LP steigen zunächst langsam, später
+stärker. Es gibt keine fest eingebaute letzte Welle. Maximal 40 Gegner sind
+gleichzeitig aktiv. Die restlichen Gegner einer Welle rücken nach.
+
+Patienten bringen 35 CR, Läufer ab Welle 3 bringen 45 CR und Kolosse
+180 CR. Jeder fünfte Durchgang beginnt mit einem Koloss. Nach normalen
+Wellen erhalten alle 60 CR. Nach jeder fünften Welle sind es stattdessen
+250 CR und eine kostenlose Resonanzstufe. Danach bleiben 11 Sekunden
+zum Einkaufen. Das Team startet geheilt in die nächste Welle.
+
+Abgeschlossene Wellen schalten Titel und Leuchtmarkierungen am Waffenmodul frei.
+    5   Nachtdienst   •   Eisblau
+   10   Oberarzt      •   Violett
+   15   Chefarzt      •   Gold
+   25   Legende       •   Koralle
+
+In der veröffentlichten Version speichert das Spiel den besten Wellenstand
+für die Titel und die ungenutzten Wiederbelebungen über Roblox DataStore.
+Credits, geöffnete Türen, Waffen, Perks und Resonanz gelten pro Schicht.
+
+WIEDEREINSTIEG
+
+Überlebt ein Teammitglied die Welle, kehren Ausgeschiedene kostenlos und
+mit ihrer Ausrüstung zurück. Sind alle gefallen, ist ein kompletter Neustart
+jederzeit gratis. Ein Impuls holt dich in die laufende Welle zurück, inklusive
+Ausrüstung, vollen Lebenspunkten und sieben Sekunden Schutz. Die Zombies
+und ihr verbleibendes Leben bleiben erhalten.
+
+Im Studio kannst du den Ablauf kostenlos testen. Nach einer Niederlage
+„Impuls testen“ und danach „Wiederbeleben“ auswählen. Es gibt im Studio
+keine echten Käufe und keinen dauerhaften Speicherzugriff.
+
+OPTIONALER ROBUX-SHOP
+
+1. Das Projekt als NEUES Erlebnis auf dem eigenen Konto veröffentlichen.
+   File → Publish to Roblox As … wählen. Keine vorhandene Welt überschreiben.
+2. Unter https://create.roblox.com/dashboard/creations das neue Erlebnis
+   öffnen. Monetization → Developer Products → Create developer product.
+3. Genau ein Entwicklerprodukt mit diesem Namen anlegen und speichern.
+
+   Klinik 13 - Wiederbelebung
+
+   Bild     Wiederbelebung.png
+   Preis    15 Robux als Vorschlag. Du entscheidest im Dashboard.
+   Text     Ein Impuls für eine sofortige Wiederbelebung mit Ausrüstung
+            und sieben Sekunden Schutz. Nach dem Kauf einmal einlösen.
+
+4. In einem neuen Server des veröffentlichten Spiels sucht der Server nach
+   diesem Namen. Alternativ in ReplicatedStorage → Plan unter P.product die
+   Zahl 0 durch die Entwicklerprodukt-ID ersetzen und neu veröffentlichen.
+   Produkt-ID und Zuordnung für spätere Belege beibehalten.
+5. Roblox zeigt die Kaufbestätigung. Erst „Wiederbeleben“ löst das Guthaben
+   ein. Ein offener oder abgebrochener Kauf allein löst keine Wiederbelebung
+   aus. Ohne eingerichtetes Produkt bleibt das Spiel kostenlos nutzbar. Es
+   gibt keine Robux-Angebote für Schleusen, Waffen oder Perks.
+
+TESTS UND ANPASSUNGEN
+
+Die Datei enthält die Welt und alle Skripte. Keine Plugins erforderlich.
+In ReplicatedStorage → Plan liegen Preise, Geräte und Wellenwerte.
+ServerScriptService → Dienst enthält die Spielregeln, Wege die Laufwege,
+Kasse den Speicher. StarterPlayer → StarterPlayerScripts → Visite steuert
+die Oberfläche. Infizierte in ReplicatedStorage erzeugt die Figuren.
+
+Zum Feintuning in Studio erst solo starten, dann unter Test → Server &
+Clients mit zwei Spielern die gemeinsame Türfreigabe und den Wiedereinstieg
+prüfen. Die Version wurde in Luau mit simulierten Roblox-Diensten getestet.
+Roblox Studio, Mobilgeräte und echte Käufe konnten hier nicht live getestet
+werden. Die Bilder sind Blender-Renderings der exportierten Geometrie mit
+eigener Beleuchtung und können von der Spielansicht abweichen.
+
+Die Infizierten haben abgerundete Körperformen, bewegliche Kiefer und eigene
+Bewegungen für die Barrikaden und das Übersteigen der Fenster. Die Körper fallen beim Ausscheiden
+mit zehn beweglichen Körpersegmenten über neun Gelenke. Die Simulation läuft
+auf jedem Gerät lokal. Nach wenigen Sekunden werden die Körper ausgeblendet.
+Beleuchtung, Animationen und Physik hängen vom Gerät und der Grafikstufe ab.
+Die Version 3 kann lokale Änderungen an einer früher heruntergeladenen Datei
+nicht übernehmen. Die alte Projektdatei bleibt bei dir separat erhalten.
+
+Vor öffentlicher Freigabe den Roblox-Fragebogen zu den Inhalten des eigenen
+Erlebnisses ausfüllen. Die Figuren sind stilisiert und kommen ohne Gore aus.

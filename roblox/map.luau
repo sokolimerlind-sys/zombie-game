@@ -1,0 +1,478 @@
+local rb=require("@lune/roblox")
+local fs=require("@lune/fs")
+local P=require("./Plan")
+local V,C,E,col=rb.Vector3.new,rb.CFrame,rb.Enum,rb.Color3.fromHex
+local V2=rb.Vector2.new
+local function new(kind,p,name,props)
+ local o=rb.Instance.new(kind)
+ o.Name=name
+ for k,v in props or {} do o[k]=v end
+ o.Parent=p
+ return o
+end
+local function group(p,name) return new("Model",p,name) end
+math.randomseed(1303)
+local rng=math.random
+local d=rb.Instance.new("DataModel")
+local w=d:GetService("Workspace")
+w.StreamingEnabled=false
+local l=d:GetService("Lighting")
+l.GlobalShadows=true
+l.Brightness=.92
+l.ExposureCompensation=-.12
+l.Ambient=col("191E29")
+l.OutdoorAmbient=col("2B3545")
+l.FogColor=col("13202B")
+l.FogStart=14
+l.FogEnd=106
+l.ClockTime=1.3
+l.EnvironmentDiffuseScale=.23
+l.EnvironmentSpecularScale=.35
+new("BloomEffect",l,"Nachglühen",{Intensity=.26,Size=28,Threshold=1.25})
+new("ColorCorrectionEffect",l,"Film",{Contrast=.135,Saturation=-.27,TintColor=col("E6F4FF")})
+local map=group(w,"Klinik13")
+local rooms=group(map,"Stationen")
+local gates=group(map,"Schleusen")
+local machines=group(map,"Automaten")
+local city=group(map,"Nacht")
+local vents=group(map,"Zugaenge")
+local function at(x,y,z,a) return C.new(x,y,z)*C.Angles(0,math.rad(a or 0),0) end
+local function box(p,n,cf,x,y,z,h,m,solid,shape)
+ local o=new("Part",p,n,{CFrame=cf,Size=V(x,y,z),Anchored=true,Color=col(h),Material=E.Material[m or "SmoothPlastic"],Shape=E.PartType[shape or "Block"],CanTouch=false,CanCollide=solid==true,CanQuery=solid==true,TopSurface=E.SurfaceType.Smooth,BottomSurface=E.SurfaceType.Smooth,CastShadow=m~="Neon"})
+ if solid and cf.Position.Y>0 and cf.Position.Y-y/2<5.7 then o:SetAttribute("Block",true) end
+ return o
+end
+local function rod(p,n,cf,r,h,c,m)
+ return box(p,n,cf*C.Angles(0,0,math.pi/2),h,r*2,r*2,c,m,false,"Cylinder")
+end
+local function lamp(p,h,b,r,spot)
+ local o=new(spot and "SurfaceLight" or "PointLight",p,"Licht",{Range=r,Brightness=b,Color=col(h),Shadows=false})
+ if spot then o.Face=E.NormalId.Bottom o.Angle=135 end
+ return o
+end
+local white,ink,steel,teal,pale,red,yellow,black="D5E4E4","192330","667A87","6BB4A4","A5D1CF","FF331E","FFC161","0D131C"
+local function sign(p,cf,width,height,str,c,bg)
+ local b=box(p,"Schild",cf,width,height,.16,bg or ink,"Metal")
+ local gui=new("SurfaceGui",b,"Schrift",{Face=E.NormalId.Back,CanvasSize=V2(width*65,height*65),LightInfluence=.07,AlwaysOnTop=false})
+ local t=new("TextLabel",gui,"Text",{Text=str,FontFace=rb.Font.fromEnum(E.Font.GothamBold),TextColor3=col(c or white),TextScaled=true,BackgroundTransparency=1,Size=rb.UDim2.fromScale(.92,.8),Position=rb.UDim2.fromScale(.04,.1)})
+ return b
+end
+local function cross(p,cf,s,c)
+ box(p,"Plus",cf,s,s*.33,.09,c,"Neon")
+ box(p,"Plus",cf,s*.33,s,.1,c,"Neon")
+end
+local function pulse(p,cf,h,k)
+ local pts={{-2,0},{-1,0},{-.7,.35},{-.45,-.5},{0,1},{.36,-.76},{.68,0},{2,0}}
+ for i=2,#pts do
+  local a,b=pts[i-1],pts[i]
+  local x,y=(b[1]-a[1])*k,(b[2]-a[2])*k
+  box(p,"EKG",cf*C.new((a[1]+b[1])*k*.5,(a[2]+b[2])*k*.5,0)*C.Angles(0,0,math.atan2(y,x)),math.sqrt(x*x+y*y)+.03,.095*k,.06,h,"Neon")
+ end
+end
+local function wall(p,cf,len,h)
+ box(p,"Beton",cf*C.new(0,8.5,0),len,17,1,"6B7776","Concrete",true)
+ for _,s in {-1,1} do
+  box(p,"Sockel",cf*C.new(0,2.4,.51*s),len,4.8,.08,"23363A","Metal")
+  box(p,"Fussleiste",cf*C.new(0,.35,.58*s),len,.7,.14,ink,"Metal")
+  box(p,"Handlauf",cf*C.new(0,3.2,.69*s),len,.35,.32,steel,"Metal")
+  box(p,"Leitband",cf*C.new(0,4.8,.57*s),len,.24,.14,h)
+  box(p,"Kabelkanal",cf*C.new(0,14.4,.84*s),len,.65,.6,ink,"Metal")
+  for i=-math.floor(len/10),math.floor(len/10) do
+   box(p,"Fuge",cf*C.new(i*4.8,9.6,.51*s),.055,9.3,.04,"657278","Metal")
+  end
+ end
+end
+local function window(p,cf)
+ for _,s in {-1,1} do wall(p,cf*C.new(s*21,0,0),18,"639598") end
+ box(p,"Brüstung",cf*C.new(0,1.9,0),24,3.8,1,ink,"Metal",true)
+ box(p,"Sturz",cf*C.new(0,15,0),24,4,1,"61717D","Concrete",true)
+ local glass=box(p,"Nachtglas",cf*C.new(0,8.4,0),24,9.2,.35,"39618A","Glass",true)
+ glass.Transparency=.65
+ for i=-3,3 do box(p,"Rahmen",cf*C.new(i*4,8.4,.28),.25,9.2,.62,ink,"Metal") end
+ for _,j in {3.8,10.8,13} do box(p,"Rahmen",cf*C.new(0,j,.33),24,.27,.68,ink,"Metal") end
+ for i=1,40 do
+  local drop=box(p,"Regen",cf*C.new(rng(-117,117)*.1,rng(43,125)*.1,-.38)*C.Angles(0,0,-.1),.027,rng(3,14)/10,.04,"8BD1FA","Neon")
+  drop.Transparency=.7
+ end
+ local glow=box(p,"Fensterlicht",cf*C.new(0,12.7,.58),23,.08,.08,"66BAFF","Neon")
+ lamp(glow,"5CA8FF",.76,17)
+end
+local function outside(p,cf,id)
+ -- Two recessed isolation bays. The sill and jambs remain solid after a breach.
+ wall(p,cf,26,"779BA4")
+ for _,s in {-1,1} do
+  wall(p,cf*C.new(s*25.5,0,0),9,"779BA4")
+  local f=cf*C.new(s*17,0,0)
+  local tag=tostring(id)..(s<0 and "A" or "B")
+  local frame=group(p,"Isolation "..tag)
+  box(frame,"Sturz",f*C.new(0,13,0),8,8,1,"657574","Concrete",true)
+  box(frame,"Brüstung",f*C.new(0,1.05,0),8,2.1,1.22,"263238","Concrete",true)
+  box(frame,"Sims",f*C.new(0,2.14,0),8.65,.18,1.85,"9BA19A","Metal",true)
+  box(frame,"Schacht",f*C.new(0,4.7,-8),9,10,.5,"111A21","Metal",true)
+  box(frame,"Boden",f*C.new(0,-.2,-4),8,.4,8,ink,"DiamondPlate",true)
+  box(frame,"Decke",f*C.new(0,9.3,-4),8,.6,8,ink,"Metal")
+  for _,j in {-1,1} do
+   box(frame,"Schachtwand",f*C.new(4.21*j,4.5,-4),.45,9,8,"293339","Concrete",true)
+   box(frame,"Zarge",f*C.new(3.82*j,5.55,.18),.41,7.05,1.4,ink,"DiamondPlate",true)
+   box(frame,"Sperrlicht",f*C.new(3.8*j,5.7,.91),.082,6.1,.07,red,"Neon")
+   for k=1,3 do
+    box(frame,"Rohr",f*C.new(j*(1.9+k*.41),4.4,-7.2),.34,9,.34,steel,"Metal")
+   end
+  end
+  local back=box(frame,"Nachtlicht",f*C.new(0,7.8,-6.9),4,.12,.19,"86D6FB","Neon")
+  lamp(back,"66C3FF",2.4,10)
+  local glow=box(frame,"Alarm",f*C.new(0,9.15,.62),8,.15,.23,red,"Neon")
+  lamp(glow,red,1.35,12)
+  sign(frame,f*C.new(0,10.45,.68),8,1.6,"ISOLATION   /   "..tag,"FFD4BC")
+  for n=-5,5 do box(frame,"Warnband",f*C.new(n*.65,1.67,.66)*C.Angles(0,0,.54),.31,.59,.056,"DE8B35","Metal") end
+  local v=box(vents,tag,f*C.new(0,1,.95),1,.25,.25,red)
+  v.Transparency=1 v:SetAttribute("Room",id)
+  for n=1,4 do
+   local r=f*C.new(0,2.55+n*1.05,1.03+n*.045)*C.Angles(0,0,({.074,-.134,.05,-.083})[n]*s)
+   local plank=box(v,"Brett"..n,r,8.48,.77,.24,({"825436","B18256","694933","A97448"})[n],"Wood")
+   for _,j in {-1,1} do
+    for _,h in {-.19,.19} do box(plank,"Nagel",r*C.new(3.79*j,h,.138),.085,.085,.043,steel,"Metal") end
+    box(plank,"Kerbe",r*C.new(2.72*j,.19*j,.126)*C.Angles(0,0,.04*j),2.52,.04,.027,"44291B","Wood")
+   end
+   if n>2 then plank.Transparency=1 for _,o in plank:GetChildren() do o.Transparency=1 end end
+  end
+ end
+end
+local function screen(p,cf)
+ box(p,"Monitor",cf,3.2,2,.34,black,"Metal")
+ box(p,"Display",cf*C.new(0,0,.18),2.96,1.74,.06,"0B2731")
+ pulse(p,cf*C.new(0,.12,.23),teal,.6)
+ for i=0,3 do box(p,"Status",cf*C.new(i*.54-.85,-.63,.24),.4,.08,.03,if i==3 then yellow else teal,"Neon") end
+end
+local function bed(p,f)
+ box(p,"Gestell",f*C.new(0,1.22,0),4.6,2.44,8.2,steel,"Metal",true)
+ box(p,"Matratze",f*C.new(0,2.7,0),4.55,.65,8.2,white,"Fabric")
+ box(p,"Kissen",f*C.new(0,3.23,-2.84)*C.Angles(.1,0,0),3.7,.5,1.7,"B7CED2","Fabric")
+ box(p,"Decke",f*C.new(0,3.13,1.5),4.61,.3,5.1,"357685","Fabric")
+ for _,s in {-1,1} do
+  for _,j in {-1,1} do
+   box(p,"Rolle",f*C.new(s*2.35,.49,j*3),.45,1,1,ink,"Rubber",false,"Cylinder")
+   box(p,"Stange",f*C.new(s*2.37,2.5,j*2.1),.12,2.3,.14,white,"Metal")
+  end
+  box(p,"Reling",f*C.new(s*2.36,3.6,0),.15,.18,4.4,steel,"Metal")
+ end
+ rod(p,"Infusion",f*C.new(-2.66,3.75,-3),.08,7.5,steel,"Metal")
+ box(p,"Haken",f*C.new(-2.66,7.45,-3),1.6,.1,.13,steel,"Metal")
+ box(p,"Beutel",f*C.new(-2.1,6.6,-3),.68,1.3,.33,"8CEEDB","Glass").Transparency=.35
+ screen(p,f*C.new(0,5.9,-4.2))
+end
+local function seats(p,f)
+ box(p,"Bank",f*C.new(0,1,0),12,2,3.6,ink,"Metal",true)
+ for i=-1,1 do
+  box(p,"Sitz",f*C.new(3.96*i,2,0),3.7,.56,3.7,"406C85","Fabric")
+  box(p,"Lehne",f*C.new(3.96*i,3.42,-1.7)*C.Angles(-.12,0,0),3.7,3.6,.55,"3A6678","Fabric")
+ end
+ for _,s in {-1,1} do box(p,"Armlehne",f*C.new(5.83*s,2.75,0),.24,.23,3.7,steel,"Metal") end
+end
+local function desk(p,f)
+ box(p,"Empfang",f*C.new(0,1.85,0),18,3.7,6,ink,"Metal",true)
+ box(p,"Tresen",f*C.new(0,3.82,0),18.6,.35,6.55,white,"Marble")
+ for i=-8,8 do box(p,"Lamelle",f*C.new(i,.0+1.85,3.05),.75,3.22,.13,"415362","Wood") end
+ box(p,"Leiste",f*C.new(0,3.54,3.14),18,.14,.12,teal,"Neon")
+ cross(p,f*C.new(-6.6,1.95,3.25),2.2,teal)
+ sign(p,f*C.new(1.38,1.88,3.29),11.5,2,"ANMELDUNG",white)
+ for _,s in {-1,1} do
+  box(p,"Fuss",f*C.new(5*s,4.7,0),.4,1.5,.4,ink,"Metal")
+  screen(p,f*C.new(5*s,5.8,0))
+ end
+end
+local function cabinet(p,f)
+ box(p,"Schrank",f*C.new(0,4,0),7,8,2.6,"526876","Metal",true)
+ for _,s in {-1,1} do
+  box(p,"Tür",f*C.new(1.68*s,4,1.32),3.2,7.6,.13,"88999E","Metal")
+  box(p,"Griff",f*C.new(.48*s,4,1.54),.18,1.36,.3,ink,"Metal")
+  for i=1,4 do box(p,"Lüftung",f*C.new(1.7*s,6+i*.28,1.45),2,.09,.08,ink,"Metal") end
+ end
+end
+local function circ(p,f,r,t,c,m,n)
+ for i=0,n-1 do
+  box(p,"Ring",f*C.Angles(0,0,i*2*math.pi/n)*C.new(0,r,0),2*(r+t*.28)*math.tan(math.pi/n),t,t,c,m)
+ end
+end
+for i,room in P.rooms do
+ local p=group(rooms,room.name)
+ local f=at(room.x,0,room.z)
+ local c=room.color
+ box(p,"Boden",f*C.new(0,-.52,0),60,1,60,ink,"Concrete",true)
+ box(p,"Decke",f*C.new(0,17.35,0),60,.7,60,ink,"Concrete",true)
+ for a=-4,5 do
+  for b=-4,5 do
+   local tile=box(p,"Fliese",f*C.new(a*6-3,-.05,b*6-3),5.96,.1,5.96,({"374348","424E51","354346","3B474A"})[rng(4)],"Marble")
+   tile.Reflectance=.055
+  end
+ end
+ for j=-2,2 do
+  box(p,"Träger",f*C.new(12*j,16.75,0),.55,.65,60,steel,"Metal")
+  box(p,"Profil",f*C.new(0,16.56,12*j),60,.47,.47,steel,"Metal")
+ end
+ for _,s in {-1,1} do
+  for _,j in {-1,1} do
+   local x=s*25
+   box(p,"Rohr",f*C.new(x+j*.57,15.46,0)*C.Angles(0,math.pi/2,0),59,.74,.74,if j==1 then "904934" else steel,"Metal",false,"Cylinder")
+   box(p,"Spange",f*C.new(x,15.25,17*j),2.7,.32,.5,ink,"Metal")
+  end
+ end
+ for a=-1,1 do
+  for b=-1,1 do
+   local q=f*C.new(a*18,16,b*18)
+   box(p,"Lampe",q,8,.6,3,ink,"Metal")
+   for j=-1,1 do
+    local power=if a==1 and b==1 then .62 elseif a==0 and b==0 then 1.15 elseif (a+b+i)%3==0 then 0 else .54
+    local h=if a==1 and b==1 then red elseif power==0 then "2F3A40" elseif a==0 and b==0 then pale else "708F9D"
+    local strip=box(p,if a==1 and b==1 then "Flackerlicht" else "Lichtband",q*C.new(0,-.36,j*.85),7.6,.15,.53,h,if power==0 then "Metal" else "Neon")
+    if j==0 and power>0 then local light=lamp(strip,h,power,26,true) light.Shadows=a==0 and b==0 end
+   end
+  end
+ end
+ for _,s in {-1,1} do
+  for _,j in {-1,1} do
+   local q=f*C.new(s*21,0,j*20)
+   box(p,"Pfeiler",q*C.new(0,8.5,0),2.8,17,2.8,"768489","Concrete",true)
+   box(p,"Schutz",q*C.new(0,2.1,0),3,4.2,3,ink,"Metal")
+   box(p,"Orientierung",q*C.new(0,6,0),2.91,2.4,2.91,c)
+   box(p,"Lichtkante",q*C.new(0,7.35,0),3,.14,3,c,"Neon")
+   sign(p,q*at(0,6,-1.47*j,if j>0 then 180 else 0),2.5,2,"0"..i,ink,c)
+  end
+ end
+ for n=1,38 do
+  local q=f*at(rng(-26,26),.03,rng(-26,26),rng(180))
+  box(p,"Papier",q,1.3,.03,1.75,if n%4==0 then "AC956E" else "B1B6AF")
+  if n%2==0 then box(p,"Vermerk",q*C.new(0,.026,-.49),.9,.012,.14,"435770") end
+ end
+ for n=1,14 do
+  local q=f*at(rng(-26,26),.006,rng(-26,26))
+  local o=rod(p,"Pfütze",q,rng(4,22)/10,.025,"162D3A","Glass")
+  o.Transparency=.46 o.Reflectance=.24
+ end
+ if i==1 then
+  window(p,f*at(-30,0,0,90))
+  outside(p,f*at(0,0,30,180),i)
+  desk(p,f*at(-3,0,-10))
+  seats(p,f*at(-16,0,7,90))
+  seats(p,f*at(17,0,9,-90))
+  cabinet(p,f*at(26.9,0,-16,-90))
+  local q=f*C.new(-3,11.38,-10)
+  sign(p,q,19,3.35,"NOTAUFNAHME",teal)
+  cross(p,q*C.new(-11.48,0,0),3,teal)
+  for _,s in {-1,1} do box(p,"Aufhängung",q*C.new(8*s,3,0),.11,6,.11,steel,"Metal") end
+  for j=-1,1 do box(p,"Leitlinie",f*C.new(12.5,.04,7*j),22,.035,.23,c) end
+ elseif i==2 then
+  window(p,f*at(0,0,30,180))
+  outside(p,f*at(30,0,0,-90),i)
+  for _,s in {-1,1} do
+   bed(p,f*at(-12*s,0,-16))
+   bed(p,f*at(-10*s,0,12,180))
+   local q=f*at(17*s,0,-14,90)
+   box(p,"Schiene",q*C.new(0,14,0),14,.18,.18,steel,"Metal")
+   for j=-4,4 do box(p,"Vorhang",q*C.new(j*.87,8,j%2*.23),.96,10,.21,"408D8F","Fabric").Transparency=.19 end
+   box(p,"Vorhangwand",q*C.new(0,4,0),8,8,.35,"469596","Fabric",true).Transparency=.99
+  end
+ elseif i==3 then
+  window(p,f*at(0,0,-30))
+  outside(p,f*at(30,0,0,-90),i)
+  bed(p,f*at(0,0,0))
+  for _,s in {-1,1} do
+   local q=f*at(4*s,0,0)
+   rod(p,"OP-Arm",q*C.new(0,13.6,0),.17,6.8,white,"Metal")
+   rod(p,"OP-Leuchte",q*C.new(0,10.43,0),2.7,.64,white,"Metal")
+   for j=0,5 do
+    local a=j*math.pi/3
+    rod(p,"Linse",q*C.new(math.sin(a)*1.58,10,math.cos(a)*1.58),.64,.24,pale,"Neon")
+   end
+   cabinet(p,f*at(-26,0,s*14,90))
+   screen(p,f*at(12*s,5,-12))
+   box(p,"EKG-Wagen",f*at(12*s,1.95,-12),3.7,3.9,3,steel,"Metal",true)
+  end
+  circ(p,f*C.new(0,.08,0)*C.Angles(math.pi/2,0,0),9,.12,c,"Neon",48)
+ else
+  window(p,f*at(-30,0,0,90))
+  outside(p,f*at(0,0,-30),i)
+  local q=f*at(-6,0,-4)
+  box(p,"Tomograph",q*C.new(0,3.5,0),15,7,6,white,"Metal",true)
+  rod(p,"Öffnung",q*C.new(0,5,3.06)*C.Angles(math.pi/2,0,0),4.6,.18,black,"Metal")
+  for j=0,6 do circ(p,q*C.new(0,5,3),4.3+j*.47,.52,if j==1 then c else white,if j==1 then "Neon" else "Metal",32) end
+  bed(p,f*at(-6,0,4))
+  cabinet(p,f*at(17,0,27,180))
+  desk(p,f*at(16,0,0,-90))
+ end
+end
+for i,door in P.doors do
+ local f=at(door.x,0,door.z,door.yaw)
+ local arch=group(rooms,"Korridor "..i)
+ for _,s in {-1,1} do
+  wall(arch,f*C.new(18*s,0,0),24,"76AEB4")
+  box(arch,"Zarge",f*C.new(6*s,5.55,0),1,11.1,2.3,ink,"Metal",true)
+  box(arch,"Licht",f*C.new(5.58*s,5.6,0),.26,10,2.4,pale,"Neon")
+  local q=f*at(0,12.85,1.1*s,if s==1 then 0 else 180)
+  local dest=P.rooms[if s==1 then (if door.yaw==0 then door.b else door.b) else door.a]
+  sign(arch,q,14,2.6,dest.name,dest.color)
+  for a=-1,1,2 do box(arch,"Bodenmarkierung",f*C.new(4*a,.048,s*8),.24,.04,12,dest.color) end
+ end
+ box(arch,"Sturz",f*C.new(0,14,0),12,6,1.85,"677985","Concrete",true)
+ local g=group(gates,tostring(i))
+ local doorPart=box(g,"Tor",f*C.new(0,5.5,0),11,11,.88,"273742","Metal",true)
+ doorPart:SetAttribute("Gate",i)
+ for _,s in {-1,1} do
+  for _,j in {-1,1} do
+   local q=f*at(2.74*j,5.45,.49*s,if s>0 then 0 else 180)
+   box(g,"Flügel",q,5.28,10.7,.12,"576B73","Metal")
+   box(g,"Sichtfeld",q*C.new(0,1.56,.1),3.88,2.2,.15,black,"Glass")
+   box(g,"Sperrlicht",q*C.new(0,4.68,.17),4.8,.22,.21,red,"Neon")
+   for k=-2,2 do box(g,"Warnung",q*C.new(k*.9,-3.3,.12)*C.Angles(0,0,.4),.45,.86,.04,yellow) end
+  end
+  sign(g,f*at(0,4,.72*s,if s>0 then 0 else 180),7.5,1.6,"ZUTRITT   /   "..door.price.." CR",yellow)
+ end
+end
+for _,m in P.machines do
+ local p=group(machines,m.id)
+ local f=at(m.x,0,m.z,m.yaw)
+ local c=m.color
+ local forge=m.id=="forge"
+ local width=if forge then 10 else 5
+ local o=box(p,"Kern",f*C.new(0,4,0),width,8,3.6,ink,"Metal",true)
+ box(p,"Sockel",f*C.new(0,.45,0),width+.5,.9,4,steel,"DiamondPlate")
+ box(p,"Krone",f*C.new(0,8.25,0),width+.45,.5,4,steel,"Metal")
+ for _,s in {-1,1} do
+  box(p,"Rahmen",f*C.new(s*width*.46,4,1.89),.32,7.85,.3,c,"Neon")
+  box(p,"Seite",f*C.new(s*(width*.5+.03),4,0),.1,5.3,2.5,c,"Metal")
+ end
+ sign(p,f*C.new(0,7.22,1.94),width-.6,1.38,string.upper(m.name),c)
+ sign(p,f*C.new(0,1.47,1.96),width-.6,1,if forge then "BEREIT" else m.price.." CR",white)
+ local glow=box(p,"Quelle",f*C.new(0,2.6,2.15),width*.77,.16,.66,c,"Neon")
+ lamp(glow,c,1.18,12)
+ if forge then
+  circ(p,f*C.new(0,4.62,2.05),1.85,.33,c,"Neon",24)
+  circ(p,f*C.new(0,4.62,2.08),1.32,.16,pale,"Neon",24)
+  for _,s in {-1,1} do
+   rod(p,"Spule",f*C.new(3.35*s,4.6,2.16),.52,3.6,steel,"Metal")
+   for j=-3,3 do rod(p,"Energie",f*C.new(3.35*s,4.6+j*.46,2.16),.6,.16,c,"Neon") end
+  end
+ elseif m.gun then pulse(p,f*C.new(0,4.6,1.93),c,.87)
+ else cross(p,f*C.new(0,4.6,1.93),2.8,c) end
+end
+for i=1,52 do
+ local a=i*math.pi/26
+ local f=at(30+math.sin(a)*rng(89,134),0,-30+math.cos(a)*rng(94,147),180-math.deg(a))
+ local h=rng(14,86)
+ box(city,"Hochhaus",f*C.new(0,h*.5-25,0),17,h+12,17,"102139","Concrete")
+ for j=1,12 do
+  box(city,"Fenster",f*C.new(rng(-3,3)*2,rng(-16,h-19),8.56),1.25,1.65,.08,if j%3==0 then "BE8A5E" else "426B9A","Neon")
+ end
+end
+local decay=group(map,"Sperrzone")
+local function line(p,a,b,t,color,mat)
+ return box(p,"Leitung",C.lookAt((a+b)*.5,b),t,t,(a-b).Magnitude+.02,color,mat)
+end
+for n,room in P.rooms do
+ local f=at(room.x,0,room.z)
+ -- Hängende Leitungen, Risse und Feuchtespuren
+ for j=1,5 do
+  local q=f*at(rng(-17,17),16.1,rng(-17,17),rng(-60,60))
+  local depth=rng(18,46)/10
+  local prev
+  for i=0,10 do
+   local p=(q*C.new(i-5,-depth*math.sin(math.pi*i/10),.3*math.sin(i*.4))).Position
+   if prev then line(decay,prev,p,.108,black,"Metal") end
+   prev=p
+  end
+  if j==1 then
+   local endp=(q*C.new(4,-5.7,.1)).Position
+   line(decay,prev,endp,.13,ink,"Metal")
+   local spark=box(decay,"Kontakt",C.new(endp),.17,.23,.17,"FFCC82","Neon")
+   lamp(spark,"FFA75C",1,7)
+  end
+ end
+ for j=1,14 do
+  local q=f*at(rng(-24,24),.036,rng(-24,24),rng(-180,180))
+  for i=1,rng(3,7) do
+   local nextQ=q*at(0,0,rng(6,14)*.1,rng(-45,45))
+   line(decay,q.Position,nextQ.Position,.044,"11191B","Slate")
+   q=nextQ
+  end
+ end
+ for _,s in {-1,1} do
+  for _,j in {-1,1} do
+   local q=f*at(21*s,0,20*j,if j<0 then 0 else 180)
+   for k=1,6 do
+    local length=rng(7,51)/10
+    box(decay,"Oxid",q*C.new(rng(-12,12)*.1,16.3-length*.5,1.413),rng(1,5)*.11,length,.02,"313C35","Concrete").Transparency=rng(34,66)*.01
+   end
+   local q2=f*at(s*17,0,j*15,rng(-40,40))
+   for k=1,7 do
+    local r=rod(decay,"Spur",q2*at(k%2*.69,.046,k*1.03,rng(-20,20)),.23,.025,"301D20","Concrete")
+    r.Transparency=.13+.075*k
+   end
+  end
+ end
+ local q=f*at(0,0,0,({180,-90,-90,0})[n])*C.new(0,0,-29)
+ sign(decay,q*C.new(0,9,.5),16,2.4,"QUARANTÄNE   /   13","FF7849","250F12")
+ for _,s in {-1,1} do
+  local light=box(decay,"Notstrom",q*C.new(s*7,10.6,.6),1.8,.24,.34,red,"Neon")
+  lamp(light,red,1.1,12)
+  for j=1,2 do
+   local stripe=q*C.new(0,4.7+j*.85,.6+j*.11)*C.Angles(0,0,s*.19)
+   box(decay,"Absperrband",stripe,16,.47,.04,"B88D35","Fabric")
+   for k=-6,6 do box(decay,"Warnmuster",stripe*C.new(k*1.16,0,.03)*C.Angles(0,0,-.55),.46,.46,.04,"171614") end
+  end
+ end
+end
+-- Eigenes Kistenmodell. Die Sockel bleiben bei einem Ortswechsel stehen.
+local boxes=group(map,"Fundstellen")
+for id,v in P.boxes do
+ local pad=group(boxes,tostring(id))
+ local f=at(v.x,0,v.z,v.yaw)
+ box(pad,"Wagen",f*C.new(0,.82,0),6.6,1.64,3.55,"293139","DiamondPlate",true)
+ for _,s in {-1,1} do
+  for _,j in {-1,1} do
+   box(pad,"Rad",f*C.new(s*3.23,.41,j*1.36),.33,.81,.81,black,"Metal",false,"Cylinder")
+  end
+ end
+ local chest=group(pad,"Truhe")
+ box(chest,"Kern",f*C.new(0,2.56,0),6.42,1.88,3.48,"482B21","WoodPlanks")
+ box(chest,"Fuge",f*C.new(0,3.43,0),6.48,.13,3.56,"FFB23B","Neon")
+ local lid=group(chest,"Deckel")
+ box(lid,"Holz",f*C.new(0,3.88,0),6.5,.76,3.57,"563527","WoodPlanks")
+ for _,s in {-1,1} do
+  box(chest,"Band",f*C.new(s*2.52,2.5,0),.38,1.82,3.64,steel,"DiamondPlate")
+  box(lid,"Band",f*C.new(s*2.52,3.88,0),.4,.84,3.67,steel,"DiamondPlate")
+  for _,j in {-1,1} do
+   box(chest,"Ecke",f*C.new(3.1*s,2.51,j*1.69),.37,1.81,.32,ink,"Metal")
+   box(chest,"Bolzen",f*C.new(2.53*s,2.54+j*.58,1.86),.17,.17,.08,yellow,"Metal")
+  end
+ end
+ sign(chest,f*C.new(0,2.55,1.83),3.7,1.25,"?   13   ?","FFD68A")
+ box(chest,"Innenlicht",f*C.new(0,3.54,0),5.87,.07,2.96,yellow,"Neon")
+ local o=box(chest,"Signal",f*C.new(0,4.45,0),.14,.14,.14,yellow,"Neon")
+ lamp(o,"FFAE5A",2.3,15)
+ if id~=1 then
+  for _,o in chest:GetDescendants() do
+   if o:IsA("BasePart") then o.Transparency=1 elseif o:IsA("SurfaceGui") or o:IsA("Light") then o.Enabled=false end
+  end
+ end
+end
+
+new("SpawnLocation",w,"Ankunft",{Size=V(6,.25,6),CFrame=at(0,.16,15),Anchored=true,CanCollide=false,Transparency=1,Neutral=true,Duration=0})
+w.CurrentCamera=new("Camera",w,"Camera",{CFrame=C.lookAt(V(11,7,19),V(-3,6,-9)),Focus=C.new(0,5,0),FieldOfView=70})
+local rs=d:GetService("ReplicatedStorage")
+new("RemoteEvent",rs,"Funk")
+new("UnreliableRemoteEvent",rs,"Bewegung")
+local s=d:GetService("ServerScriptService")
+d:GetService("StarterPlayer").EnableMouseLockOption=false
+local sp=new("StarterPlayerScripts",d:GetService("StarterPlayer"),"StarterPlayerScripts")
+for _,name in {"Plan","Wege","Kasse","Dienst","Visite","Infizierte"} do
+ if fs.isFile(name..".luau") then
+  local src=fs.readFile(name..".luau")
+  require("@lune/luau").compile(src)
+  new(if name=="Visite" then "LocalScript" elseif name=="Dienst" then "Script" else "ModuleScript",if name=="Visite" then sp elseif name=="Plan" or name=="Infizierte" then rs else s,name,{Source=src})
+ end
+end
+local bin=rb.serializePlace(d)
+fs.writeFile("Nachtschicht-3-Neubau.rbxl",bin)
+local copy=rb.deserializePlace(bin)
+print(#copy:GetDescendants(),#bin,copy.Workspace.CurrentCamera)
+fs.writeFile("Nachtschicht-3-Neubau.rbxlx",rb.serializePlace(copy,true))

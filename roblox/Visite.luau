@@ -1,0 +1,759 @@
+local Players=game:GetService("Players")
+local Rep=game:GetService("ReplicatedStorage")
+local Run=game:GetService("RunService")
+local Input=game:GetService("UserInputService")
+local Tween=game:GetService("TweenService")
+local Gui=game:GetService("StarterGui")
+local Market=game:GetService("MarketplaceService")
+local me=Players.LocalPlayer
+local event,move=Rep:WaitForChild("Funk"),Rep:WaitForChild("Bewegung")
+local P=require(Rep:WaitForChild("Plan"))
+local I=require(Rep:WaitForChild("Infizierte"))
+I.pose=P.pose
+local map=workspace:WaitForChild("Klinik13")
+local V,C,V2=Vector3.new,CFrame.new,Vector2.new
+local col=Color3.fromHex
+local off,scale=UDim2.fromOffset,UDim2.fromScale
+local ink,slate,mint,white,gray,red,gold=col("0D1014"),col("2C3639"),col("A2C0B4"),col("F0F6F4"),col("AFC1CC"),col("FF6B60"),col("FFCB72")
+local function now() return workspace:GetServerTimeNow() end
+local function new(kind,p,props)
+ local o=Instance.new(kind)
+ for k,v in props do o[k]=v end
+ o.Parent=p
+ return o
+end
+local function ease(o,t,props)
+ local a=Tween:Create(o,TweenInfo.new(t,Enum.EasingStyle.Quad,Enum.EasingDirection.Out),props)
+ a:Play() return a
+end
+local function round(o,r) new("UICorner",o,{CornerRadius=UDim.new(0,r)}) end
+local function stroke(o,c,alpha)
+ return new("UIStroke",o,{Color=c,Thickness=1.2,Transparency=alpha or .35,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
+end
+local function box(o,x,y,w,h,c,r)
+ local f=new("Frame",o,{Position=off(x,y),Size=off(w,h),BackgroundColor3=c,BorderSizePixel=0})
+ if r then round(f,r) end
+ return f
+end
+local function text(o,str,x,y,w,h,sz,c,align)
+ local t=new("TextLabel",o,{Text=str,Position=off(x,y),Size=off(w,h),TextScaled=true,TextWrapped=true,TextXAlignment=align or Enum.TextXAlignment.Left,BackgroundTransparency=1,Font=Enum.Font.GothamBold,TextColor3=c})
+ new("UITextSizeConstraint",t,{MaxTextSize=sz,MinTextSize=8})
+ return t
+end
+local center,right=Enum.TextXAlignment.Center,Enum.TextXAlignment.Right
+local function button(p,str,x,y,w,h,bg,fg)
+ local b=new("TextButton",p,{Text="",Position=off(x,y),Size=off(w,h),BackgroundColor3=bg,BorderSizePixel=0,Selectable=false})
+ round(b,7)
+ stroke(b,fg,.72)
+ return b,text(b,str,6,2,w-12,h-4,17,fg,center)
+end
+local ui=new("ScreenGui",me:WaitForChild("PlayerGui"),{Name="Nachtschicht",ResetOnSpawn=false,ScreenInsets=Enum.ScreenInsets.None,DisplayOrder=12,ZIndexBehavior=Enum.ZIndexBehavior.Sibling})
+local full=scale(1,1)
+local overlay=new("Frame",ui,{Size=full,BackgroundTransparency=1})
+local hud=new("Frame",overlay,{Size=full,BackgroundTransparency=1,Visible=false})
+local menu=new("Frame",overlay,{Size=full,BackgroundColor3=ink,BackgroundTransparency=.42})
+new("UIGradient",menu,{Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,0),NumberSequenceKeypoint.new(.6,.58),NumberSequenceKeypoint.new(1,.8)})})
+local flash=new("Frame",overlay,{Size=full,BackgroundColor3=red,BackgroundTransparency=1})
+local function dock(parent,ax,ay,x,y,w,h,c)
+ local f=box(parent,0,0,w,h,c or ink,10)
+ f.AnchorPoint=V2(ax,ay) f.Position=UDim2.new(ax,x,ay,y)
+ f.BackgroundTransparency=.11
+ stroke(f,slate,.06)
+ return f,new("UIScale",f,{Scale=1})
+end
+local intro,is=dock(menu,.5,.5,0,8,508,389)
+box(intro,25,26,38,10,mint)
+box(intro,39,12,10,38,mint)
+local tag=text(intro,"K L I N I K    1 3     /     D U R C H B R U C H",78,17,397,28,14,mint)
+local title=text(intro,"NACHTSCHICHT",23,60,460,60,49,white)
+local caption=text(intro,"Überlebe die Wellen. Kaufe Schleusen und Perks mit Credits. Im OP verstärkst du deine Ausrüstung.",25,126,454,58,18,gray)
+local record=text(intro,"",25,193,455,28,16,gold)
+local sub=text(intro,"",25,222,455,40,15,mint)
+local primary,primaryText=button(intro,"Schicht beginnen",25,271,458,50,mint,ink)
+local second,secondText=button(intro,"",25,330,458,41,slate,white)
+second.Visible=false
+local keys=text(intro,"",25,329,458,42,14,gray,center)
+local top,ts=dock(hud,.5,0,0,14,318,64)
+local waveText=text(top,"",9,6,300,27,21,white,center)
+local detail=text(top,"",9,34,300,23,14,mint,center)
+local stats,ss=dock(hud,0,1,18,-20,272,95)
+local life=text(stats,"",14,8,117,25,20,white)
+local money=text(stats,"",122,8,135,25,21,gold,right)
+box(stats,14,40,244,10,slate,5)
+local hpBar=box(stats,14,40,244,10,mint,5)
+local perks=text(stats,"",14,58,244,27,13,gray)
+local gear,gs=dock(hud,1,1,-18,-20,240,95)
+local weapon=text(gear,"",12,8,215,25,20,white,right)
+box(gear,12,40,216,10,slate,5)
+local heat=box(gear,12,40,0,10,gold,5)
+local thermal=text(gear,"",12,58,216,27,14,gray,right)
+local radar,rs=dock(hud,1,0,-18,54,132,132)
+round(radar,66)
+box(radar,65,6,2,120,slate)
+box(radar,6,65,120,2,slate)
+local marker=box(radar,62,62,8,8,mint) marker.Rotation=45
+local room=text(radar,"",0,134,132,24,13,white,center)
+room.TextStrokeTransparency=.48
+local aim=new("Frame",hud,{Size=off(2,2),Position=scale(.5,.5),AnchorPoint=V2(.5,.5),BackgroundColor3=white,BorderSizePixel=0})
+local ticks={}
+for i=0,3 do
+ local a=i*math.pi/2
+ local f=box(aim,1+math.cos(a)*10,1+math.sin(a)*10,7,2,white)
+ f.AnchorPoint=V2(.5,.5) f.Rotation=i*90 table.insert(ticks,f)
+end
+local critical=false
+local damageText=text(hud,"",0,0,215,25,16,gold,center)
+damageText.AnchorPoint=V2(.5,.5) damageText.Position=UDim2.new(.5,0,.5,-37)
+local moneyPop=text(hud,"",0,0,132,28,17,gold,center)
+moneyPop.AnchorPoint=V2(.5,.5) moneyPop.Position=UDim2.new(.5,0,.5,34)
+moneyPop.TextStrokeTransparency=.4
+local alert,als=dock(overlay,.5,0,0,91,460,40)
+local note=text(alert,"",6,2,448,36,17,white,center)
+alert.Visible=false
+local helper,hs=dock(hud,.5,1,0,-16,355,36)
+local hint=text(helper,"",7,1,341,34,15,mint,center)
+local shoot,shootText=button(hud,"PULS",0,0,86,86,mint,ink)
+shoot.AnchorPoint=V2(1,.5) shoot.Position=UDim2.new(1,-22,.57,0)
+round(shoot,43)
+local swap=button(hud,"Wechsel",0,0,88,41,slate,white)
+swap.AnchorPoint=V2(1,.5) swap.Position=UDim2.new(1,-116,.57,0)
+local touch=Input.TouchEnabled and not Input.MouseEnabled
+shoot.Visible=touch swap.Visible=touch
+local function layout()
+ local size=overlay.AbsoluteSize
+ local k=math.clamp(math.min(size.X/1000,size.Y/680),.59,1.14)
+ is.Scale=math.clamp(math.min((size.X-26)/508,(size.Y-74)/389),.44,1.15)
+ intro.Position=UDim2.new(if size.X>900 then .34 else .5,0,.5,16)
+ ts.Scale=k ss.Scale=k gs.Scale=k rs.Scale=k als.Scale=math.min(k,(size.X-24)/460) hs.Scale=k
+ top.Position=UDim2.new(.5,0,0,if size.X<760 then 47 else 13)
+ alert.Position=UDim2.new(.5,0,0,if size.X<760 then 92 else math.floor(17+67*k))
+ radar.Position=UDim2.new(1,-12,0,if size.X<520 then 123 else 50)
+ stats.Position=UDim2.new(0,12,1,-13)
+ gear.Position=UDim2.new(1,-12,1,-13)
+ helper.Position=UDim2.new(.5,0,1,if size.X<980 then -86 else -20)
+end
+overlay:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
+layout()
+local air=new("Sound",ui,{SoundId="rbxasset://sounds/action_falling.mp3",Volume=.043,PlaybackSpeed=.62,Looped=true})
+air:Play()
+local msgId=0
+local function show(str,c,duration)
+ msgId+=1
+ local n=msgId
+ note.Text=str note.TextColor3=c or white
+ alert.Visible=true
+ task.delay(duration or 2.4,function() if msgId==n then alert.Visible=false end end)
+end
+local function sound(file,volume,speed)
+ local s=new("Sound",ui,{SoundId="rbxasset://sounds/"..file,Volume=volume,PlaybackSpeed=speed})
+ s:Play() game:GetService("Debris"):AddItem(s,3)
+end
+local data,device,devkey,price,requested=nil,nil,nil,nil,nil
+local held=false
+local firingTouch=nil
+local kick,nextFire,hitAt=0,0,0
+local enemies,fallen={},{}
+local lastPacket=0
+local function playing() return data and data.alive and (data.phase=="fight" or data.phase=="pause") end
+-- Nahes Arbeitslicht, Notstrom und sanfte Randabdunklung.
+local torchPart=new("Part",workspace,{Name="Arbeitslicht",Anchored=true,CanCollide=false,CanQuery=false,CanTouch=false,Transparency=1,Size=V(.1,.1,.1)})
+local torch=new("SpotLight",torchPart,{Angle=66,Range=48,Brightness=2.35,Shadows=true,Color=col("FFE9CC"),Face=Enum.NormalId.Front})
+local bounce=new("PointLight",torchPart,{Brightness=.45,Range=10,Color=col("8BB6BD")})
+local lightOn=true
+local running=false
+local speedBlend=0
+local diveStart=-100
+local dives={}
+local debris={}
+local reveal=nil
+local pads={}
+local shroud=new("Frame",overlay,{Size=full,BackgroundTransparency=1,ZIndex=0})
+for _,a in {0,90,180,270} do
+ local edge=new("Frame",shroud,{Size=full,BackgroundColor3=col("020409"),BorderSizePixel=0})
+ new("UIGradient",edge,{Rotation=a,Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,.69),NumberSequenceKeypoint.new(.16,1),NumberSequenceKeypoint.new(1,1)})})
+end
+for i,b in P.boxes do
+ local chest=map.Fundstellen[tostring(i)].Truhe
+ local f=C(b.x,0,b.z)*CFrame.Angles(0,math.rad(b.yaw),0)
+ local pad={f=f,hinge=f*C(0,3.54,-1.79),lid={}}
+ for _,p in chest.Deckel:GetChildren() do table.insert(pad.lid,{p,pad.hinge:ToObjectSpace(p.CFrame)}) end
+ pads[i]=pad
+end
+local function lid(pad,alpha)
+ local f=pad.hinge*CFrame.Angles(-1.64*alpha,0,0)
+ for _,v in pad.lid do v[1].CFrame=f*v[2] end
+end
+local function endDraw()
+ if reveal then
+  lid(pads[reveal.index],0)
+  if reveal.model then reveal.model.rig:Destroy() end
+  reveal=nil
+ end
+end
+local function beginDraw(i,result,start,uid,payout)
+ endDraw()
+ reveal={index=i,result=result,start=start,uid=uid,payout=payout}
+end
+local function showDraw(t)
+ local r=reveal
+ if not r then return end
+ local dt=math.max(0,t-r.start)
+ if dt>=3.44 then endDraw() return end
+ local pad=pads[r.index]
+ local alpha=math.clamp(math.min(dt/.42,(3.4-dt)/.38),0,1)
+ lid(pad,1-(1-alpha)^3)
+ local winner=dt>1.4
+ local n=if winner then r.result else 2+(math.floor(dt*5)%6)
+ if n~=r.which then
+  if r.model then r.model.rig:Destroy() end
+  r.which=n
+  r.model=if n==0 then I.bear() else I.device(n,P.guns[n].color,0,nil,0,true)
+ end
+ if winner and not r.announced then
+  r.announced=true
+  if r.uid==me.UserId then
+   show(if n==0 then "Flick!   /   +750 CR zurück" else P.guns[n].name..(r.payout>0 and "  /  Doppelt  ·  +375 CR" or "  /  Ausgerüstet"),gold,1.88)
+   sound(if n==0 then "ouch.ogg" else "volume_slider.ogg",.23,if n==0 then .55 else 1.36)
+  end
+ end
+ local pos=pad.f*C(0,3.42+alpha*(2.44+.09*math.sin(4*dt)),0)
+ if n==0 then
+  pos=pos*CFrame.Angles(0,.43*math.sin(dt*4),-.14)
+ else
+  pos=pos*CFrame.Angles(0,math.pi*.5+.35*math.sin(4*dt),0)*C(0,.12,1.1)
+ end
+ r.model:move({Basis=pos})
+end
+local function fall(id,pos,kind,ray)
+ local a=enemies[id]
+ if a then
+  enemies[id]=nil
+  a.dot:Destroy()
+ else
+  a=I.new(id,kind,V(pos.X,0,pos.Z))
+ end
+ local vec=ray or V(0,0,1)
+ local rag=I.collapse(a,vec*(if kind==3 then 5 else 9)+V(math.sin(id)*2,2,0))
+ table.insert(debris,rag)
+ if #debris>7 then table.remove(debris,1):Destroy() end
+ task.delay(3.4,function()
+  if not rag.Parent then return end
+  for _,o in a.parts do ease(o,.78,{Transparency=1}) end
+  task.delay(.85,function() rag:Destroy() end)
+ end)
+end
+local function sprint(yes)
+ if yes==running or not playing() then return end
+ running=yes
+ event:FireServer("sprint",yes)
+end
+local function dive()
+ if not playing() then return end
+ if not running then show("Erst sprinten, dann hechten",gold,1.5) return end
+ if now()<(data.nextDive or 0) then return end
+ event:FireServer("dive")
+end
+local function beginDive(uid,t,v)
+ local p=Players:GetPlayerByUserId(uid)
+ local c=p and p.Character
+ local root=c and c:FindFirstChild("HumanoidRootPart")
+ if not root then return end
+ if uid==me.UserId then
+  diveStart=now()
+  root.AssemblyLinearVelocity=v
+  sound("action_jump.mp3",.32,.68)
+  task.delay(.32,function() if playing() then sound("action_jump_land.mp3",.46,.57) end end)
+ end
+ local joints={}
+ for _,joint in c:GetDescendants() do
+  if joint:IsA("Motor6D") then
+   local n=joint.Name:gsub(" ","")
+   if n=="RootJoint" or n=="Root" or n=="LeftShoulder" or n=="RightShoulder" or n=="Neck" or n=="Waist" then
+    table.insert(joints,{joint,n})
+   end
+  end
+ end
+ dives[uid]={t=now(),joints=joints}
+end
+Run.PreSimulation:Connect(function()
+ for uid,v in dives do
+  local t=(now()-v.t)/.68
+  local dip=math.clamp(math.min(t*3,(1-t)*2.8),0,1)
+  dip=dip*dip*(3-2*dip)
+  for _,entry in v.joints do
+   local joint,name=entry[1],entry[2]
+   if joint.Parent then
+    local ang=if name=="Root" or name=="RootJoint" then -1.32 elseif name=="Neck" then .74 elseif name=="Waist" then .08 else 2.44
+    local delta=if name=="Root" or name=="RootJoint" then math.max(0,t-.33)*3.1 else 0
+    local basis=joint.C0.Rotation
+    joint.Transform=basis:Inverse()*C(0,-delta*dip,0)*CFrame.Angles(ang*dip,0,0)*basis
+   end
+  end
+  if t>=1 then dives[uid]=nil end
+ end
+end)
+local grenade,grenadeText=button(hud,"Impuls",0,0,78,40,slate,mint)
+grenade.AnchorPoint=V2(1,.5) grenade.Position=UDim2.new(1,-119,.57,-47)
+grenade.Visible=touch
+local function throw()
+ if not playing() then return end
+ if data.phase~="fight" then show("Erst ab Wellenstart",mint,1.2) return end
+ if (data.orbs or 0)<=0 then show("Neue Granate nach der Welle",mint,1.4) return end
+ event:FireServer("orb",workspace.CurrentCamera.CFrame.LookVector)
+end
+grenade.Activated:Connect(throw)
+local runButton,runLabel=button(hud,"Sprint",0,0,76,39,slate,white)
+local diveButton,diveLabel=button(hud,"Hechten",0,0,76,39,slate,white)
+local lampButton,lampLabel=button(hud,"Licht",0,0,68,35,slate,white)
+for i,b in {runButton,diveButton,lampButton} do
+ b.Visible=touch b.AnchorPoint=V2(0,.5)
+ b.Position=UDim2.new(0,15,.34,(i-1)*45-44)
+end
+runButton.Activated:Connect(function() sprint(not running) end)
+diveButton.Activated:Connect(dive)
+lampButton.Activated:Connect(function() lightOn=not lightOn end)
+local track,trackerScale=dock(hud,0,0,14,53,236,48)
+local tracking=text(track,"",10,2,216,21,13,gold)
+local motion=text(track,"",10,23,216,23,13,gray)
+local pointer=box(radar,66,66,9,9,gold,2)
+pointer.AnchorPoint=V2(.5,.5) pointer.Rotation=45
+local function feedback(cam,dt,t)
+ local c=me.Character
+ local h=c and c:FindFirstChildOfClass("Humanoid")
+ local moving=h and h.MoveDirection and h.MoveDirection.Magnitude>.05
+ local wants=running and moving
+ local dip=math.clamp(math.min((t-diveStart)/.16,(.68-t+diveStart)/.3),0,1)
+ dip=dip*dip*(3-2*dip)
+ speedBlend+=((if wants then 1 else 0)-speedBlend)*(1-math.exp(-dt*9))
+ cam.FieldOfView=76+speedBlend*6+dip*3
+ if h then h.CameraOffset=V(0,-1.57*dip,0) end
+
+ torchPart.CFrame=cam.CFrame*C(.028,.08,-.24)
+ torch.Enabled=lightOn
+ bounce.Enabled=true bounce.Brightness=.45
+ local delay=math.max(0,(data.nextDive or 0)-t)
+ runLabel.Text=running and "Sprint an" or "Sprint"
+ diveLabel.Text=delay>0 and string.format("%.1f s",delay) or "Hechten"
+ lampLabel.Text=lightOn and "Licht an" or "Licht aus"
+ local pad=P.boxes[data.boxIndex or 1]
+ local rel=V(pad.x,0,pad.z)-cam.CFrame.Position
+ local forward=cam.CFrame.LookVector
+ local ang=math.atan2(-forward.X,-forward.Z)
+ local offset=CFrame.Angles(0,ang,0):VectorToObjectSpace(rel)
+ local fac=math.max(1,math.sqrt(offset.X^2+offset.Z^2)/42)
+ pointer.Position=off(66+offset.X*1.35/fac,66+offset.Z*1.35/fac)
+ tracking.Text="KISTE   /   "..P.rooms[pad.room].name
+ motion.Text=if delay>.01 then string.format("Hechtsprung   /   %.1f s",delay) elseif running then "SPRINT   /   Hechtsprung bereit" else (if touch then "750 CR   /   Kiste" else "Shift  Sprint    C  Hechten    F  Licht")
+ trackerScale.Scale=ts.Scale
+ track.Visible=overlay.AbsoluteSize.X>560
+ return dip
+end
+
+local function update()
+ if not data then return end
+ local m=data
+ local play=playing()
+ hud.Visible=play menu.Visible=not play
+ local rank=P.rank(m.best)
+ local medal=if rank>0 then P.medals[rank][2] else "Anwärter"
+ if not play then
+  held=false running=false speedBlend=0 diveStart=-100
+  local lobby=m.phase=="lobby"
+  local over=m.phase=="over"
+  tag.Text=if lobby then "K L I N I K    1 3     /     D U R C H B R U C H" else "K L I N I K    1 3     /     W E L L E    "..m.wave
+  title.Text=if lobby then "NACHTSCHICHT" elseif over then "SCHICHTENDE" else "AUSGEFALLEN"
+  caption.Text=if lobby then "Sie kommen durch die Isolationsfenster. Verbarrikadiere die Öffnungen und überlebe die Nacht." elseif over then "Dein Team ist gefallen. Starte gratis neu oder kehre mit deiner Ausrüstung in diese Welle zurück." else "Überlebt dein Team die Welle, kehrst du kostenlos zurück. Mit einem Impuls kannst du sofort weiterspielen."
+  record.Text=medal.."    /    Rekord   "..m.best.." Wellen"
+  sub.Text=if lobby then "Kopftreffer ×2,25    /    2 Impulsgranaten zum Start" else m.kills.." Abschüsse    /    "..m.credits.." CR    /    "..m.tokens.." Impulse"
+  primary.Visible=lobby or over
+  primaryText.Text=if m.loading then "Figur wird geladen …" elseif lobby then "Schicht beginnen" else "Neue Schicht  ·  kostenlos"
+  keys.Text=if touch then "Links laufen  ·  Rechts umsehen  ·  FEUER halten" else "Shift Sprint   ·   C Hechten   ·   E Aktion   ·   G Granate   ·   F Licht"
+  keys.Visible=lobby
+  second.Visible=not lobby and (m.demo or m.tokens>0 or price~=nil)
+  second.Position=off(25,if over then 330 else 273)
+  secondText.Text=if m.busy then "Einlösen …" elseif m.tokens>0 then "Wiederbeleben  ·  1 Impuls nutzen" elseif m.demo then "Impuls testen  ·  Studio  ·  0 Robux" else "1 Wiederbelebung kaufen  ·  "..tostring(price).." Robux"
+  if not lobby and not second.Visible then keys.Visible=true keys.Text="Wiederbelebung im Shop derzeit nicht verfügbar." end
+ else
+  life.Text=m.hp.." / "..m.max.." LP"
+  money.Text=m.credits.." CR"
+  hpBar.Size=off(244*m.hp/m.max,10)
+  hpBar.BackgroundColor3=if m.hp<40 then red else mint
+  local names={}
+  for _,cfg in P.machines do if m.perks[cfg.id] then table.insert(names,cfg.name) end end
+  perks.Text=if #names>0 then table.concat(names,"  ·  ") else medal.."   /   "..m.kills.." Abschüsse"
+  local g=P.guns[m.gun]
+  weapon.Text=g.name.."   /   Stufe "..m.level
+  weapon.TextColor3=col(g.color)
+  heat.Size=off(216*m.heat/100,10)
+  heat.BackgroundColor3=if m.hot then red else col(g.color)
+  local stock=tostring(m.orbs or 0)
+  grenadeText.Text="Impuls "..stock
+  thermal.Text=(if m.hot then "KÜHLT" else "Hitze "..m.heat.."%").."    /    "..(if touch then "" elseif Input.GamepadEnabled then "LB  " else "G  ").."Impuls ×"..stock
+  shootText.Text=if m.hot then "KÜHLT" else "FEUER"
+  local dk=m.gun*100000+m.level+rank*1000000
+  if devkey~=dk then
+   if device then device.rig:Destroy() end
+   device=I.device(m.gun,g.color,m.level,rank>0 and P.medals[rank][3] or nil,rank) devkey=dk
+  end
+ end
+ if not play and device then device.rig:Destroy() device=nil devkey=nil end
+ local forge=map.Automaten.forge.Kern:FindFirstChildOfClass("ProximityPrompt")
+ if forge then forge.ActionText="Stufe "..(m.level+1).."  ·  "..P.price(m.level).." CR" end
+ if not m.demo and m.product and requested~=m.product then
+  requested=m.product
+  task.spawn(function()
+   local ok,info=pcall(function() return Market:GetProductInfoAsync(m.product,Enum.InfoType.Product) end)
+   if ok and info and info.IsForSale~=false and info.PriceInRobux then price=info.PriceInRobux update()
+   else task.wait(15) requested=nil end
+  end)
+ end
+end
+local function buy()
+ if not data or data.busy or not second.Visible or playing() then return end
+ event:FireServer(if data.tokens>0 then "use" else "buy")
+end
+local function start()
+ if data and not data.loading and (data.phase=="lobby" or data.phase=="over") then event:FireServer("start") end
+end
+primary.Activated:Connect(start)
+second.Activated:Connect(buy)
+swap.Activated:Connect(function() event:FireServer("swap") end)
+shoot.InputBegan:Connect(function(i) if i.UserInputType==Enum.UserInputType.Touch then firingTouch=i held=true end end)
+Input.InputBegan:Connect(function(i,used)
+ if used or Input:GetFocusedTextBox() then return end
+ local name=i.KeyCode.Name
+ if not playing() then
+  if name=="Return" or name=="ButtonA" then start() elseif name=="ButtonY" then buy() end
+  return
+ end
+ if i.UserInputType==Enum.UserInputType.MouseButton1 or name=="ButtonR2" then held=true
+ elseif name=="LeftShift" or name=="RightShift" then sprint(true)
+ elseif name=="ButtonL3" then sprint(not running)
+ elseif name=="C" or name=="LeftControl" or name=="ButtonB" then dive()
+ elseif name=="F" or name=="DPadUp" then lightOn=not lightOn
+ elseif name=="G" or name=="ButtonL1" then throw()
+ elseif name=="Q" or name=="ButtonY" then event:FireServer("swap")
+ else
+  local g=({One=1,Two=2,Three=3,Four=4,Five=5,Six=6,Seven=7})[name]
+  if g then event:FireServer("swap",g) end
+ end
+end)
+Input.InputEnded:Connect(function(i)
+ if i.KeyCode.Name=="LeftShift" or i.KeyCode.Name=="RightShift" then sprint(false) end
+ if i==firingTouch or i.UserInputType==Enum.UserInputType.MouseButton1 or i.KeyCode.Name=="ButtonR2" then held=false firingTouch=nil end
+end)
+Input.WindowFocusReleased:Connect(function() held=false sprint(false) end)
+local function remove(id)
+ local a=enemies[id]
+ if a then a.rig:Destroy() a.dot:Destroy() enemies[id]=nil end
+end
+local function wipe()
+ for id in enemies do remove(id) end
+ fallen={}
+end
+local function fx(cf,size,h,sec,goal,ball,alpha)
+ local p=new("Part",workspace,{Name="Lichtimpuls",CFrame=cf,Size=size,Anchored=true,CanCollide=false,CanTouch=false,CanQuery=false,CastShadow=false,Material=Enum.Material.Neon,Color=h,Transparency=alpha or .17})
+ if ball then p.Shape=Enum.PartType.Ball end
+ ease(p,sec,{Size=goal,Transparency=1})
+ game:GetService("Debris"):AddItem(p,sec+.03)
+end
+local function beam(a,b,h)
+ local l=(a-b).Magnitude
+ if l<.05 then return end
+ fx(CFrame.lookAt((a+b)/2,b),V(.045,.045,l),h,.068,V(.015,.015,l))
+end
+local charges={}
+local ice=col("71E4FC")
+local function orb(points,start,duration)
+ local p=new("Part",workspace,{Name="Impulsgranate",Size=V(.51,.51,.51),Shape=Enum.PartType.Ball,Anchored=true,CanCollide=false,CanTouch=false,CanQuery=false,Material=Enum.Material.Neon,Color=ice,CFrame=C(points[1])})
+ new("PointLight",p,{Range=7,Brightness=1.6,Color=ice})
+ table.insert(charges,{p=p,points=points,start=start,duration=duration})
+ game:GetService("Debris"):AddItem(p,2)
+end
+local function animateOrbs(t)
+ for i=#charges,1,-1 do
+  local q=charges[i]
+  local progress=(t-q.start)/q.duration
+  if t>q.start+q.duration+.25 then
+   q.p:Destroy() table.remove(charges,i)
+  else
+   local f=math.clamp(progress,0,.99999)*(#q.points-1)
+   local index=math.floor(f)+1
+   local pos=q.points[index]:Lerp(q.points[index+1],f%1)
+   q.p.CFrame=C(pos)
+   if progress>=1 then q.p.Color=white end
+  end
+ end
+end
+local function waveFX(pos,uid,hits,cash)
+ fx(C(pos),V(1,1,1),ice,.32,V(19,19,19),true,.78)
+ fx(C(pos),V(1,.24,1),white,.42,V(26,.13,26),true,.48)
+ local distance=(workspace.CurrentCamera.CFrame.Position-pos).Magnitude
+ if distance<55 then sound("impact_explosion_03.mp3",.45*(1-distance/55),.81) end
+ if uid==me.UserId and hits>0 then show("Impuls   /   "..hits.." getroffen   ·   +"..cash.." CR",ice,1.4) end
+end
+local function splinters(cf,fixed)
+ local distance=(workspace.CurrentCamera.CFrame.Position-cf.Position).Magnitude
+ if distance>50 then return end
+ sound("action_jump_land.mp3",.58*(1-distance/50),if fixed then 1.49 else .78)
+ for j=1,if fixed then 3 else 9 do
+  local p=new("Part",workspace,{Name="Splitter",Anchored=true,CanCollide=false,CanTouch=false,CanQuery=false,Color=col(if j%2==0 then "AC7F51" else "784D32"),Material=Enum.Material.Wood,Size=V(.14+j*.087,.098,.15),CFrame=cf*C(math.random(-31,31)*.1,0,.14)})
+  ease(p,.34+j*.025,{CFrame=p.CFrame*C(.07*j,-2-j*.11,.15*j)*CFrame.Angles(j*.273,.4,j),Transparency=1})
+  game:GetService("Debris"):AddItem(p,.64)
+ end
+end
+local function castray(uid,origin,dest,gun,level,jumps,hit,cash,crit,amount)
+ local own=uid==me.UserId
+ if own and playing() then
+  origin=(workspace.CurrentCamera.CFrame*(if gun==1 then C(.38,-.34,-2.61) else C(.38,-.44,-4.26))).Position
+  fx(C(origin),V(.31,.28,.41),gold,.072,V(.11,.085,.12),true)
+  kick=1
+  sound("impact_explosion_03.mp3",if gun==3 then .23 else .135,({2.1,1.74,1.07,2.4,1.52,1.24,1.41})[gun]+math.random()*.09)
+  if hit then
+   hitAt=now()
+   critical=crit==true
+   damageText.Text=(if critical then "KOPF  ×2,25    " else "")..tostring(amount or 0)
+   damageText.TextColor3=if critical then gold else white
+   damageText.TextTransparency=0 damageText.TextStrokeTransparency=.37
+   if critical then sound("volume_slider.ogg",.19,1.7) end
+   if cash>0 then
+    moneyPop.Text="+"..cash.." CR"
+    moneyPop.TextTransparency=0 moneyPop.TextStrokeTransparency=.4
+    ease(moneyPop,.81,{TextTransparency=1,TextStrokeTransparency=1})
+    sound("action_jump_land.mp3",.38,1.44)
+   end
+  end
+ end
+ local c=col(P.guns[gun].color)
+ beam(origin,dest,c)
+ local radius=if gun==3 and hit then 6 else (if hit then 1.2 else .48)
+ fx(C(dest),V(.15,.15,.15),c,.18,V(radius,radius,radius),true)
+ for _,p in jumps do beam(dest,p,c) end
+end
+local lock=false
+local nightfall=-100
+local function cameraMode()
+ local cam=workspace.CurrentCamera
+ if not cam then return end
+ if playing() then
+  local h=me.Character and me.Character:FindFirstChildOfClass("Humanoid")
+  if not h or h.Health<=0 then return end
+  if not lock or cam.CameraSubject~=h then
+   cam.CameraSubject=h
+   cam.CameraType=Enum.CameraType.Custom
+   me.CameraMode=Enum.CameraMode.LockFirstPerson
+   local r=me.Character:FindFirstChild("HumanoidRootPart")
+   if r then cam.CFrame=CFrame.lookAt(r.Position+V(0,1.5,0),V(0,4,27)) end
+   cam.FieldOfView=76
+   Input.MouseIconEnabled=false lock=true
+  end
+ elseif lock or cam.CameraType~=Enum.CameraType.Scriptable then
+  me.CameraMode=Enum.CameraMode.Classic
+  cam.CameraType=Enum.CameraType.Scriptable
+  Input.MouseIconEnabled=true
+  Input.MouseBehavior=Enum.MouseBehavior.Default
+  lock=false
+ end
+end
+event.OnClientEvent:Connect(function(action,...)
+ local a,b=...
+ if action=="state" then
+  data=a
+  update()
+  cameraMode()
+  if data.phase=="pause" then wipe() end
+ elseif action=="note" then show(a)
+ elseif action=="reward" then show(a,gold,3.8) sound("volume_slider.ogg",.23,1.14)
+ elseif action=="round" then
+  if a%5==0 then nightfall=now() end
+  show(if a%5==0 then "KOLOSS   /   WELLE "..a else "WELLE   "..a,if a%5==0 then red else mint)
+  sound("impact_explosion_03.mp3",.22,.63)
+ elseif action=="clear" then
+  nightfall=-100
+  wipe() endDraw()
+  for _,q in charges do q.p:Destroy() end
+  charges={} hitAt=0 moneyPop.Text=""
+  for _,o in debris do o:Destroy() end
+  debris={}
+ elseif action=="draw" then beginDraw(...)
+ elseif action=="dive" then beginDive(...)
+ elseif action=="beam" then castray(...)
+ elseif action=="drop" then
+  fallen[a]=now() fall(...)
+ elseif action=="orb" then orb(...)
+ elseif action=="wood" then splinters(...)
+ elseif action=="pulse" then waveFX(...)
+ elseif action=="hurt" then
+  flash.BackgroundTransparency=.63
+  ease(flash,.33,{BackgroundTransparency=1})
+  sound("ouch.ogg",.32,.82)
+ end
+end)
+move.OnClientEvent:Connect(function(b,t)
+ if t<=lastPacket or not data or data.phase~="fight" then return end
+ lastPacket=t
+ for offset=0,buffer.len(b)-13,13 do
+  local id=buffer.readu32(b,offset)
+  if fallen[id] then continue end
+  local kind=buffer.readu8(b,offset+11)
+  local pos=V(buffer.readi16(b,offset+4)/100,0,buffer.readi16(b,offset+6)/100)
+  local a=enemies[id]
+  if not a then
+   a=I.new(id,kind,pos)
+   a.dot=box(radar,66,66,if kind==3 then 10 else 6,if kind==3 then 10 else 6,if kind==3 then col("CB90FF") elseif kind==2 then gold else red,4)
+   a.dot.AnchorPoint=V2(.5,.5)
+   enemies[id]=a
+  end
+  a.stage=buffer.readu8(b,offset+12)
+  if not a.time then a.rot=buffer.readi16(b,offset+8)/1000 end
+  a.goal=pos a.yaw=buffer.readi16(b,offset+8)/1000 a.health=buffer.readu8(b,offset+10)/255 a.time=t
+ end
+ for id,a in enemies do if t-a.time>.33 then remove(id) end end
+ for id,tm in fallen do if t-tm>2 then fallen[id]=nil end end
+end)
+local lights,rain,alarms,contacts,ceiling={},{},{},{},{}
+local lastGrowl=0
+local steps=new("Sound",ui,{SoundId="rbxasset://sounds/action_footsteps_plastic.mp3",Looped=true,Volume=0,PlaybackSpeed=.76})
+steps:Play()
+
+local choke=0
+for _,o in map:GetDescendants() do
+ if o.Name=="Flackerlicht" then table.insert(lights,o)
+ elseif o.Name=="Regen" then table.insert(rain,{o,o.CFrame,o.Position.Y})
+ elseif o.Name=="Lichtband" and o.Material==Enum.Material.Neon then
+  local surface=o:FindFirstChildOfClass("SurfaceLight")
+  table.insert(ceiling,{o,surface,surface and surface.Brightness or 0})
+ elseif o.Name=="Kontakt" then table.insert(contacts,o)
+ elseif o.Name=="Alarm" then table.insert(alarms,o) end
+end
+local nextFx=0
+local function ambience(t)
+ if t<nextFx then return end
+ nextFx=t+.055
+ local age=now()-nightfall
+ local dim=math.clamp(math.min(age/.8,(6-age)/1.8),0,1)
+ if math.abs(choke-dim)>.005 or (choke~=0 and dim==0) then
+  choke=dim
+  for _,q in ceiling do
+   q[1].Transparency=dim*.84
+   if q[2] then q[2].Brightness=q[3]*(1-.93*dim) end
+  end
+ end
+ for _,o in lights do
+  local alpha=if math.noise(o.Position.X,t*.57,o.Position.Z)>.21 then .82 else .13
+  o.Transparency=alpha
+  local light=o:FindFirstChildOfClass("SurfaceLight")
+  if light then light.Brightness=.88*(1-alpha) end
+ end
+ for _,o in alarms do
+  local light=o:FindFirstChildOfClass("PointLight")
+  if light then light.Brightness=1.42+.92*math.sin(3*t) end
+ end
+ for i,o in contacts do
+  local spark=math.sin(t*1.72+i*3.86)>.954
+  o.Transparency=spark and .07 or .88
+  local light=o:FindFirstChildOfClass("PointLight")
+  if light then light.Brightness=spark and 1.65 or .035 end
+ end
+ for i,r in rain do
+  local y=4.2+((r[3]-4.2-t*(8+i%6))%8.4)
+  r[1].CFrame=r[2]+V(0,y-r[3],0)
+ end
+end
+local time=0
+local preview=nil
+local function idle(cam,dt)
+ if not preview then
+  preview=I.new(17,1,V(10,0,9))
+  preview.health=1
+ end
+ local p=V(10+math.sin(time*.25)*1.45,0,9+math.cos(time*.41)*1.8)
+ preview.goal=p
+ preview.yaw=math.atan2(p.X-cam.CFrame.X,p.Z-cam.CFrame.Z)
+ preview:animate(dt,cam.CFrame.Position)
+end
+Run:BindToRenderStep("Nachtschicht",Enum.RenderPriority.Camera.Value+2,function(dt)
+ time+=dt
+ local cam=workspace.CurrentCamera
+ if not cam then return end
+ cameraMode()
+ ambience(time)
+ local t=now()
+ showDraw(t)
+ animateOrbs(t)
+ if not playing() then
+  torch.Enabled=false bounce.Enabled=false
+  cam.CFrame=CFrame.lookAt(V(11+3*math.sin(time*.15),7,19),V(-3,6,-9))
+  cam.Focus=C(-3,5,-9)
+  cam.FieldOfView=69
+  torchPart.CFrame=cam.CFrame
+  bounce.Enabled=true
+  bounce.Brightness=.88
+  if data and data.phase=="lobby" then idle(cam,dt) end
+  Input.MouseBehavior=Enum.MouseBehavior.Default
+  Input.MouseIconEnabled=true
+ else
+  if preview then preview.rig:Destroy() preview=nil end
+  local m=data
+  local dip=feedback(cam,dt,t)
+  local waitTime=math.max(0,math.ceil(m.ends-t))
+  local zone=P.rooms[P.room(cam.CFrame.X,cam.CFrame.Z)]
+  room.Text=zone.name room.TextColor3=col(zone.color)
+  if m.phase=="pause" then
+   waveText.Text="WELLE  "..(m.wave+1).."   /   "..waitTime.." s"
+   detail.Text=if m.wave==0 then "BEREIT MACHEN" else "VERSORGUNGSPAUSE"
+  else
+   waveText.Text="WELLE   "..m.wave
+   detail.Text=if m.wave%5==0 then "KOLOSS   /   "..m.left.." ÜBRIG" else m.left.." VON "..m.total.." ÜBRIG"
+  end
+  helper.Visible=true
+  if t<m.protect and m.wave>0 then hint.Text="Schutz  ·  "..math.ceil(m.protect-t).." s"
+  elseif m.wave==0 then hint.Text=if touch then "Am Fenster Brett anbringen" else "E halten   /   Fenster verbarrikadieren"
+  elseif m.phase=="pause" and m.wave==1 then hint.Text="Fenster prüfen   /   Bretter sind kostenlos"
+  elseif m.phase=="pause" and m.wave==2 then hint.Text="Schleuse 600 CR   /   Kiste 750 CR"
+  elseif m.phase=="pause" then hint.Text="Resonator im OP  ·  "..P.price(m.level).." CR"
+  elseif m.hot then hint.Text="Kühlung aktiv"
+  else helper.Visible=false end
+  if held and t>=nextFire and not m.hot and t-diveStart>.68 then
+   nextFire=t+P.guns[m.gun].interval*(if m.perks.storm then .74 else 1)
+   event:FireServer("fire",cam.CFrame.LookVector,lastPacket)
+  end
+  kick*=math.exp(-dt*15)
+  if device then device:animate(cam.CFrame,time,kick,speedBlend,dip) end
+  local fade=math.clamp((t-hitAt-.24)*4,0,1)
+  damageText.TextTransparency=fade damageText.TextStrokeTransparency=.37+.63*fade
+  for _,o in ticks do o.BackgroundColor3=if t-hitAt<.15 then (if critical then gold else red) else white end
+  aim.Rotation=if t-hitAt<.15 then 45 else 0
+ end
+ local eye=cam.CFrame.Position
+ local forward=cam.CFrame.LookVector
+ local heading=math.atan2(-forward.X,-forward.Z)
+ local rot=CFrame.Angles(0,heading,0)
+ local closest=100
+ for _,e in enemies do
+  e.acc=(e.acc or 0)+dt
+  local distance=(e.pos-eye).Magnitude
+  closest=math.min(closest,distance)
+  if e.acc>=(if distance<25 then 0 elseif distance<58 then .031 else .066) then
+   e:animate(e.acc,eye,t)
+   e.acc=0
+  end
+  local offset=rot:VectorToObjectSpace(e.pos-eye)
+  local dx,dz=offset.X*1.35,offset.Z*1.35
+  local fac=math.max(1,math.sqrt(dx*dx+dz*dz)/59)
+  e.dot.Position=off(66+dx/fac,66+dz/fac)
+ end
+ local activeHorde=playing() and data.phase=="fight"
+ steps.Volume=if activeHorde then math.clamp((24-closest)/120,0,.15) else 0
+ if activeHorde and closest<12 and t>lastGrowl then
+  lastGrowl=t+4.8+math.random()*4
+  sound("ouch.ogg",.19,.47+math.random()*.09)
+ end
+end)
+task.spawn(function()
+ for i=1,8 do
+  if pcall(function() Gui:SetCoreGuiEnabled(Enum.CoreGuiType.Health,false) Gui:SetCoreGuiEnabled(Enum.CoreGuiType.PlayerList,false) end) then break end
+  task.wait(.4)
+ end
+end)
+repeat event:FireServer("sync") task.wait(1.2) until data
