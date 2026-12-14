@@ -1,0 +1,4 @@
+Layout-Vorschau der Karte (10 Räume), gerendert in Blender aus den Teilen der gebauten .rbxl
+(Skript: blender/karte_vorschau.py, Teile-Export per Lune).
+Das ist KEIN Roblox-Screenshot: Licht und Materialien sehen in Roblox anders aus.
+Zeigt Grundriss, Türen, Isolationsschächte (Zombie-Eingänge) und Einrichtung der neuen Räume.
