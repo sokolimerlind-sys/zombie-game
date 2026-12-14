@@ -21,11 +21,11 @@ canvas#view{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:c
 #loading b{display:block;font:400 34px "Rock Salt",cursive;color:#7e0b08;margin-bottom:10px;text-align:center}
 
 /* Menü */
-#menu{position:fixed;inset:0;z-index:20;display:none;align-items:center;padding:clamp(16px,6vw,90px);background:linear-gradient(90deg,rgba(2,3,4,.94) 0%,rgba(2,3,4,.7) 38%,rgba(2,3,4,0) 70%)}
+#menu{position:fixed;inset:0;z-index:20;display:none;align-items:safe center;overflow-y:auto;padding:clamp(16px,6vw,90px);background:linear-gradient(90deg,rgba(2,3,4,.94) 0%,rgba(2,3,4,.7) 38%,rgba(2,3,4,0) 70%)}
 #menu.on{display:flex}
 .panel{max-width:520px;width:100%}
 #tag{font:600 15px "Barlow Condensed",sans-serif;color:var(--red);letter-spacing:.02em;margin:0 0 4px}
-#title{font:700 clamp(52px,9vw,104px)/.9 "Barlow Condensed",sans-serif;margin:0;color:#ece6e1;text-shadow:0 0 30px rgba(179,20,15,.35),0 2px 0 #000}
+#title{font:700 clamp(48px,8vw,92px)/.9 "Barlow Condensed",sans-serif;margin:0;color:#ece6e1;text-shadow:0 0 30px rgba(179,20,15,.35),0 2px 0 #000}
 #title::after{content:"";display:block;width:84px;height:4px;background:var(--red);margin:18px 0 16px;box-shadow:0 0 14px var(--red)}
 #caption{color:#b9c4bf;font-size:17px;max-width:44ch;margin:0 0 14px}
 #record{color:var(--gold);font:600 18px "Barlow Condensed",sans-serif;margin:0}
@@ -33,7 +33,7 @@ canvas#view{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:c
 #start{all:unset;cursor:pointer;display:inline-block;padding:14px 34px;min-height:44px;background:var(--red);color:#fff;font:700 22px "Barlow Condensed",sans-serif;letter-spacing:.02em;box-shadow:0 0 0 1px #e0423a inset,0 0 30px rgba(179,20,15,.45);transition:background .15s,transform .15s}
 #start:hover{background:#d01d16;transform:translateY(-1px)}
 #start:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
-.keys{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin-top:26px;font-size:14px;color:var(--dim);max-width:420px}
+.keys{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:4px 12px;margin-top:20px;font-size:13px;color:var(--dim);max-width:560px}
 .keys kbd{font:600 14px "Barlow Condensed",sans-serif;color:var(--ink);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);padding:1px 7px;border-radius:3px;white-space:nowrap}
 .who{display:flex;align-items:center;gap:10px;margin:0 0 14px}
 .who label{font:600 14px "Barlow Condensed",sans-serif;color:var(--dim);letter-spacing:.08em;text-transform:uppercase}
@@ -58,6 +58,15 @@ canvas#view{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:c
 .board td{padding:3px 6px;color:#cfd6d2;border-bottom:1px solid rgba(255,255,255,.05)}
 .board tr.me td{color:#fff;background:rgba(179,20,15,.25)}
 @media (max-width:700px){.stats{grid-template-columns:repeat(2,1fr)}.boards{grid-template-columns:1fr}}
+.locker{margin-top:22px}
+.locker p{font:600 13px "Barlow Condensed",sans-serif;color:var(--dim);letter-spacing:.1em;text-transform:uppercase;margin:0 0 6px}
+#skins{display:flex;flex-wrap:wrap;gap:6px}
+.skin{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;width:62px;padding:6px 4px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);font:600 12px "Barlow Condensed",sans-serif;color:var(--ink);text-align:center}
+.skin i{width:40px;height:22px;border:1px solid rgba(255,255,255,.18)}
+.skin.on{border-color:var(--gold);box-shadow:0 0 10px rgba(255,203,114,.35)}
+.skin.locked{opacity:.45;cursor:default}
+.skin small{font-size:10px;color:var(--dim)}
+.skin:focus-visible{outline:2px solid var(--gold)}
 #mobile{display:none;margin-top:16px;color:var(--gold);font-size:15px}
 #mobile.on{display:block}
 
@@ -138,6 +147,7 @@ canvas#view{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:c
     <div class="who"><label for="name">Name</label><input id="name" maxlength="16" placeholder="Dein Name" autocomplete="off"></div>
     <button id="start">Schicht beginnen</button>
     <div id="score"></div>
+    <div class="locker"><p>Waffenskin</p><div id="skins"></div></div>
     <div class="keys">
       <kbd>W A S D</kbd><span>Gehen, Umschalt zum Sprinten</span>
       <kbd>Maus</kbd><span>Umsehen und feuern</span>

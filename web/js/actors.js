@@ -10,10 +10,44 @@ const GUNTEX = (() => {
     cloth: rep(KIT.maps.fabric.data, 4), clothC: rep(KIT.maps.fabric.color, 4),
   };
 })();
+// Waffenskins: färben Gehäuse, Polymer und Stahl um, teils mit Muster
+function camo(kind) {
+  const n = 256, c = document.createElement("canvas"); c.width = c.height = n;
+  const g = c.getContext("2d"), r = KIT.rand;
+  const cols = kind === "wood" ? ["#3c4a2c", "#59603c", "#2a2a1e", "#6e6648"] : ["#1e2632", "#2e3a4c", "#141a22", "#46546a"];
+  g.fillStyle = cols[0]; g.fillRect(0, 0, n, n);
+  for (let i = 0; i < (kind === "wood" ? 34 : 260); i++) {
+    g.fillStyle = cols[1 + (i % 3)];
+    if (kind === "wood") { g.beginPath(); const x = r() * n, y = r() * n; g.moveTo(x, y); for (let j = 0; j < 7; j++) g.lineTo(x + (r() - 0.5) * 90, y + (r() - 0.5) * 70); g.fill(); }
+    else { const x = Math.floor(r() * 32) * 8, y = Math.floor(r() * 32) * 8; g.fillRect(x, y, 8 * (1 + Math.floor(r() * 3)), 8 * (1 + Math.floor(r() * 2))); }
+  }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 2); t.encoding = THREE.sRGBEncoding; return t;
+}
+I.SKINS = [
+  { id: "std", name: "Werkszustand", need: null },
+  { id: "coal", name: "Kohle", need: null, c: { alu: 0x0e0f10, poly: 0x0b0b0c, steel: 0x161718 }, rough: 0.7 },
+  { id: "rust", name: "Rost", need: { waves: 5 }, c: { alu: 0x5a3220, poly: 0x3a2418, steel: 0x6a3a22 }, rough: 0.85, metal: 0.4 },
+  { id: "bone", name: "Knochen", need: { kills: 100 }, c: { alu: 0xb8ad94, poly: 0x9c9078, steel: 0x8a8070 }, rough: 0.55, metal: 0.1 },
+  { id: "blood", name: "Blutlack", need: { waves: 10 }, c: { alu: 0x5a0808, poly: 0x2a0404, steel: 0x3a0606 }, rough: 0.25, metal: 0.35 },
+  { id: "wood", name: "Waldtarn", need: { heads: 50 }, pattern: "wood", rough: 0.75, metal: 0.05 },
+  { id: "digi", name: "Nachtraster", need: { waves: 15 }, pattern: "digi", rough: 0.6, metal: 0.15 },
+  { id: "gold", name: "Gold", need: { waves: 25 }, c: { alu: 0xc89a3a, poly: 0x1a1612, steel: 0xd8aa48 }, rough: 0.22, metal: 1 },
+];
+I.skin = "std";
 const _gm = {};
 function gunMat(key, color) {
-  const id = key + (color || "");
+  const sk = I.SKINS.find((x) => x.id === I.skin) || I.SKINS[0];
+  const skinned = sk.id !== "std" && (key === "alu" || key === "poly" || key === "steel");
+  const id = key + (color || "") + (skinned ? sk.id : "");
   if (_gm[id]) return _gm[id];
+  if (skinned) {
+    const base = gunMat(key, color).clone();
+    if (sk.c && sk.c[key] !== undefined) base.color.set(sk.c[key]);
+    if (sk.pattern && key !== "steel") { sk.tex = sk.tex || camo(sk.pattern); base.map = sk.tex; base.color.set(0xffffff); }
+    if (sk.rough !== undefined) base.roughness = sk.rough;
+    if (sk.metal !== undefined) base.metalness = sk.metal;
+    return (_gm[id] = base);
+  }
   const T = GUNTEX;
   const std = (o) => new THREE.MeshStandardMaterial(Object.assign({ fog: false, envMapIntensity: 1.5 }, o));
   const m = {

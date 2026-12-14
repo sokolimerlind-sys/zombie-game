@@ -479,6 +479,24 @@
   try { $("name").value = localStorage.getItem("nachtschicht.name") || ""; } catch (e) {}
   $("name").addEventListener("change", () => { try { localStorage.setItem("nachtschicht.name", $("name").value); } catch (e) {} });
   $("name").addEventListener("keydown", (e) => e.stopPropagation());
+  function unlocked(sk) {
+    if (!sk.need) return true;
+    const tot = store("nachtschicht.totals") || { kills: 0, heads: 0 };
+    return (sk.need.waves && S.best >= sk.need.waves) || (sk.need.kills && tot.kills >= sk.need.kills) || (sk.need.heads && tot.heads >= sk.need.heads);
+  }
+  function skins() {
+    const chosen = store("nachtschicht.skin") || "std";
+    I.skin = I.SKINS.some((k) => k.id === chosen && unlocked(k)) ? chosen : "std";
+    $("skins").innerHTML = I.SKINS.map((k) => {
+      const open = unlocked(k), need = k.need ? (k.need.waves ? "Welle " + k.need.waves : k.need.kills ? k.need.kills + " Kills" : k.need.heads + " Kopfschüsse") : "";
+      const sw = k.c ? "#" + k.c.alu.toString(16).padStart(6, "0") : k.pattern === "wood" ? "linear-gradient(135deg,#3c4a2c,#6e6648 50%,#2a2a1e)" : k.pattern === "digi" ? "linear-gradient(135deg,#1e2632,#46546a 50%,#141a22)" : "#2b2e31";
+      return `<button class="skin${k.id === I.skin ? " on" : ""}${open ? "" : " locked"}" data-id="${k.id}" ${open ? "" : "disabled"} title="${open ? k.name : "Freischalten: " + need}"><i style="background:${sw}"></i><span>${k.name}</span>${open ? "" : `<small>${need}</small>`}</button>`;
+    }).join("");
+  }
+  $("skins").addEventListener("click", (e) => {
+    const b = e.target.closest(".skin"); if (!b || b.disabled) return;
+    store("nachtschicht.skin", b.dataset.id); skins(); devKey = "";
+  });
   function start() {
     G.phase = "pause"; G.wave = 0; G.untilTime = T + 7;
     for (const a of actors.values()) a.dispose(); actors.clear(); infected.clear();
@@ -529,6 +547,9 @@
   // Hier lokal im Browser gespeichert; eine weltweite Liste braucht einen Server.
   const store = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || "null"); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } };
   function record() {
+    const tot = store("nachtschicht.totals") || { kills: 0, heads: 0 };
+    tot.kills += S.kills; tot.heads += S.headshots; store("nachtschicht.totals", tot);
+    skins();
     const deaths = (store("nachtschicht.deaths") || 0) + 1; store("nachtschicht.deaths", deaths);
     const run = { name: ($("name").value || "Namenlos").slice(0, 16), waves: Math.max(0, G.wave - 1), kills: S.kills, heads: S.headshots, earned: S.earned, date: Date.now() };
     const key = S.paid ? "nachtschicht.board.paid" : "nachtschicht.board.legit";
@@ -1150,6 +1171,7 @@
   if (touchOnly) $("mobile").classList.add("on");
   let device = null, devKey = "", knifeAt = -10, boostHTML = "";
   const knife = I.knife(); knife.visible = false; camera.add(knife);
+  skins();
   let last = performance.now();
   let groanAt = 0, heartAt = 0;
   const torchAim = new THREE.Quaternion();
