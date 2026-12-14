@@ -638,7 +638,7 @@ end)
 Input.WindowFocusReleased:Connect(function() held=false sprint(false) end)
 local function remove(id)
  local a=enemies[id]
- if a then a.rig:Destroy() enemies[id]=nil end
+ if a then if a.huelle then a.huelle:release() a.huelle=nil end a.rig:Destroy() enemies[id]=nil end
 end
 local function wipe()
  for id in enemies do remove(id) end
@@ -1004,6 +1004,7 @@ local preview=nil
 local function idle(cam,dt)
  if not preview then
   preview=I.new(17,1,V(10,0,9))
+  preview:skin(true)
   preview.health=1
  end
  local p=V(10+math.sin(time*.25)*1.45,0,9+math.cos(time*.41)*1.8)
@@ -1100,6 +1101,14 @@ Run:BindToRenderStep("Nachtschicht",Enum.RenderPriority.Camera.Value+2,function(
  end
  local eye=cam.CFrame.Position
  local closest=100
+ do
+  -- Realistische Hüllen nur für die nächsten Gegner (Anzahl und Reichweite je Grafikstufe)
+  local tq=Regie.tier(settings.tier)
+  local near={}
+  for _,e in enemies do if e.meshable then table.insert(near,{e,(e.pos-eye).Magnitude}) end end
+  table.sort(near,function(x,y) return x[2]<y[2] end)
+  for i,x in near do x[1]:skin(i<=(tq.meshes or 0) and x[2]<(tq.meshRange or 0)) end
+ end
  for _,e in enemies do
   e.acc=(e.acc or 0)+dt
   local distance=(e.pos-eye).Magnitude

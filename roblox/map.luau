@@ -652,11 +652,11 @@ new("UnreliableRemoteEvent",rs,"Bewegung")
 local s=d:GetService("ServerScriptService")
 d:GetService("StarterPlayer").EnableMouseLockOption=false
 local sp=new("StarterPlayerScripts",d:GetService("StarterPlayer"),"StarterPlayerScripts")
-for _,name in {"Plan","Wege","Kasse","Dienst","Visite","Infizierte","Regie"} do
+for _,name in {"Plan","Wege","Kasse","Dienst","Visite","Infizierte","Regie","Huelle"} do
  if fs.isFile(name..".luau") then
   local src=fs.readFile(name..".luau")
   require("@lune/luau").compile(src)
-  new(if name=="Visite" then "LocalScript" elseif name=="Dienst" then "Script" else "ModuleScript",if name=="Visite" then sp elseif name=="Plan" or name=="Infizierte" or name=="Regie" then rs else s,name,{Source=src})
+  new(if name=="Visite" then "LocalScript" elseif name=="Dienst" then "Script" else "ModuleScript",if name=="Visite" then sp elseif name=="Plan" or name=="Infizierte" or name=="Regie" or name=="Huelle" then rs else s,name,{Source=src})
  end
 end
 local bin=rb.serializePlace(d)

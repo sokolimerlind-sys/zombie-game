@@ -207677,10 +207677,10 @@ P.skins={
 -- Grafikstufen. ULTRA = alles, was Roblox hergibt; LOW für schwache Geräte.
 -- shadows: welche Deckenlampen Schatten werfen ("all", "main", "none")
 P.quality={
- {id="LOW",name="Niedrig",shadows="none",torchShadows=false,dust=0,beams=false,dof=false,bloom=.12,blood=.35,pools=8,debris=3,ragdoll=4,lod=16,curtains=false,lightning=.6},
- {id="MEDIUM",name="Mittel",shadows="main",torchShadows=true,dust=.4,beams=false,dof=false,bloom=.18,blood=.6,pools=16,debris=5,ragdoll=6,lod=25,curtains=true,lightning=.8},
- {id="HIGH",name="Hoch",shadows="main",torchShadows=true,dust=.8,beams=true,dof=true,bloom=.22,blood=1,pools=24,debris=8,ragdoll=9,lod=34,curtains=true,lightning=1},
- {id="ULTRA",name="Ultra",shadows="all",torchShadows=true,dust=1,beams=true,dof=true,bloom=.26,blood=1.3,pools=34,debris=12,ragdoll=14,lod=48,curtains=true,lightning=1},
+ {id="LOW",name="Niedrig",shadows="none",torchShadows=false,dust=0,beams=false,dof=false,bloom=.12,blood=.35,pools=8,debris=3,ragdoll=4,lod=16,meshes=0,meshRange=0,curtains=false,lightning=.6},
+ {id="MEDIUM",name="Mittel",shadows="main",torchShadows=true,dust=.4,beams=false,dof=false,bloom=.18,blood=.6,pools=16,debris=5,ragdoll=6,lod=25,meshes=6,meshRange=70,curtains=true,lightning=.8},
+ {id="HIGH",name="Hoch",shadows="main",torchShadows=true,dust=.8,beams=true,dof=true,bloom=.22,blood=1,pools=24,debris=8,ragdoll=9,lod=34,meshes=12,meshRange=120,curtains=true,lightning=1},
+ {id="ULTRA",name="Ultra",shadows="all",torchShadows=true,dust=1,beams=true,dof=true,bloom=.26,blood=1.3,pools=34,debris=12,ragdoll=14,lod=48,meshes=20,meshRange=170,curtains=true,lightning=1},
 }
 -- Lizenzierte Audiodateien aus dem Roblox Creator Store. 0 = nicht eingerichtet,
 -- dann nutzt das Spiel eingebaute Ersatzklänge. IDs bitte selbst eintragen, keine erfundenen.
@@ -207747,6 +207747,8 @@ return P
 local V,C,col=Vector3.new,CFrame.new,Color3.fromHex
 local A=CFrame.Angles
 local I={}
+-- Realistische Hülle (Skinned Mesh), falls Modul und Modell vorhanden sind
+pcall(function() I.Huelle=require(script.Parent:FindFirstChild("Huelle")) end)
 -- Gelenkmaße vor der Skalierung k
 local J={shoulderX=.6,shoulderY=1.16,upper=1,fore=1.3,hipX=.24,hipY=-.45,thigh=1.15,shin=1.12,neck=1.45}
 I.J=J
@@ -207812,6 +207814,7 @@ function I.new(id,kind,pos)
  local dark,blood,old,bone="0A0707","4A0707","2C0605","A99A80"
  local eyes=if boss then "FF3C18" elseif fast then "FF963B" elseif crawl then "D8F0FF" else "FFD890"
  local thin=if fast then .82 elseif boss then 1.18 else 1
+ a.meshable=kind==1 or kind==4
  a.pos=pos a.goal=pos a.kind=kind a.rot=0 a.yaw=0 a.phase=id*.768 a.k=k a.id=id
  -- kind: "skin", "cloth", "metal" oder "glow"
  local function bit(b,kindOf,x,y,z,w,h,d,c,rx,ry,rz,block)
@@ -207965,6 +207968,13 @@ function I.new(id,kind,pos)
  plate.AlwaysOnTop=false plate.MaxDistance=46 plate.StudsOffsetWorldSpace=V(0,k*3.6,0) plate.Parent=a.parts[1]
  local bg=Instance.new("Frame") bg.Size=UDim2.fromScale(1,1) bg.BackgroundColor3=col("14202D") bg.BorderSizePixel=0 bg.Parent=plate
  local bar=bg:Clone() bar.BackgroundColor3=col(eyes) bar.Parent=bg
+ -- Hülle ein/aus (Abstand, Grafikstufe); ohne Modell bleibt die Teile-Figur
+ function a:skin(on)
+  if on and not self.huelle and self.meshable and I.Huelle then
+   self.huelle=I.Huelle.attach(self,J)
+   if not self.huelle then self.meshable=false end
+  elseif self.huelle then self.huelle:show(on) end
+ end
  function a:animate(dt,here,time)
   local last=self.pos
   self.pos=self.pos:Lerp(self.goal,1-math.exp(-dt*21))
@@ -208029,6 +208039,7 @@ function I.new(id,kind,pos)
   bar.Size=UDim2.fromScale(self.health or 1,1)
   plate.Enabled=boss or (self.health or 1)<1
   self:move(pose)
+  if self.huelle then self.huelle:update(pose) end
  end
  return a
 end
@@ -208078,7 +208089,7 @@ function I.collapse(a,velocity,opts)
  opts=opts or {}
  if not a.bones then a:animate(.016,a.pos) end
  local k=a.k
- local roots={}
+ local roots,rootOff={},{}
  local plate=a.parts[1]:FindFirstChildOfClass("BillboardGui")
  if plate then plate:Destroy() end
  local cuts,burst=I.cuts(a.id or 0,opts)
@@ -208089,7 +208100,7 @@ function I.collapse(a,velocity,opts)
   if p.Material==Enum.Material.Neon then p.Material=Enum.Material.SmoothPlastic p.Color=col("201D1C") end
   if burst and bone=="Kopf" then p:Destroy() continue end
   if not roots[bone] then
-   roots[bone]=p
+   roots[bone]=p rootOff[bone]=a.offsets[i][2]
    p.CollisionGroup="Sturz"
    p.CanCollide=true
    p.CustomPhysicalProperties=PhysicalProperties.new(.75,.77,.03)
@@ -208165,6 +208176,10 @@ function I.collapse(a,velocity,opts)
  end
  if roots.Rumpf then roots.Rumpf.AssemblyAngularVelocity=V(2.6,.6,math.sin(a.phase)*4.1) end
  local head=if burst then a.bones.Kopf.Position else nil
+ if a.huelle then
+  -- Abgetrennte Glieder kann die Hülle nicht zeigen: dann übernimmt die Teile-Figur mit Gore
+  if burst or #cuts>0 then a.huelle:off() a.huelle=nil else a.huelle:ragdoll(roots,rootOff) end
+ end
  return a.rig,wounds,head
 end
 
@@ -208848,12 +208863,254 @@ return R
 ]]></string>
       </Properties>
     </Item>
+    <Item class="ModuleScript" referent="5847">
+      <Properties>
+        <string name="Name">Huelle</string>
+        <string name="Source"><![CDATA[-- Hülle: realistische Skinned-Mesh-Figur über der unsichtbaren Teile-Figur.
+-- Die Teile-Figur rechnet wie bisher Gang, Klettern, Treffer und Ragdoll; die Hülle
+-- liest daraus je Körperabschnitt die Drehung und setzt damit Bone.Transform.
+-- Fehlt das Modell (ReplicatedStorage.ZombiePatient), bleibt alles wie vorher.
+-- Richtungen werden nur aus Knochenpositionen bestimmt: Achsen und Ausrichtung
+-- der importierten Knochen spielen keine Rolle.
+local H={}
+local CF,V=CFrame.new,Vector3.new
+H.templateName="ZombiePatient"
+
+-- Abschnitt der Teile-Figur je Knochen. axial: Rumpfknochen behalten ihre Lage zum Körper;
+-- sonst zeigt der Knochen (von ihm zum Zielknochen) entlang der Abschnitts-Achse nach unten.
+local MAP={
+ {"root","Becken"},{"spine05","Becken"},{"spine04","Becken"},{"spine03","Becken","Rumpf"},
+ {"spine02","Rumpf"},{"spine01","Rumpf"},{"neck01","Rumpf","Kopf"},{"neck02","Kopf"},{"neck03","Kopf"},
+ {"head","Kopf"},{"jaw","Kiefer"},
+}
+for _,s in {{"L",-1},{"R",1}} do
+ local n,i=s[1],s[2]
+ table.insert(MAP,{"upperarm01."..n,"Arm"..i,nil,"lowerarm01."..n})
+ table.insert(MAP,{"upperarm02."..n,"Arm"..i,nil,"lowerarm01."..n,"upperarm01."..n})
+ table.insert(MAP,{"lowerarm01."..n,"Hand"..i,nil,"wrist."..n})
+ table.insert(MAP,{"lowerarm02."..n,"Hand"..i,nil,"wrist."..n,"lowerarm01."..n})
+ table.insert(MAP,{"wrist."..n,"Hand"..i,nil,"wrist."..n,"lowerarm01."..n})
+ table.insert(MAP,{"upperleg01."..n,"Bein"..i,nil,"lowerleg01."..n})
+ table.insert(MAP,{"upperleg02."..n,"Bein"..i,nil,"lowerleg01."..n,"upperleg01."..n})
+ table.insert(MAP,{"lowerleg01."..n,"Fuss"..i,nil,"foot."..n})
+ table.insert(MAP,{"lowerleg02."..n,"Fuss"..i,nil,"foot."..n,"lowerleg01."..n})
+end
+H.MAP=MAP
+
+local function rot(c) return c-c.Position end
+-- kürzeste Drehung, die Richtung a auf b legt
+local function fromTo(a,b)
+ local axis=a:Cross(b)
+ local d=math.clamp(a:Dot(b),-1,1)
+ if axis.Magnitude<1e-6 then
+  if d>0 then return CF() end
+  local o=if math.abs(a.X)<.9 then V(1,0,0) else V(0,1,0)
+  return CFrame.fromAxisAngle(a:Cross(o).Unit,math.pi)
+ end
+ return CFrame.fromAxisAngle(axis.Unit,math.acos(d))
+end
+
+-- Pool: abgelegte Hüllen werden wiederverwendet statt neu geklont
+local pool={}
+function H.template()
+ local ok,rs=pcall(function() return game:GetService("ReplicatedStorage") end)
+ if not ok or not rs then return nil end
+ local t=rs:FindFirstChild(H.templateName)
+ if t and t:IsA("Model") then return t end
+ return nil
+end
+
+-- Ruhelage aller Knochen relativ zum Wurzelteil (eigene Rechnung, keine WorldCFrame nötig)
+local function restFrames(root,bones)
+ local rest={}
+ for _,b in bones do
+  local p=b.Parent
+  local base=if p==root then CF() elseif rest[p] then rest[p] else nil
+  if base then rest[b]=base*b.CFrame end
+ end
+ return rest
+end
+
+local function build(model,k,J)
+ local bones,byName,parts={},{},{}
+ for _,o in model:GetDescendants() do
+  if o:IsA("Bone") then table.insert(bones,o) byName[o.Name]=o
+  elseif o:IsA("BasePart") then table.insert(parts,o) end
+ end
+ local rootBone=byName.root
+ if not rootBone or #parts==0 then return nil end
+ local root=rootBone.Parent
+ while root and not root:IsA("BasePart") do root=root.Parent end
+ if not root then return nil end
+ for _,need in {"neck01","upperarm01.L","upperarm01.R","upperleg01.L","upperleg01.R","lowerleg01.L","foot.L"} do
+  if not byName[need] then return nil end
+ end
+ local rest=restFrames(root,bones)
+ local function pos(n) return rest[byName[n]].Position end
+ -- Größe an die Beinlänge der Teile-Figur angleichen
+ local leg=(pos("upperleg01.L")-pos("lowerleg01.L")).Magnitude+(pos("lowerleg01.L")-pos("foot.L")).Magnitude
+ local want=(J.thigh+J.shin)*k
+ if math.abs(want/leg-1)>.01 then
+  local ok=pcall(function() model:ScaleTo(model:GetScale()*want/leg) end)
+  if ok then rest=restFrames(root,bones) end
+ end
+ -- Körperrahmen des Modells: rechts, oben, hinten; Ursprung in der Hüftmitte
+ local up=(pos("neck01")-pos("root")).Unit
+ local r0=pos("upperarm01.R")-pos("upperarm01.L")
+ local right=(r0-up*r0:Dot(up)).Unit
+ local back=right:Cross(up)
+ local hip=(pos("upperleg01.L")+pos("upperleg01.R"))/2
+ local F=CFrame.fromMatrix(hip,right,up,back)
+ local Finv=rot(F):Inverse()
+ local drive={}
+ for _,m in MAP do
+  local b=byName[m[1]]
+  if b and rest[b] then
+   local Brest=rot(rest[b])
+   local G
+   if m[4] and byName[m[4]] then
+    local from=byName[m[5] or m[1]]
+    local d=(rest[byName[m[4]]].Position-rest[from].Position).Unit
+    local a=F:VectorToWorldSpace(V(0,-1,0))
+    G=Finv*fromTo(a,d):Inverse()*Brest
+   else
+    G=Finv*Brest
+   end
+   drive[b]={seg=m[2],mix=m[3],G=G}
+  end
+ end
+ local offs={}
+ for _,p in parts do offs[p]=root.CFrame:Inverse()*p.CFrame end
+ return {model=model,root=root,bones=bones,parts=parts,offs=offs,drive=drive,Finv=F:Inverse(),hipY=J.hipY*k,
+  transparency=(function() local t={} for _,p in parts do t[p]=p.Transparency end return t end)()}
+end
+
+local Ctrl={}
+Ctrl.__index=Ctrl
+
+-- a: Figur aus Infizierte.new; J: Gelenkmaße; template optional (Tests)
+function H.attach(a,J,template)
+ template=template or H.template()
+ if not template then return nil end
+ local data=table.remove(pool)
+ if data and data.k~=a.k then data.model:Destroy() data=nil end
+ data=data or build(template:Clone(),a.k,J)
+ if not data then return nil end
+ data.k=a.k
+ local m=data.model
+ m.Name="Huelle"
+ for _,p in data.parts do
+  p.Anchored=true p.CanCollide=false p.CanQuery=false p.CanTouch=false
+ end
+ m.Parent=a.rig
+ local c=setmetatable({data=data,a=a,shown=false},Ctrl)
+ c:show(true)
+ return c
+end
+
+-- Sichtbarkeit umschalten: entweder Hülle oder Teile-Figur
+function Ctrl:show(on)
+ if self.shown==on then return end
+ self.shown=on
+ local d=self.data
+ for _,p in d.parts do p.Transparency=if on then d.transparency[p] else 1 end
+ local a=self.a
+ a.partAlpha=a.partAlpha or {}
+ for _,p in a.parts do
+  if p.Parent then
+   if a.partAlpha[p]==nil then a.partAlpha[p]=p.Transparency end
+   p.Transparency=if on then 1 else a.partAlpha[p]
+  end
+ end
+ for _,o in a.rig:GetDescendants() do
+  if o:IsA("Decal") then o.Transparency=if on then 1 else 0 end
+ end
+end
+
+-- segs: Weltlage je Abschnitt (Becken, Rumpf, Kopf, Kiefer, Arm±1, Hand±1, Bein±1, Fuss±1)
+function Ctrl:update(segs)
+ if not self.shown then return end
+ local d=self.data
+ local body=segs.Becken
+ if not body then return end
+ local rootCF=body*CF(0,d.hipY,0)*d.Finv
+ local moving,cfs={},{}
+ local world={}
+ for i,p in d.parts do
+  local c=rootCF*d.offs[p]
+  world[p]=c moving[i]=p cfs[i]=c
+ end
+ pcall(function() workspace:BulkMoveTo(moving,cfs,Enum.BulkMoveMode.FireCFrameChanged) end)
+ local head=segs.Kopf
+ for _,b in d.bones do
+  local parent=world[b.Parent] or rootCF
+  local base=parent*b.CFrame
+  local dr=d.drive[b]
+  local T=CF()
+  if dr then
+   local s=segs[dr.seg]
+   if dr.seg=="Kiefer" and s and head then
+    -- nur die Öffnung über die Ruhehaltung der Teile-Figur hinaus
+    s=rot(head)*(rot(head):Inverse()*rot(s))*CFrame.Angles(-.08,0,.04):Inverse()
+   end
+   if dr.mix and s and segs[dr.mix] then s=s:Lerp(segs[dr.mix],.5) end
+   if s then T=rot(base):Inverse()*rot(s)*dr.G end
+  end
+  b.Transform=T
+  world[b]=base*T
+ end
+end
+
+-- Tod: Hülle folgt den physikalischen Teilen. roots[Abschnitt]=Teil, offsets[Abschnitt]=Lage des Teils im Abschnitt
+local ragdolls={}
+local stepping=false
+function Ctrl:ragdoll(roots,offsets)
+ self.roots=roots self.offsets=offsets
+ ragdolls[self]=true
+ if not stepping then
+  stepping=true
+  pcall(function()
+   game:GetService("RunService").Heartbeat:Connect(function() H.step() end)
+  end)
+ end
+end
+function H.step()
+ for c in ragdolls do
+  if not c.data.model.Parent or not c.roots.Becken or not c.roots.Becken.Parent then
+   ragdolls[c]=nil
+  else
+   local segs={}
+   for name,p in c.roots do segs[name]=p.CFrame*c.offsets[name]:Inverse() end
+   segs.Kiefer=nil
+   c:update(segs)
+  end
+ end
+end
+-- Hülle entfernen (z. B. bei abgetrennten Gliedern), Teile-Figur wieder zeigen
+function Ctrl:off()
+ self:show(false)
+ ragdolls[self]=nil
+ self.data.model:Destroy()
+end
+-- Zurück in den Pool (beim Entfernen eines lebenden Gegners)
+function Ctrl:release()
+ ragdolls[self]=nil
+ local d=self.data
+ if not d.model.Parent then return end
+ for _,b in d.bones do b.Transform=CF() end
+ d.model.Parent=nil
+ if #pool<24 then table.insert(pool,d) else d.model:Destroy() end
+end
+return H
+]]></string>
+      </Properties>
+    </Item>
   </Item>
-  <Item class="ServerScriptService" referent="5847">
+  <Item class="ServerScriptService" referent="5848">
     <Properties>
       <string name="Name">ServerScriptService</string>
     </Properties>
-    <Item class="ModuleScript" referent="5848">
+    <Item class="ModuleScript" referent="5849">
       <Properties>
         <string name="Name">Wege</string>
         <string name="Source"><![CDATA[-- Flussfelder auf dem Klinikgrundriss. Möbel und gekaufte Türen teilen dieselbe Geometrie.
@@ -208935,7 +209192,7 @@ return Nav
 ]]></string>
       </Properties>
     </Item>
-    <Item class="ModuleScript" referent="5849">
+    <Item class="ModuleScript" referent="5850">
       <Properties>
         <string name="Name">Kasse</string>
         <string name="Source"><![CDATA[-- Dauerhafte Medaillen, Wiederbelebungen, Kill- und Todeszähler. Skins laufen über Game Pässe.
@@ -209010,7 +209267,7 @@ return Store
 ]]></string>
       </Properties>
     </Item>
-    <Item class="Script" referent="5850">
+    <Item class="Script" referent="5851">
       <Properties>
         <string name="Name">Dienst</string>
         <string name="Source"><![CDATA[local Players=game:GetService("Players")
@@ -210123,16 +210380,16 @@ end)
       </Properties>
     </Item>
   </Item>
-  <Item class="StarterPlayer" referent="5851">
+  <Item class="StarterPlayer" referent="5852">
     <Properties>
       <string name="Name">StarterPlayer</string>
       <bool name="EnableMouseLockOption">false</bool>
     </Properties>
-    <Item class="StarterPlayerScripts" referent="5852">
+    <Item class="StarterPlayerScripts" referent="5853">
       <Properties>
         <string name="Name">StarterPlayerScripts</string>
       </Properties>
-      <Item class="LocalScript" referent="5853">
+      <Item class="LocalScript" referent="5854">
         <Properties>
           <string name="Name">Visite</string>
           <string name="Source"><![CDATA[local Players=game:GetService("Players")
@@ -210775,7 +211032,7 @@ end)
 Input.WindowFocusReleased:Connect(function() held=false sprint(false) end)
 local function remove(id)
  local a=enemies[id]
- if a then a.rig:Destroy() enemies[id]=nil end
+ if a then if a.huelle then a.huelle:release() a.huelle=nil end a.rig:Destroy() enemies[id]=nil end
 end
 local function wipe()
  for id in enemies do remove(id) end
@@ -211141,6 +211398,7 @@ local preview=nil
 local function idle(cam,dt)
  if not preview then
   preview=I.new(17,1,V(10,0,9))
+  preview:skin(true)
   preview.health=1
  end
  local p=V(10+math.sin(time*.25)*1.45,0,9+math.cos(time*.41)*1.8)
@@ -211237,6 +211495,14 @@ Run:BindToRenderStep("Nachtschicht",Enum.RenderPriority.Camera.Value+2,function(
  end
  local eye=cam.CFrame.Position
  local closest=100
+ do
+  -- Realistische Hüllen nur für die nächsten Gegner (Anzahl und Reichweite je Grafikstufe)
+  local tq=Regie.tier(settings.tier)
+  local near={}
+  for _,e in enemies do if e.meshable then table.insert(near,{e,(e.pos-eye).Magnitude}) end end
+  table.sort(near,function(x,y) return x[2]<y[2] end)
+  for i,x in near do x[1]:skin(i<=(tq.meshes or 0) and x[2]<(tq.meshRange or 0)) end
+ end
  for _,e in enemies do
   e.acc=(e.acc or 0)+dt
   local distance=(e.pos-eye).Magnitude

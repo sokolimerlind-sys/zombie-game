@@ -4,6 +4,8 @@
 local V,C,col=Vector3.new,CFrame.new,Color3.fromHex
 local A=CFrame.Angles
 local I={}
+-- Realistische Hülle (Skinned Mesh), falls Modul und Modell vorhanden sind
+pcall(function() I.Huelle=require(script.Parent:FindFirstChild("Huelle")) end)
 -- Gelenkmaße vor der Skalierung k
 local J={shoulderX=.6,shoulderY=1.16,upper=1,fore=1.3,hipX=.24,hipY=-.45,thigh=1.15,shin=1.12,neck=1.45}
 I.J=J
@@ -69,6 +71,7 @@ function I.new(id,kind,pos)
  local dark,blood,old,bone="0A0707","4A0707","2C0605","A99A80"
  local eyes=if boss then "FF3C18" elseif fast then "FF963B" elseif crawl then "D8F0FF" else "FFD890"
  local thin=if fast then .82 elseif boss then 1.18 else 1
+ a.meshable=kind==1 or kind==4
  a.pos=pos a.goal=pos a.kind=kind a.rot=0 a.yaw=0 a.phase=id*.768 a.k=k a.id=id
  -- kind: "skin", "cloth", "metal" oder "glow"
  local function bit(b,kindOf,x,y,z,w,h,d,c,rx,ry,rz,block)
@@ -222,6 +225,13 @@ function I.new(id,kind,pos)
  plate.AlwaysOnTop=false plate.MaxDistance=46 plate.StudsOffsetWorldSpace=V(0,k*3.6,0) plate.Parent=a.parts[1]
  local bg=Instance.new("Frame") bg.Size=UDim2.fromScale(1,1) bg.BackgroundColor3=col("14202D") bg.BorderSizePixel=0 bg.Parent=plate
  local bar=bg:Clone() bar.BackgroundColor3=col(eyes) bar.Parent=bg
+ -- Hülle ein/aus (Abstand, Grafikstufe); ohne Modell bleibt die Teile-Figur
+ function a:skin(on)
+  if on and not self.huelle and self.meshable and I.Huelle then
+   self.huelle=I.Huelle.attach(self,J)
+   if not self.huelle then self.meshable=false end
+  elseif self.huelle then self.huelle:show(on) end
+ end
  function a:animate(dt,here,time)
   local last=self.pos
   self.pos=self.pos:Lerp(self.goal,1-math.exp(-dt*21))
@@ -286,6 +296,7 @@ function I.new(id,kind,pos)
   bar.Size=UDim2.fromScale(self.health or 1,1)
   plate.Enabled=boss or (self.health or 1)<1
   self:move(pose)
+  if self.huelle then self.huelle:update(pose) end
  end
  return a
 end
@@ -335,7 +346,7 @@ function I.collapse(a,velocity,opts)
  opts=opts or {}
  if not a.bones then a:animate(.016,a.pos) end
  local k=a.k
- local roots={}
+ local roots,rootOff={},{}
  local plate=a.parts[1]:FindFirstChildOfClass("BillboardGui")
  if plate then plate:Destroy() end
  local cuts,burst=I.cuts(a.id or 0,opts)
@@ -346,7 +357,7 @@ function I.collapse(a,velocity,opts)
   if p.Material==Enum.Material.Neon then p.Material=Enum.Material.SmoothPlastic p.Color=col("201D1C") end
   if burst and bone=="Kopf" then p:Destroy() continue end
   if not roots[bone] then
-   roots[bone]=p
+   roots[bone]=p rootOff[bone]=a.offsets[i][2]
    p.CollisionGroup="Sturz"
    p.CanCollide=true
    p.CustomPhysicalProperties=PhysicalProperties.new(.75,.77,.03)
@@ -422,6 +433,10 @@ function I.collapse(a,velocity,opts)
  end
  if roots.Rumpf then roots.Rumpf.AssemblyAngularVelocity=V(2.6,.6,math.sin(a.phase)*4.1) end
  local head=if burst then a.bones.Kopf.Position else nil
+ if a.huelle then
+  -- Abgetrennte Glieder kann die Hülle nicht zeigen: dann übernimmt die Teile-Figur mit Gore
+  if burst or #cuts>0 then a.huelle:off() a.huelle=nil else a.huelle:ragdoll(roots,rootOff) end
+ end
  return a.rig,wounds,head
 end
 

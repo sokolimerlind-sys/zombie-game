@@ -38,8 +38,17 @@ IMPORT IN ROBLOX STUDIO (falls nicht per API hochgeladen)
         ColorMap     = *_farbe     NormalMap = *_normal    RoughnessMap = *_rauheit
      Für Haare nur ColorMap = haar_farbe und AlphaMode = Transparency.
   6. Das Modell als "ZombiePatient" nach ReplicatedStorage legen.
-  STAND: Das Einbinden in die Spiel-Skripte (Infizierte.luau) ist noch
-  NICHT umgesetzt. Bis dahin laufen die bisherigen Teile-Zombies.
+  Danach nutzt das Spiel das Modell automatisch (roblox/Huelle.luau):
+    - normale Zombies und Kriecher bekommen die Hülle, die nächsten zuerst
+      (Grafikstufe: Niedrig 0, Mittel 6 bis 70 Studs, Hoch 12 bis 120,
+      Ultra 20 bis 170). Weiter weg: die bisherigen Teile-Figuren.
+    - die Knochen folgen der bestehenden Animation (Gang, Klettern,
+      Barrikade, Trefferzucken) und beim Tod der Ragdoll-Physik.
+    - werden Glieder abgetrennt, übernimmt die Teile-Figur mit Gore.
+    - ohne Modell: alles wie vorher (keine Fehler).
+  Getestet mit Lune (roblox/skin.luau) an einem nachgebauten Skelett aus
+  genau diesem Export. Im echten Roblox noch NICHT getestet, weil das
+  Modell erst hochgeladen werden muss.
 
 NEU ERZEUGEN
   python blender/zombie.py           (Modell, ~1 min)

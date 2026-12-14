@@ -26,6 +26,7 @@ Plattform: **Roblox** (Luau). Eine ältere Web-Version (Three.js) liegt in `web/
 | `roblox/Dienst.luau` | Server: Wellen, Treffer, Kriecher, Horror-Regisseur |
 | `roblox/Visite.luau` | Client: Menü, HUD, Einstellungen, Kamera, Effekte |
 | `roblox/Kasse.luau`, `Wege.luau` | Speicherstand (DataStore), Wegfindung |
+| `roblox/Huelle.luau` | Realistische Hülle: Skinned-Mesh-Zombie folgt der Teile-Figur über `Bone.Transform`, Ragdoll, Pool, Rückfall (Test: `lune run skin`) |
 | `roblox/map.luau` | **Lune-Build-Skript**: baut die komplette Karte und schreibt `Nachtschicht-4-Blackout.rbxl/.rbxlx` |
 | `roblox/paths.luau joint.luau pulse.luau gui.luau boss.luau spuk.luau` | Lune-Tests (alle grün beim letzten Build) |
 | `roblox/BLACKOUT.txt` | Änderungsprotokoll + Einschränkungen der Version 4.0 |
@@ -40,7 +41,7 @@ In Studio: `Plan`, `Regie`, `Infizierte` → ReplicatedStorage;
 ### Bauen / Testen
 - Lune 0.11.x installieren (https://github.com/lune-org/lune/releases)
 - `cd roblox && lune run map` → erzeugt die `.rbxl`
-- Tests: `lune run paths`, `joint`, `pulse`, `gui`, `boss`, `spuk`
+- Tests: `lune run paths`, `joint`, `pulse`, `gui`, `boss`, `spuk`, `skin`
 
 ## 3. Aktueller Auftrag (vom Nutzer)
 
@@ -92,13 +93,14 @@ Läuft mit Blender 5.x oder dem Python-Modul `bpy` 5.3 (CPU, Cycles).
   - Renders: `Vorschau/Flur/flur-weit.png`, `flur-zombie-nah.png`.
   - Steuerung über Umgebungsvariablen `SAMPLES`, `EXPO`, `SHOTS=weit,nah`.
 
+- `blender/export_roblox.py` baut daraus das Roblox-Paket `assets/modelle/zombie-patient/`:
+  - FBX mit 71 Knochen; alle Teile unter 20 000 Dreiecken;
+  - Texturen gebacken (Farbe, Normal, Rauheit, 1024 px);
+  - Anleitung in `LIESMICH.txt`.
+
 ### Bekannte Schwächen / nächste Grafik-Schritte
-- Zombie: keine Haare (Haar-Karten fehlen), Zähne nicht sichtbar, Kittel könnte lockerer fallen.
-- Materialien sind **prozedural** → für Roblox müssen sie gebacken werden:
-  - Texturen Color/Normal/Roughness, max. 1024×1024;
-  - danach MeshPart + SurfaceAppearance.
-- Polygonzahl pro MeshPart muss unter ca. 20 000 Dreiecken bleiben; LOD-Stufen anlegen.
-- Export: FBX mit Armature (Skinned Mesh) für den Roblox-3D-Importer bzw. die Open-Cloud-Assets-API.
+- Zombie: Kittel könnte lockerer fallen; Zähne nur bei offenem Mund sichtbar.
+- Upload nach Roblox steht noch aus (siehe 6.).
 - In der Flur-Szene: Liege zu klotzig, hängende Deckenplatte wirkt unnatürlich, Tür nur angedeutet.
 - Weitere Figuren (Arzt, Pflegekraft, Wachmann, Besucher): gleiche Pipeline, andere Targets und Kleidung.
 - **Realistische Erwartung:** Roblox rendert in Echtzeit. Das Ergebnis im Spiel wird
