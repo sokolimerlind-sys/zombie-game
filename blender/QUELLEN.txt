@@ -1,0 +1,18 @@
+Blender-Pipeline für realistische Figuren (Nachtschicht 4.0 – THE BLACKOUT)
+
+Basis: MakeHuman 1.x, https://github.com/makehumancommunity/makehuman
+  makehuman/data/3dobjs/base.obj           Menschliches Basismesh
+  makehuman/data/rigs/default.mhskel       Skelett, 163 Knochen (Finger, Kiefer, Augen, Gesicht)
+  makehuman/data/rigs/default_weights.mhw  Hautgewichte
+  makehuman/data/targets/macrodetails/universal-male-old-minmuscle-minweight.target
+  makehuman/data/targets/macrodetails/caucasian-male-old.target
+Lizenz: CC0 1.0 (laut LICENSE.md des Projekts, Abschnitt C: Basismesh,
+Targets, Texturen, Kleidung, Posen sind CC0; Ausgaben sind frei nutzbar).
+
+Eigene Arbeit (dieses Projekt): Zombie-Verformung, Kleidung, Materialien
+(prozedural: Haut, Adern, Blut, Stoff), Pose, Beleuchtung.
+
+Ausführen: Blender 5.x (oder Python-Modul bpy 5.3)
+  python zombie.py -- out    -> out/zombie.blend
+  python render.py           -> out/voll.png, out/gesicht.png
+Die MakeHuman-Dateien vorher nach MH (Pfad oben im Skript) laden.
