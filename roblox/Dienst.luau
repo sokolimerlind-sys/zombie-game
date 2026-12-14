@@ -5,6 +5,7 @@ local Http=game:GetService("HttpService")
 local Rep=game:GetService("ReplicatedStorage")
 local Physics=game:GetService("PhysicsService")
 local P=require(Rep.Plan)
+local Regie=require(Rep.Regie)
 local Store=require(script.Parent.Kasse)
 local map=workspace.Klinik13
 local nav=require(script.Parent.Wege).new(map)
@@ -18,12 +19,16 @@ local function tell(s,action,...)
  if s.live then event:FireClient(s.p,action,...) end
 end
 local function all(action,...) event:FireAllClients(action,...) end
+local haunt
 local function toast(s,text) tell(s,"note",text) end
 local sessions,infected,gates,opened,available={},{},{},{},{[1]=true}
 -- Power-ups wirken für das ganze Team
 local boosts={kill=0,cash=0}
 local drops,dropSerial,sinceDrop={},0,0
 local phase,wave,untilTime="lobby",0,0
+-- Horror-Regie: eigener Zufall, nächstes Ereignis nach P.spookGap Sekunden
+local spookRoll=Regie.rng(os.time())
+local spookAt,lastSpook=0,nil
 local remaining,total,count,serial=0,0,0,0
 local spawnTimer,hpBase,speedBase,cycle=0,0,0,0
 local product,loading,transactions=nil,true,0
@@ -479,7 +484,7 @@ Players.PlayerRemoving:Connect(function(p)
  if phase=="fight" or phase=="pause" then record(s) end
  if not next(sessions) then
   resetWindows() orbs={} drops={}
-  phase="lobby" wave=0 count=0 infected={} remaining=0
+  phase="lobby" wave=0 count=0 infected={} remaining=0 spookAt=0
   for i in P.doors do gate(i,false) end
   access()
  end
@@ -694,8 +699,10 @@ local function zone(e,origin,ray,t,stamp)
  local top=intersection(origin,ray,head.Position+head.UpVector*.05*k,.5*k)
  local chest=intersection(origin,ray,torso.Position+torso.UpVector*.85*k,.66*k)
  local belly=intersection(origin,ray,torso.Position+torso.UpVector*.2*k,.58*k)
- local thighs=intersection(origin,ray,body.Position-V(0,.9*k,0),.62*k)
- local shins=intersection(origin,ray,body.Position-V(0,2*k,0),.6*k)
+ local legs=if e.kind==4 then body*CFrame.new(0,-.55,.6) else body*CFrame.new(0,-.9*k,0)
+ local feet=if e.kind==4 then body*CFrame.new(0,-.7,1.75) else body*CFrame.new(0,-2*k,0)
+ local thighs=intersection(origin,ray,legs.Position,.62*k)
+ local shins=intersection(origin,ray,feet.Position,.6*k)
  local normal=math.min(chest,belly,thighs,shins)
  if top<normal then return top,true end
  return normal,false
@@ -790,7 +797,7 @@ local function emit(s,dir,stamp)
    end
   end
  end
- all("beam",s.p.UserId,origin,endPoint,s.gun,s.level,jumps,target~=nil,cash,critical,direct)
+ all("beam",s.p.UserId,origin,endPoint,s.gun,s.level,jumps,target~=nil,cash,critical,direct,target and target.id)
  if am.mag==0 then reload(s) end
  state(s)
 end
@@ -880,12 +887,13 @@ local function addEnemy()
  if #safe>0 then points=safe end
  if #points==0 then return false end
  local w=points[math.random(#points)]
- local kind=if wave%5==0 and remaining==total then 3 elseif wave>=3 and math.random()<.24 then 2 else 1
- local hp=math.floor(hpBase*(if kind==3 then 5 elseif kind==2 then .78 else 1))
+ local roll=math.random()
+ local kind=if wave%5==0 and remaining==total then 3 elseif wave>=3 and roll<.24 then 2 elseif wave>=4 and roll<.36 then 4 else 1
+ local hp=math.floor(hpBase*(if kind==3 then 5 elseif kind==2 then .78 elseif kind==4 then .9 else 1))
  serial+=1
  local pos=w.obj.Position-w.dir*6.45
  local e={id=serial,x=pos.X,z=pos.Z,yaw=math.atan2(-w.dir.X,-w.dir.Z),hp=hp,max=hp,kind=kind,cool=0,
-  speed=speedBase*(if kind==2 then 1.32 elseif kind==3 then .86 else 1),
+  speed=speedBase*(if kind==2 then 1.32 elseif kind==3 then .86 elseif kind==4 then .6 else 1),
   window=w,stage=1,enter=0,history={}}
  w.busy=serial w.prompt.Enabled=false
  infected[serial]=e
@@ -926,7 +934,7 @@ end
 local function hurt(s,e,t)
  if t<s.protect or t<e.cool then return end
  e.cool=t+1.15
- s.hp=math.max(0,s.hp-(if e.kind==3 then 33 else 18))
+ s.hp=math.max(0,s.hp-(if e.kind==3 then 33 elseif e.kind==4 then 14 else 18))
  s.lastHit=t
  tell(s,"hurt",V(e.x,3,e.z))
  if s.hp<=0 then down(s) else state(s) end
@@ -1048,6 +1056,19 @@ local function snapshot()
  move:FireAllClients(b,tm)
 end
 local acc,net,hud=0,0,0
+-- Seltene, zufällige Spukereignisse im Raum eines lebenden Spielers
+function haunt(t)
+ if spookAt==0 then spookAt=t+Regie.gap(spookRoll())*.5 return end
+ if t<spookAt then return end
+ spookAt=t+Regie.gap(spookRoll())
+ local alive={}
+ for _,s in sessions do if s.alive and s.root then table.insert(alive,s) end end
+ if #alive==0 then return end
+ local s=alive[1+math.floor(spookRoll()*#alive)]
+ local kind=Regie.pick(spookRoll(),lastSpook)
+ lastSpook=kind
+ all("spuk",kind,P.room(s.root.Position.X,s.root.Position.Z),math.floor(spookRoll()*1e6))
+end
 Run.Heartbeat:Connect(function(dt)
  if roll then finishBox(clock()) end
  if phase=="lobby" or phase=="over" then return end
@@ -1068,6 +1089,7 @@ Run.Heartbeat:Connect(function(dt)
  end
  pulse(t)
  pickup(t)
+ haunt(t)
  if phase=="pause" and t>=untilTime then waveStart() end
  if phase=="fight" then
   if remaining+count==0 and transactions==0 then cleared() return end

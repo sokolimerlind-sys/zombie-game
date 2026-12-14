@@ -600,9 +600,11 @@ for i,room in P.rooms do
  end
  -- Mehr Pfützen unter den Deckenlöchern und den undichten Rohren
  for n=1,6 do
-  local q=f*at(rng(-26,26),.008,rng(-26,26))
-  local o=rod(p,"Pfütze",q,rng(10,32)/10,.02,"0F2430","Glass")
-  o.Transparency=.38 o.Reflectance=.32
+  local x,z=spot(i,2,false)
+  if x then
+   local o=rod(p,"Pfütze",f*at(x,.008,z),rng(10,32)/10,.02,"0F2430","Glass")
+   o.Transparency=.38 o.Reflectance=.32
+  end
  end
 end
 -- Eigenes Kistenmodell. Die Sockel bleiben bei einem Ortswechsel stehen.

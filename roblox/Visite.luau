@@ -10,6 +10,11 @@ local event,move=Rep:WaitForChild("Funk"),Rep:WaitForChild("Bewegung")
 local P=require(Rep:WaitForChild("Plan"))
 local I=require(Rep:WaitForChild("Infizierte"))
 I.pose=P.pose
+local Regie=require(Rep:WaitForChild("Regie"))
+-- Einstellungen: Grafikstufe, Kamerawackeln, Lichtblitze (0 / .5 / 1)
+local settings={tier="HIGH",shake=true,flash=1}
+-- Kino-Zustand: Herzschlag, Rütteln, Kopfbewegung, Vignette
+local cine={beat=0,beatAt=-10,shake=-10,phase=0,amp=0,vignette={}}
 local map=workspace:WaitForChild("Klinik13")
 local V,C,V2=Vector3.new,CFrame.new,Vector2.new
 local col=Color3.fromHex
@@ -75,7 +80,7 @@ local function dock(parent,ax,ay,x,y,w,h,c)
  stroke(f,slate,.06)
  return f,new("UIScale",f,{Scale=1})
 end
-local intro=new("Frame",menu,{Size=off(540,580),AnchorPoint=V2(0,.5),Position=UDim2.new(0,64,.5,0),BackgroundColor3=col("050709"),BackgroundTransparency=1,BorderSizePixel=0})
+local intro=new("Frame",menu,{Size=off(540,640),AnchorPoint=V2(0,.5),Position=UDim2.new(0,64,.5,0),BackgroundColor3=col("050709"),BackgroundTransparency=1,BorderSizePixel=0})
 round(intro,12)
 local is=new("UIScale",intro,{Scale=1})
 box(intro,0,30,3,112,blood)
@@ -106,10 +111,11 @@ local second,secondText=menuButton("",46,false)
 second.Visible=false
 local lockerButton=menuButton("WAFFENSKINS",46,false)
 local boardButton=menuButton("BESTENLISTE",46,false)
+cine.button=menuButton("EINSTELLUNGEN",46,false)
 local keys=face(text(intro,"",20,0,440,40,14,col("6F7A7C")),TYPE)
 local function stack()
  local y=284
- for _,b in {primary,second,lockerButton,boardButton} do
+ for _,b in {primary,second,lockerButton,boardButton,cine.button} do
   if b.Visible then b.Position=off(20,y) y+=b.Size.Y.Offset+8 end
  end
  keys.Position=off(20,y+10)
@@ -169,6 +175,7 @@ round(shoot,43)
 local swap=button(hud,"Wechsel",0,0,88,41,slate,white)
 swap.AnchorPoint=V2(1,.5) swap.Position=UDim2.new(1,-116,.57,0)
 local touch=Input.TouchEnabled and not Input.MouseEnabled
+settings.tier=Regie.default(touch)
 shoot.Visible=touch swap.Visible=touch
 local function layout()
  local size=overlay.AbsoluteSize
@@ -183,7 +190,7 @@ local function layout()
  intro.AnchorPoint=if roomy then V2(0,.5) else V2(.5,.5)
  intro.Position=if roomy then UDim2.new(0,math.floor(math.clamp(size.X*.05,24,90)),.5,0) else UDim2.new(.5,0,.5,0)
  intro.BackgroundTransparency=if roomy then 1 else .12
- is.Scale=math.clamp(math.min((size.Y-40)/580,(if roomy then (if wide then size.X*.44 else size.X*.6) else size.X-20)/540),.4,1.2)
+ is.Scale=math.clamp(math.min((size.Y-40)/640,(if roomy then (if wide then size.X*.44 else size.X*.6) else size.X-20)/540),.4,1.2)
  version.Visible=size.Y>420
  boostLine.Position=UDim2.new(.5,0,0,math.floor((if size.X<760 then 47 else 13)+70*k))
  top.Position=UDim2.new(.5,0,0,if size.X<760 then 47 else 13)
@@ -303,7 +310,7 @@ local function burst(pos,dir,n)
  local holder=new("Part",workspace,{Name="Blutstoss",Anchored=true,CanCollide=false,CanTouch=false,CanQuery=false,Transparency=1,Size=V(.1,.1,.1),
   CFrame=CFrame.lookAt(pos,pos+(if dir and dir.Magnitude>.01 then dir else V(0,1,0)))})
  local pe=emitter(holder)
- pcall(function() pe:Emit(n) end)
+ pcall(function() pe:Emit(math.max(1,math.floor(n*Regie.tier(settings.tier).blood))) end)
  game:GetService("Debris"):AddItem(holder,1.6)
 end
 local function pool(x,z,size)
@@ -311,7 +318,7 @@ local function pool(x,z,size)
   Material=Enum.Material.Glass,Color=col("2E0303"),Transparency=.08,Reflectance=.12,Size=V(.03,.3,.3),CFrame=C(x,.04+#pools*.0004,z)*CFrame.Angles(0,0,math.pi/2)})
  ease(p,2.4,{Size=V(.03,size,size*(.75+math.random()*.4))})
  table.insert(pools,p)
- if #pools>28 then table.remove(pools,1):Destroy() end
+ while #pools>Regie.tier(settings.tier).pools do table.remove(pools,1):Destroy() end
 end
 local function chunks(pos,n)
  for i=1,n do
@@ -497,7 +504,13 @@ local function feedback(cam,dt,t)
  dip=dip*dip*(3-2*dip)
  speedBlend+=((if wants then 1 else 0)-speedBlend)*(1-math.exp(-dt*9))
  cam.FieldOfView=76+speedBlend*6+dip*3
- if h then h.CameraOffset=V(0,-1.57*dip,0) end
+ -- Kamerabewegung beim Gehen und Rütteln bei Treffern (abschaltbar)
+ cine.amp+=((if moving and settings.shake then 1 else 0)-cine.amp)*(1-math.exp(-dt*8))
+ cine.phase+=dt*(if wants then 13.5 else 9)*cine.amp
+ local bob=V(math.cos(cine.phase*.5)*.07,-math.abs(math.sin(cine.phase*.5))*.1,0)*cine.amp
+ local jolt=math.max(0,1-(t-cine.shake)/.35)
+ local shake=if settings.shake and jolt>0 then V(math.noise(t*31,1.3),math.noise(t*29,2.7),0)*.55*jolt else V(0,0,0)
+ if h then h.CameraOffset=V(0,-1.57*dip,0)+bob+shake end
 
  torchPart.CFrame=cam.CFrame*C(.028,.08,-.24)
  torch.Enabled=lightOn
@@ -682,7 +695,13 @@ local function splinters(cf,fixed)
   game:GetService("Debris"):AddItem(p,.64)
  end
 end
-local function castray(uid,origin,dest,gun,level,jumps,hit,cash,crit,amount)
+local function castray(uid,origin,dest,gun,level,jumps,hit,cash,crit,amount,target)
+ -- Trefferreaktion am getroffenen Infizierten
+ local struck=target and enemies[target]
+ if struck then
+  struck.flinch=math.min(1.2,(struck.flinch or 0)+(if crit then 1 else .65))
+  struck.flinchSide=if math.random()<.5 then -1 else 1
+ end
  local own=uid==me.UserId
  if own and playing() then
   origin=(workspace.CurrentCamera.CFrame*(if gun==1 then C(.38,-.34,-2.61) else C(.38,-.44,-4.26))).Position
@@ -714,6 +733,27 @@ local function castray(uid,origin,dest,gun,level,jumps,hit,cash,crit,amount)
 end
 local lock=false
 local nightfall=-100
+-- Regie: Grafikstufe, Gewitter, Spuk, Vorhänge
+Regie.start({map=map,lighting=game:GetService("Lighting"),ui=ui,tier=settings.tier,flash=settings.flash,nightfall=function() nightfall=now() end})
+-- Roter Rand bei wenig Leben, dazu Herzschlag
+for i,v in {{0,0,1,.22,90},{0,.78,1,.22,-90},{0,0,.16,1,0},{.84,0,.16,1,180}} do
+ local f=new("Frame",hud,{Position=scale(v[1],v[2]),Size=scale(v[3],v[4]),BackgroundColor3=col("6A0000"),BorderSizePixel=0,BackgroundTransparency=1,ZIndex=0})
+ new("UIGradient",f,{Rotation=v[5],Transparency=NumberSequence.new(0,1)})
+ cine.vignette[i]=f
+end
+function cine.low(t,m)
+ local share=if m and m.max and m.max>0 then (m.hp or 0)/m.max else 1
+ local danger=math.clamp((.4-share)/.3,0,1)
+ if danger>0 and m.alive and t>=cine.beat then
+  cine.beat=t+(1.05-.45*danger)
+  cine.beatAt=t
+  Regie.play("heartbeat",.25+.35*danger,.42)
+  task.delay(.24,function() Regie.play("heartbeat",.18+.25*danger,.4) end)
+ end
+ local pulse=math.max(0,1-(t-cine.beatAt)/.5)
+ local alpha=1-danger*(.45+.3*pulse)
+ for _,f in cine.vignette do f.BackgroundTransparency=alpha end
+end
 local function cameraMode()
  local cam=workspace.CurrentCamera
  if not cam then return end
@@ -801,16 +841,41 @@ local function renderLocker()
  end
  text(sideBody,if m.demo then "Im Studio sind Robux-Skins kostenlos testbar." else "Robux-Skins sind reine Optik und geben keinen Spielvorteil.",22,334,476,30,13,gray)
 end
+function cine.settings()
+ sideTitle.Text="EINSTELLUNGEN"
+ local function row(y,label,note,options,current,pick)
+  text(sideBody,label,22,y,476,22,17,white)
+  text(sideBody,note,22,y+22,476,18,12,gray)
+  local w=math.floor((476-(#options-1)*8)/#options)
+  for i,o in options do
+   local on=o[1]==current
+   local b=button(sideBody,o[2],22+(i-1)*(w+8),y+46,w,34,if on then col("1C2A28") else col("10161A"),if on then mint else gray)
+   stroke(b,if on then mint else slate,if on then .1 else .6)
+   b.Activated:Connect(function() pick(o[1]) sound("clickfast.wav",.1,1.3) openSide("settings") end)
+  end
+ end
+ local tiers={}
+ for _,q in P.quality do table.insert(tiers,{q.id,q.name}) end
+ row(0,"Grafikqualität","Schatten, Lichtkegel, Staub, Blut und Tiefenschärfe. Ziel: 60 FPS.",tiers,settings.tier,function(v)
+  settings.tier=v Regie.setTier(v)
+ end)
+ row(96,"Kamerawackeln","Kopfbewegung beim Laufen und Rütteln bei Treffern.",{{true,"An"},{false,"Aus"}},settings.shake,function(v) settings.shake=v end)
+ row(192,"Lichtblitze","Helligkeit der Gewitterblitze (für lichtempfindliche Spieler).",{{1,"100 %"},{.5,"50 %"},{0,"Aus"}},settings.flash,function(v)
+  settings.flash=v Regie.setFlash(v)
+ end)
+ text(sideBody,"Die Einstellungen gelten für diese Sitzung.",22,300,476,20,13,gray)
+end
 openSide=function(mode)
  sideMode=mode
  side.Visible=mode~=nil
  clearSide()
- if mode=="score" then renderScore() elseif mode=="skins" then renderLocker() end
+ if mode=="score" then renderScore() elseif mode=="skins" then renderLocker() elseif mode=="settings" then cine.settings() end
  layout()
 end
 sideClose.Activated:Connect(function() openSide(nil) end)
 lockerButton.Activated:Connect(function() openSide(if sideMode=="skins" then nil else "skins") end)
 boardButton.Activated:Connect(function() openSide(if sideMode=="score" then nil else "score") end)
+cine.button.Activated:Connect(function() openSide(if sideMode=="settings" then nil else "settings") end)
 event.OnClientEvent:Connect(function(action,...)
  local a,b=...
  if action=="state" then
@@ -856,7 +921,10 @@ event.OnClientEvent:Connect(function(action,...)
  elseif action=="score" then
   scoreData=a
   openSide("score")
+ elseif action=="spuk" then
+  Regie.spook(a,b,select(3,...))
  elseif action=="hurt" then
+  cine.shake=now()
   flash.BackgroundTransparency=.63
   ease(flash,.33,{BackgroundTransparency=1})
   sound("ouch.ogg",.32,.82)
@@ -950,6 +1018,7 @@ Run:BindToRenderStep("Nachtschicht",Enum.RenderPriority.Camera.Value+2,function(
  cameraMode()
  ambience(time)
  local t=now()
+ Regie.step(t,dt,cam)
  showDraw(t)
  animateOrbs(t)
  animatePowers(t)
@@ -972,6 +1041,7 @@ Run:BindToRenderStep("Nachtschicht",Enum.RenderPriority.Camera.Value+2,function(
   if preview then preview.rig:Destroy() preview=nil end
   local m=data
   local dip=feedback(cam,dt,t)
+  cine.low(t,m)
   local waitTime=math.max(0,math.ceil(m.ends-t))
   local zone=P.rooms[P.room(cam.CFrame.X,cam.CFrame.Z)]
   room.Text=zone.name room.TextColor3=col(zone.color)

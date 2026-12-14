@@ -16,6 +16,15 @@ r.implementProperty("GuiButton","Activated",function() return signal() end)
 r.implementProperty("GuiObject","MouseEnter",function() return signal() end)
 r.implementProperty("GuiObject","MouseLeave",function() return signal() end)
 r.implementMethod("Sound","Play",function() end)
+r.implementMethod("Workspace","GetServerTimeNow",function() return 100 end)
+-- Lune kennt GetPivot/PivotTo nicht: Drehpunkt = erstes Teil
+local function pivotPart(m) for _,o in m:GetDescendants() do if o:IsA("BasePart") then return o end end end
+r.implementMethod("Model","GetPivot",function(m) local o=pivotPart(m) return if o then o.CFrame else r.CFrame.new() end)
+r.implementMethod("Model","PivotTo",function(m,cf)
+ local o=pivotPart(m) if not o then return end
+ local base=o.CFrame
+ for _,x in m:GetDescendants() do if x:IsA("BasePart") then x.CFrame=cf*base:Inverse()*x.CFrame end end
+end)
 r.implementMethod("Workspace","BulkMoveTo",function(_,parts,cf) assert(#parts==#cf) for i,p in parts do p.CFrame=cf[i] end end)
 local ev={OnClientEvent=signal(),FireServer=function() end}
 local mov={OnClientEvent=signal()}
@@ -53,8 +62,8 @@ for _,dims in {{1200,720},{375,720},{320,568},{640,315},{840,360},{428,802}} do
  show()
  m.phase="pause" m.alive=true show()
  m.phase="fight" m.wave=1 m.left=8 m.total=8 show()
- local b=buffer.create(39)
- for i=0,2 do
+ local b=buffer.create(52)
+ for i=0,3 do
   buffer.writeu8(b,i*13+12,i*100)
   buffer.writeu32(b,i*13,i+1)
   buffer.writeu8(b,i*13+10,160)
@@ -69,6 +78,12 @@ for _,dims in {{1200,720},{375,720},{320,568},{640,315},{840,360},{428,802}} do
   ev.OnClientEvent.f("beam",1,r.Vector3.zero,r.Vector3.new(10,4,0),gun,gun,{r.Vector3.new(5,3,0)},true,35,true,90)
   cam(.1)
  end
+ -- THE BLACKOUT: Treffer mit Ziel-ID, Spukereignisse, wenig Leben
+ ev.OnClientEvent.f("beam",1,r.Vector3.zero,r.Vector3.new(10,4,0),1,1,{},true,35,false,40,2)
+ for k,e in P.spook do ev.OnClientEvent.f("spuk",e.id,(k-1)%4+1,1000+k) cam(.1) end
+ for _=1,30 do t+=.1 cam(.1) end
+ m.hp=12 show() cam(.1) cam(.1)
+ m.hp=100
  ev.OnClientEvent.f("wood",r.CFrame.new(),false)
  ev.OnClientEvent.f("orb",{r.Vector3.zero,r.Vector3.new(12,2,1)},100,.56)
  ev.OnClientEvent.f("pulse",r.Vector3.zero,1,2,70)

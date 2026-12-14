@@ -199,7 +199,8 @@ function R.spook(kind,room,seed)
  elseif kind=="silhouette" then
   if #w.storm==0 then return end
   local light=w.storm[1+math.floor(roll()*#w.storm)]
-  local at=light.Parent.Position-V(0,light.Parent.Position.Y,0)
+  local sky=light.Parent.CFrame.Position
+  local at=V(sky.X,0,sky.Z)
   local cf=CFrame.lookAt(at,center)
   table.insert(state.events,{kind="silhouette",model=figure(cf),ends=t+2.4})
   R.flash(1,light)
@@ -210,7 +211,7 @@ function R.spook(kind,room,seed)
    d.Color=Color3.fromHex("46F0D2") d.Material=Enum.Material.Neon
    task.delay(1.8+i*.2,function() d.Color=old d.Material=Enum.Material.SmoothPlastic end)
    if i<=2 then
-    for n=0,2 do task.delay(n*.32,function() R.play("monitor",.3,.78,d.Position) end) end
+    for n=0,2 do task.delay(n*.32,function() R.play("monitor",.3,.78,d.CFrame.Position) end) end
    end
   end
  elseif kind=="noise" then

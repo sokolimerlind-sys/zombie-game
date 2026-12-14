@@ -180,7 +180,7 @@ local function run(demo)
   if b and buffer.len(b)>0 then
    local closest,dir=math.huge,nil
    for off=0,buffer.len(b)-13,13 do
-    local aim=V(buffer.readi16(b,off+4)/100,3.3,buffer.readi16(b,off+6)/100)
+    local aim=V(buffer.readi16(b,off+4)/100,if buffer.readu8(b,off+11)==4 then 1.1 else 3.3,buffer.readi16(b,off+6)/100)
     local delta=aim-p.Character:FindFirstChild("Head").Position
     if delta.Magnitude<closest and not env.workspace:Raycast(p.Character:FindFirstChild("Head").Position,delta) then closest=delta.Magnitude dir=delta.Unit end
    end
@@ -247,6 +247,7 @@ local function run(demo)
    triggers[j].Triggered.f(p)
    p.root.Position=V(0,3.8,9)
   end
+  local crawlers=0
   for wave=1,8 do
    tick(1)
    while current[p].phase=="pause" do tick(3) end
@@ -255,7 +256,7 @@ local function run(demo)
    for j=1,390 do
     if current[p].phase~="fight" then break end
     local b=packets.b
-    if b then for k=0,buffer.len(b)-13,13 do if buffer.readu8(b,k+11)==3 then boss=true end end end
+    if b then for k=0,buffer.len(b)-13,13 do if buffer.readu8(b,k+11)==3 then boss=true end if buffer.readu8(b,k+11)==4 then crawlers+=1 end end end
     fight()
    end
    print(wave,current[p].phase,current[p].credits,current[p].hp,current[p].kills,current[p].level,boss)
@@ -274,6 +275,13 @@ local function run(demo)
    end
    if wave==5 then assert(boss and current[p].level==1 and current[p].best==5) end
   end
+  -- Kriecher ab Welle 4, Spukereignisse selten und nie zweimal gleich hintereinander
+  assert(crawlers>0,"no crawler spawned")
+  local spooks=log.spuk or {}
+  assert(#spooks>=2,"no spook events "..#spooks)
+  for k=2,#spooks do assert(spooks[k][1]~=spooks[k-1][1],"same spook twice") end
+  for _,e in spooks do assert(type(e[1])=="string" and P.rooms[e[2]] and type(e[3])=="number") end
+  print("Crawler frames",crawlers,"spook events",#spooks)
   local function at(v,j)
    p.root.Position=V(v.x,3.8,v.z)
    tick(10)
