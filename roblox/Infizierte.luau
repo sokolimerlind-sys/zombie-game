@@ -102,9 +102,9 @@ function I.new(id,kind,pos)
  end
  -- Rumpf
  local top=outfit.top
- cloth("Rumpf",top,0,.32,.02,.84*thin,.82,.54)
- cloth("Rumpf",top,0,.86,.01,1.16*thin,.92,.64)
- cloth("Rumpf",top,0,1.24,.05,.86*thin,.34,.46)
+ cloth("Rumpf",top,0,.36,.02,.88*thin,1.02,.56)
+ cloth("Rumpf",top,0,.82,.01,1.1*thin,1.04,.63)
+ cloth("Rumpf",top,0,1.2,.04,.94*thin,.46,.5)
  for _,s in {-1,1} do cloth("Rumpf",top,s*J.shoulderX*thin,J.shoulderY,.01,.42,.42,.42) end
  S("Rumpf",0,J.neck,-.03,.27*thin,.6,.27,skin,.15)
  if not top then
@@ -135,7 +135,7 @@ function I.new(id,kind,pos)
  end
  if boss then
   for _,s in {-1,1} do
-   M("Rumpf",s*.66,1.3,0,.62,.3,.7,"3A3129",0,0,-s*.3,true)
+   M("Rumpf",s*.62,1.32,0,.72,.34,.78,"3A3129",0,0,-s*.3)
    M("Rumpf",s*.3,.75,-.36,.1,1.2,.08,"1E2222",0,0,s*.35,true)
   end
   M("Rumpf",0,.95,-.36,.95,.12,.08,"2A2E2E",0,0,0,true)
@@ -354,7 +354,7 @@ function I.collapse(a,velocity,opts)
   end
  end
  local function join(one,two,arc,twist)
-  if not roots[one] or not roots[two] then return end
+  if not roots[one] then return end
   local pivot=pivotOf(two)
   if cut[two] then
    local size=if two=="Kopf" then .3*k elseif two:find("Arm") then .34*k elseif two:find("Hand") then .24*k elseif two:find("Bein") then .42*k else .29*k
@@ -362,6 +362,7 @@ function I.collapse(a,velocity,opts)
    table.insert(wounds,{part=roots[one],offset=roots[one].CFrame:ToObjectSpace(pivot),limb=roots[two],name=two})
    return
   end
+  if not roots[two] then return end
   local joint=Instance.new("BallSocketConstraint")
   joint.Attachment0=socket(roots[one],pivot)
   joint.Attachment1=socket(roots[two],pivot)

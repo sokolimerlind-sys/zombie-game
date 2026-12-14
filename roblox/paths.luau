@@ -1,5 +1,5 @@
 local r=require("@lune/roblox")
-local d=r.deserializePlace(require("@lune/fs").readFile("Nachtschicht-3-Neubau.rbxl"))
+local d=r.deserializePlace(require("@lune/fs").readFile("Nachtschicht-4.rbxl"))
 local m=d.Workspace.Klinik13
 local plan=require("./Plan")
 local nav=require("./Wege").new(m)

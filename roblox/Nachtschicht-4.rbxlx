@@ -188076,6 +188076,7 @@
         <G>0.20784314</G>
         <B>0.27058825</B>
       </Color3>
+      <token name="Technology">4</token>
     </Properties>
     <Item class="BloomEffect" referent="5226">
       <Properties>
@@ -188085,7 +188086,16 @@
         <float name="Threshold">1.25</float>
       </Properties>
     </Item>
-    <Item class="ColorCorrectionEffect" referent="5227">
+    <Item class="DepthOfFieldEffect" referent="5227">
+      <Properties>
+        <string name="Name">Tiefe</string>
+        <float name="FarIntensity">0.16</float>
+        <float name="FocusDistance">26</float>
+        <float name="InFocusRadius">34</float>
+        <float name="NearIntensity">0</float>
+      </Properties>
+    </Item>
+    <Item class="ColorCorrectionEffect" referent="5228">
       <Properties>
         <string name="Name">Film</string>
         <float name="Contrast">0.135</float>
@@ -188098,21 +188108,27 @@
       </Properties>
     </Item>
   </Item>
-  <Item class="ReplicatedStorage" referent="5228">
+  <Item class="Players" referent="5229">
+    <Properties>
+      <string name="Name">Players</string>
+      <int name="MaxPlayersInternal">4</int>
+    </Properties>
+  </Item>
+  <Item class="ReplicatedStorage" referent="5230">
     <Properties>
       <string name="Name">ReplicatedStorage</string>
     </Properties>
-    <Item class="RemoteEvent" referent="5229">
+    <Item class="RemoteEvent" referent="5231">
       <Properties>
         <string name="Name">Funk</string>
       </Properties>
     </Item>
-    <Item class="UnreliableRemoteEvent" referent="5230">
+    <Item class="UnreliableRemoteEvent" referent="5232">
       <Properties>
         <string name="Name">Bewegung</string>
       </Properties>
     </Item>
-    <Item class="ModuleScript" referent="5231">
+    <Item class="ModuleScript" referent="5233">
       <Properties>
         <string name="Name">Plan</string>
         <string name="Source"><![CDATA[-- Alle Preise außer der optionalen Wiederbelebung sind erspielte Credits.
@@ -188251,7 +188267,7 @@ return P
 ]]></string>
       </Properties>
     </Item>
-    <Item class="ModuleScript" referent="5232">
+    <Item class="ModuleScript" referent="5234">
       <Properties>
         <string name="Name">Infizierte</string>
         <string name="Source"><![CDATA[-- Eigene Figuren aus Roblox-Bauteilen mit menschlichen Proportionen.
@@ -188358,9 +188374,9 @@ function I.new(id,kind,pos)
  end
  -- Rumpf
  local top=outfit.top
- cloth("Rumpf",top,0,.32,.02,.84*thin,.82,.54)
- cloth("Rumpf",top,0,.86,.01,1.16*thin,.92,.64)
- cloth("Rumpf",top,0,1.24,.05,.86*thin,.34,.46)
+ cloth("Rumpf",top,0,.36,.02,.88*thin,1.02,.56)
+ cloth("Rumpf",top,0,.82,.01,1.1*thin,1.04,.63)
+ cloth("Rumpf",top,0,1.2,.04,.94*thin,.46,.5)
  for _,s in {-1,1} do cloth("Rumpf",top,s*J.shoulderX*thin,J.shoulderY,.01,.42,.42,.42) end
  S("Rumpf",0,J.neck,-.03,.27*thin,.6,.27,skin,.15)
  if not top then
@@ -188391,7 +188407,7 @@ function I.new(id,kind,pos)
  end
  if boss then
   for _,s in {-1,1} do
-   M("Rumpf",s*.66,1.3,0,.62,.3,.7,"3A3129",0,0,-s*.3,true)
+   M("Rumpf",s*.62,1.32,0,.72,.34,.78,"3A3129",0,0,-s*.3)
    M("Rumpf",s*.3,.75,-.36,.1,1.2,.08,"1E2222",0,0,s*.35,true)
   end
   M("Rumpf",0,.95,-.36,.95,.12,.08,"2A2E2E",0,0,0,true)
@@ -188610,7 +188626,7 @@ function I.collapse(a,velocity,opts)
   end
  end
  local function join(one,two,arc,twist)
-  if not roots[one] or not roots[two] then return end
+  if not roots[one] then return end
   local pivot=pivotOf(two)
   if cut[two] then
    local size=if two=="Kopf" then .3*k elseif two:find("Arm") then .34*k elseif two:find("Hand") then .24*k elseif two:find("Bein") then .42*k else .29*k
@@ -188618,6 +188634,7 @@ function I.collapse(a,velocity,opts)
    table.insert(wounds,{part=roots[one],offset=roots[one].CFrame:ToObjectSpace(pivot),limb=roots[two],name=two})
    return
   end
+  if not roots[two] then return end
   local joint=Instance.new("BallSocketConstraint")
   joint.Attachment0=socket(roots[one],pivot)
   joint.Attachment1=socket(roots[two],pivot)
@@ -189007,11 +189024,11 @@ return I
       </Properties>
     </Item>
   </Item>
-  <Item class="ServerScriptService" referent="5233">
+  <Item class="ServerScriptService" referent="5235">
     <Properties>
       <string name="Name">ServerScriptService</string>
     </Properties>
-    <Item class="ModuleScript" referent="5234">
+    <Item class="ModuleScript" referent="5236">
       <Properties>
         <string name="Name">Wege</string>
         <string name="Source"><![CDATA[-- Flussfelder auf dem Klinikgrundriss. Möbel und gekaufte Türen teilen dieselbe Geometrie.
@@ -189093,7 +189110,7 @@ return Nav
 ]]></string>
       </Properties>
     </Item>
-    <Item class="ModuleScript" referent="5235">
+    <Item class="ModuleScript" referent="5237">
       <Properties>
         <string name="Name">Kasse</string>
         <string name="Source"><![CDATA[-- Dauerhafte Medaillen, Wiederbelebungen, Kill- und Todeszähler. Skins laufen über Game Pässe.
@@ -189168,7 +189185,7 @@ return Store
 ]]></string>
       </Properties>
     </Item>
-    <Item class="Script" referent="5236">
+    <Item class="Script" referent="5238">
       <Properties>
         <string name="Name">Dienst</string>
         <string name="Source"><![CDATA[local Players=game:GetService("Players")
@@ -190259,16 +190276,16 @@ end)
       </Properties>
     </Item>
   </Item>
-  <Item class="StarterPlayer" referent="5237">
+  <Item class="StarterPlayer" referent="5239">
     <Properties>
       <string name="Name">StarterPlayer</string>
       <bool name="EnableMouseLockOption">false</bool>
     </Properties>
-    <Item class="StarterPlayerScripts" referent="5238">
+    <Item class="StarterPlayerScripts" referent="5240">
       <Properties>
         <string name="Name">StarterPlayerScripts</string>
       </Properties>
-      <Item class="LocalScript" referent="5239">
+      <Item class="LocalScript" referent="5241">
         <Properties>
           <string name="Name">Visite</string>
           <string name="Source"><![CDATA[local Players=game:GetService("Players")
@@ -190334,7 +190351,7 @@ local function dock(parent,ax,ay,x,y,w,h,c)
  stroke(f,slate,.06)
  return f,new("UIScale",f,{Scale=1})
 end
-local intro,is=dock(menu,.5,.5,0,8,508,389)
+local intro,is=dock(menu,.5,.5,0,8,508,436)
 box(intro,25,26,38,10,mint)
 box(intro,39,12,10,38,mint)
 local tag=text(intro,"K L I N I K    1 3     /     D U R C H B R U C H",78,17,397,28,14,mint)
@@ -190346,6 +190363,15 @@ local primary,primaryText=button(intro,"Schicht beginnen",25,271,458,50,mint,ink
 local second,secondText=button(intro,"",25,330,458,41,slate,white)
 second.Visible=false
 local keys=text(intro,"",25,329,458,42,14,gray,center)
+local lockerButton=button(intro,"Waffenskins",25,382,220,38,slate,gold)
+local boardButton=button(intro,"Bestenliste",263,382,220,38,slate,mint)
+-- Seitenfenster für Score-Bildschirm und Skin-Spind
+local side,sideScale=dock(menu,.5,.5,0,8,520,436)
+side.Visible=false
+local sideTitle=text(side,"",22,14,380,30,24,white)
+local sideClose=button(side,"Schließen",398,14,104,30,slate,white)
+local sideBody=new("Frame",side,{Position=off(0,52),Size=off(520,384),BackgroundTransparency=1})
+local sideMode=nil
 local top,ts=dock(hud,.5,0,0,14,318,64)
 local waveText=text(top,"",9,6,300,27,21,white,center)
 local detail=text(top,"",9,34,300,23,14,mint,center)
@@ -190358,15 +190384,15 @@ local perks=text(stats,"",14,58,244,27,13,gray)
 local gear,gs=dock(hud,1,1,-18,-20,240,95)
 local weapon=text(gear,"",12,8,215,25,20,white,right)
 box(gear,12,40,216,10,slate,5)
-local heat=box(gear,12,40,0,10,gold,5)
+local magBar=box(gear,12,40,0,10,gold,5)
 local thermal=text(gear,"",12,58,216,27,14,gray,right)
-local radar,rs=dock(hud,1,0,-18,54,132,132)
-round(radar,66)
-box(radar,65,6,2,120,slate)
-box(radar,6,65,120,2,slate)
-local marker=box(radar,62,62,8,8,mint) marker.Rotation=45
-local room=text(radar,"",0,134,132,24,13,white,center)
+-- Kein Radar mehr: nur der Raumname oben rechts
+local roomDock,rs=dock(hud,1,0,-18,14,190,30)
+local room=text(roomDock,"",8,3,174,24,15,white,right)
 room.TextStrokeTransparency=.48
+-- Aktive Power-ups
+local boostLine=text(hud,"",0,0,420,24,16,gold,center)
+boostLine.AnchorPoint=V2(.5,0) boostLine.TextStrokeTransparency=.35
 local aim=new("Frame",hud,{Size=off(2,2),Position=scale(.5,.5),AnchorPoint=V2(.5,.5),BackgroundColor3=white,BorderSizePixel=0})
 local ticks={}
 for i=0,3 do
@@ -190398,9 +190424,16 @@ local function layout()
  is.Scale=math.clamp(math.min((size.X-26)/508,(size.Y-74)/389),.44,1.15)
  intro.Position=UDim2.new(if size.X>900 then .34 else .5,0,.5,16)
  ts.Scale=k ss.Scale=k gs.Scale=k rs.Scale=k als.Scale=math.min(k,(size.X-24)/460) hs.Scale=k
+ sideScale.Scale=math.clamp(math.min((size.X-26)/520,(size.Y-74)/436),.44,1.15)
+ local wide=size.X>=1000
+ side.Position=UDim2.new(if wide then .74 else .5,0,.5,16)
+ intro.Visible=wide or not side.Visible
+ is.Scale=math.clamp(math.min((size.X-26)/508,(size.Y-74)/436),.44,if wide then math.min(1.15,(size.X*.46)/508) else 1.15)
+ if wide then intro.Position=UDim2.new(.3,0,.5,16) end
+ boostLine.Position=UDim2.new(.5,0,0,math.floor((if size.X<760 then 47 else 13)+70*k))
  top.Position=UDim2.new(.5,0,0,if size.X<760 then 47 else 13)
  alert.Position=UDim2.new(.5,0,0,if size.X<760 then 92 else math.floor(17+67*k))
- radar.Position=UDim2.new(1,-12,0,if size.X<520 then 123 else 50)
+ roomDock.Position=UDim2.new(1,-12,0,if size.X<760 then 47 else 13)
  stats.Position=UDim2.new(0,12,1,-13)
  gear.Position=UDim2.new(1,-12,1,-13)
  helper.Position=UDim2.new(.5,0,1,if size.X<980 then -86 else -20)
@@ -190422,6 +190455,8 @@ local function sound(file,volume,speed)
  s:Play() game:GetService("Debris"):AddItem(s,3)
 end
 local data,device,devkey,price,requested=nil,nil,nil,nil,nil
+local reloadStart,reloadEnd=0,0
+local knife,knifeAt=nil,-10
 local held=false
 local firingTouch=nil
 local kick,nextFire,hitAt=0,0,0
@@ -190497,23 +190532,126 @@ local function showDraw(t)
  end
  r.model:move({Basis=pos})
 end
-local function fall(id,pos,kind,ray)
+-- Blut: Partikelstoß, Lachen am Boden, spritzende Stümpfe
+local bloodColor=ColorSequence.new(col("6A0707"),col("2A0202"))
+local pools={}
+local function emitter(parent,rate)
+ return new("ParticleEmitter",parent,{Color=bloodColor,LightEmission=0,LightInfluence=1,Texture="rbxasset://textures/particles/sparkles_main.dds",
+  Size=NumberSequence.new({NumberSequenceKeypoint.new(0,.22),NumberSequenceKeypoint.new(1,.06)}),
+  Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,.05),NumberSequenceKeypoint.new(1,.6)}),
+  Lifetime=NumberRange.new(.45,.9),Speed=NumberRange.new(5,13),SpreadAngle=V2(32,32),Acceleration=V(0,-55,0),Drag=1.2,
+  Rate=rate or 0,Enabled=(rate or 0)>0,EmissionDirection=Enum.NormalId.Front})
+end
+local function burst(pos,dir,n)
+ local cam=workspace.CurrentCamera
+ if not cam or (cam.CFrame.Position-pos).Magnitude>80 then return end
+ local holder=new("Part",workspace,{Name="Blutstoss",Anchored=true,CanCollide=false,CanTouch=false,CanQuery=false,Transparency=1,Size=V(.1,.1,.1),
+  CFrame=CFrame.lookAt(pos,pos+(if dir and dir.Magnitude>.01 then dir else V(0,1,0)))})
+ local pe=emitter(holder)
+ pcall(function() pe:Emit(n) end)
+ game:GetService("Debris"):AddItem(holder,1.6)
+end
+local function pool(x,z,size)
+ local p=new("Part",workspace,{Name="Blutlache",Anchored=true,CanCollide=false,CanTouch=false,CanQuery=false,CastShadow=false,Shape=Enum.PartType.Cylinder,
+  Material=Enum.Material.Glass,Color=col("2E0303"),Transparency=.08,Reflectance=.12,Size=V(.03,.3,.3),CFrame=C(x,.04+#pools*.0004,z)*CFrame.Angles(0,0,math.pi/2)})
+ ease(p,2.4,{Size=V(.03,size,size*(.75+math.random()*.4))})
+ table.insert(pools,p)
+ if #pools>28 then table.remove(pools,1):Destroy() end
+end
+local function chunks(pos,n)
+ for i=1,n do
+  local bone=i%3==0
+  local p=new("Part",workspace,{Name="Fetzen",Anchored=false,CanCollide=true,CanTouch=false,CanQuery=false,CollisionGroup="Sturz",
+   Material=if bone then Enum.Material.SmoothPlastic else Enum.Material.Glass,Color=col(if bone then "B5A88C" elseif i%2==0 then "4A0606" else "7A1410"),
+   Size=V(.18+math.random()*.25,.14+math.random()*.2,.18+math.random()*.25),CFrame=C(pos+V(math.random()-.5,math.random()-.5,math.random()-.5)*.4)})
+  p.AssemblyLinearVelocity=V(math.random(-12,12),8+math.random()*12,math.random(-12,12))
+  p.AssemblyAngularVelocity=V(math.random(-9,9),math.random(-9,9),math.random(-9,9))
+  game:GetService("Debris"):AddItem(p,9)
+ end
+end
+local function fall(id,pos,kind,ray,opts)
+ opts=opts or {}
  local a=enemies[id]
  if a then
   enemies[id]=nil
-  a.dot:Destroy()
  else
   a=I.new(id,kind,V(pos.X,0,pos.Z))
  end
  local vec=ray or V(0,0,1)
- local rag=I.collapse(a,vec*(if kind==3 then 5 else 9)+V(math.sin(id)*2,2,0))
+ local power=opts.power or 1
+ local push=vec*(if kind==3 then 5 else 9)*(.7+.3*power)+V(math.sin(id)*2,2+(if opts.blast then 6 else 0),0)
+ local rag,wounds,head=I.collapse(a,push,opts)
+ local mid=V(pos.X,3,pos.Z)
+ burst(mid,vec,if kind==3 then 60 else 30)
+ if head then burst(head,V(0,1,0)+vec,70) chunks(head,9) end
+ for _,w in wounds or {} do
+  -- Der Strahl zeigt aus dem Stumpf heraus: beim Hals nach oben, sonst entlang des Glieds
+  local att=new("Attachment",w.part,{CFrame=w.offset*CFrame.Angles(if w.name=="Kopf" then math.pi/2 else -math.pi/2,0,0)})
+  local pe=emitter(att,55)
+  task.delay(1.8+math.random(),function() pe.Enabled=false end)
+ end
+ if opts.blast then chunks(mid,6) end
+ task.delay(.65,function() pool(pos.X+vec.X*2.5,pos.Z+vec.Z*2.5,if kind==3 then 5.5 else 3.5) end)
  table.insert(debris,rag)
- if #debris>7 then table.remove(debris,1):Destroy() end
- task.delay(3.4,function()
+ if #debris>9 then table.remove(debris,1):Destroy() end
+ task.delay(9,function()
   if not rag.Parent then return end
-  for _,o in a.parts do ease(o,.78,{Transparency=1}) end
-  task.delay(.85,function() rag:Destroy() end)
+  for _,o in rag:GetDescendants() do if o:IsA("BasePart") then ease(o,.9,{Transparency=1}) end end
+  task.delay(1,function() rag:Destroy() end)
  end)
+end
+-- Power-ups: schwebende Leuchtkugel mit Symbol
+local powers={}
+local function power(id,kind,pos,ends)
+ local d=P.drops[1]
+ for _,x in P.drops do if x.id==kind then d=x end end
+ local c=col(d.color)
+ local p=new("Part",workspace,{Name="Powerup",Shape=Enum.PartType.Ball,Size=V(1.2,1.2,1.2),Anchored=true,CanCollide=false,CanTouch=false,CanQuery=false,CastShadow=false,
+  Material=Enum.Material.Neon,Color=c,Transparency=.45,CFrame=C(pos)})
+ new("PointLight",p,{Range=13,Brightness=2.4,Color=c})
+ local bb=new("BillboardGui",p,{Size=UDim2.new(3.4,0,3.4,0),LightInfluence=0,AlwaysOnTop=false,MaxDistance=90})
+ local label=new("TextLabel",bb,{Size=full,BackgroundTransparency=1,Text=d.icon,TextScaled=true,Font=Enum.Font.GothamBlack,TextColor3=c,TextStrokeTransparency=.2,TextStrokeColor3=col("000000")})
+ local name=new("TextLabel",bb,{Size=UDim2.new(2,0,.32,0),Position=UDim2.new(-.5,0,1,0),BackgroundTransparency=1,Text=d.name,TextScaled=true,Font=Enum.Font.GothamBold,TextColor3=white,TextStrokeTransparency=.3})
+ powers[id]={p=p,pos=pos,ends=ends,label=label,name=name,d=d}
+ sound("electronicpingshort.wav",.4,.6)
+end
+local function unpower(id,taken,kind,who)
+ local o=powers[id]
+ if o then o.p:Destroy() powers[id]=nil end
+ if taken then
+  local d=P.drops[1]
+  for _,x in P.drops do if x.id==kind then d=x end end
+  show(string.upper(d.name).."   /   "..tostring(who),col(d.color),3)
+  sound("electronicpingshort.wav",.55,1.3)
+  if kind=="purge" then
+   flash.BackgroundColor3=white flash.BackgroundTransparency=.35
+   ease(flash,.6,{BackgroundTransparency=1})
+   task.delay(.62,function() flash.BackgroundColor3=red end)
+  end
+ end
+end
+local function animatePowers(t)
+ for _,o in powers do
+  local left=o.ends-t
+  local visible=left>7 or math.floor(left*(if left<3 then 10 else 5))%2==0
+  o.p.Transparency=if visible then .45 else 1
+  o.label.Visible=visible o.name.Visible=visible
+  o.p.CFrame=C(o.pos+V(0,.35*math.sin(t*2.4+o.pos.X),0))
+ end
+end
+-- Messer
+local function stab()
+ if not playing() or now()-knifeAt<P.knife.cooldown then return end
+ knifeAt=now()
+ if knife then knife.rig:Destroy() end
+ knife=I.knife()
+ sound("swoosh.wav",.4,.9)
+ event:FireServer("stab",workspace.CurrentCamera.CFrame.LookVector)
+end
+local function reload()
+ if not playing() or not data or (data.reloading or 0)>0 then return end
+ if (data.mag or 0)>=(data.cap or 0) or (data.res or 0)<=0 then return end
+ event:FireServer("reload")
 end
 local function sprint(yes)
  if yes==running or not playing() then return end
@@ -190582,14 +190720,19 @@ for i,b in {runButton,diveButton,lampButton} do
  b.Visible=touch b.AnchorPoint=V2(0,.5)
  b.Position=UDim2.new(0,15,.34,(i-1)*45-44)
 end
+local loadButton=button(hud,"Laden",0,0,78,40,slate,gold)
+loadButton.AnchorPoint=V2(1,.5) loadButton.Position=UDim2.new(1,-119,.57,47)
+local knifeButton=button(hud,"Messer",0,0,78,40,slate,red)
+knifeButton.AnchorPoint=V2(1,.5) knifeButton.Position=UDim2.new(1,-22,.57,72)
+loadButton.Visible=touch knifeButton.Visible=touch
+loadButton.Activated:Connect(reload)
+knifeButton.Activated:Connect(stab)
 runButton.Activated:Connect(function() sprint(not running) end)
 diveButton.Activated:Connect(dive)
 lampButton.Activated:Connect(function() lightOn=not lightOn end)
 local track,trackerScale=dock(hud,0,0,14,53,236,48)
 local tracking=text(track,"",10,2,216,21,13,gold)
 local motion=text(track,"",10,23,216,23,13,gray)
-local pointer=box(radar,66,66,9,9,gold,2)
-pointer.AnchorPoint=V2(.5,.5) pointer.Rotation=45
 local function feedback(cam,dt,t)
  local c=me.Character
  local h=c and c:FindFirstChildOfClass("Humanoid")
@@ -190609,14 +190752,8 @@ local function feedback(cam,dt,t)
  diveLabel.Text=delay>0 and string.format("%.1f s",delay) or "Hechten"
  lampLabel.Text=lightOn and "Licht an" or "Licht aus"
  local pad=P.boxes[data.boxIndex or 1]
- local rel=V(pad.x,0,pad.z)-cam.CFrame.Position
- local forward=cam.CFrame.LookVector
- local ang=math.atan2(-forward.X,-forward.Z)
- local offset=CFrame.Angles(0,ang,0):VectorToObjectSpace(rel)
- local fac=math.max(1,math.sqrt(offset.X^2+offset.Z^2)/42)
- pointer.Position=off(66+offset.X*1.35/fac,66+offset.Z*1.35/fac)
  tracking.Text="KISTE   /   "..P.rooms[pad.room].name
- motion.Text=if delay>.01 then string.format("Hechtsprung   /   %.1f s",delay) elseif running then "SPRINT   /   Hechtsprung bereit" else (if touch then "750 CR   /   Kiste" else "Shift  Sprint    C  Hechten    F  Licht")
+ motion.Text=if delay>.01 then string.format("Hechtsprung   /   %.1f s",delay) elseif running then "SPRINT   /   Hechtsprung bereit" else (if touch then "750 CR   /   Kiste" else "R  Nachladen    V  Messer    F  Licht")
  trackerScale.Scale=ts.Scale
  track.Visible=overlay.AbsoluteSize.X>560
  return dip
@@ -190640,7 +190777,7 @@ local function update()
   sub.Text=if lobby then "Kopftreffer ×2,25    /    2 Impulsgranaten zum Start" else m.kills.." Abschüsse    /    "..m.credits.." CR    /    "..m.tokens.." Impulse"
   primary.Visible=lobby or over
   primaryText.Text=if m.loading then "Figur wird geladen …" elseif lobby then "Schicht beginnen" else "Neue Schicht  ·  kostenlos"
-  keys.Text=if touch then "Links laufen  ·  Rechts umsehen  ·  FEUER halten" else "Shift Sprint   ·   C Hechten   ·   E Aktion   ·   G Granate   ·   F Licht"
+  keys.Text=if touch then "Links laufen  ·  Rechts umsehen  ·  FEUER halten" else "Shift Sprint  ·  C Hechten  ·  E Aktion  ·  R Nachladen  ·  V Messer  ·  G Granate  ·  F Licht"
   keys.Visible=lobby
   second.Visible=not lobby and (m.demo or m.tokens>0 or price~=nil)
   second.Position=off(25,if over then 330 else 273)
@@ -190657,17 +190794,29 @@ local function update()
   local g=P.guns[m.gun]
   weapon.Text=g.name.."   /   Stufe "..m.level
   weapon.TextColor3=col(g.color)
-  heat.Size=off(216*m.heat/100,10)
-  heat.BackgroundColor3=if m.hot then red else col(g.color)
+  local mag,cap=m.mag or 0,m.cap or g.mag
+  local reloading=(m.reloading or 0)>0
+  magBar.Size=off(216*mag/math.max(1,cap),10)
+  magBar.BackgroundColor3=if mag==0 then red elseif mag<=cap*.25 then gold else col(g.color)
   local stock=tostring(m.orbs or 0)
   grenadeText.Text="Impuls "..stock
-  thermal.Text=(if m.hot then "KÜHLT" else "Hitze "..m.heat.."%").."    /    "..(if touch then "" elseif Input.GamepadEnabled then "LB  " else "G  ").."Impuls ×"..stock
-  shootText.Text=if m.hot then "KÜHLT" else "FEUER"
-  local dk=m.gun*100000+m.level+rank*1000000
+  thermal.Text=(if reloading then "NACHLADEN …" else mag.." / "..(m.res or 0)).."    /    "..(if touch then "" elseif Input.GamepadEnabled then "LB  " else "G  ").."Impuls ×"..stock
+  thermal.TextColor3=if reloading then gold elseif mag==0 and (m.res or 0)==0 then red else gray
+  shootText.Text=if reloading then "LÄDT" elseif mag==0 then "LEER" else "FEUER"
+  local skin=P.skins[1]
+  for _,k in P.skins do if k.id==m.skin then skin=k end end
+  local dk=tostring(m.gun).."/"..m.level.."/"..rank.."/"..skin.id
   if devkey~=dk then
    if device then device.rig:Destroy() end
-   device=I.device(m.gun,g.color,m.level,rank>0 and P.medals[rank][3] or nil,rank) devkey=dk
+   device=I.device(m.gun,g.color,m.level,rank>0 and P.medals[rank][3] or nil,rank,false,skin) devkey=dk
   end
+  if reloading and reloadEnd~=m.reloading then
+   reloadEnd=m.reloading
+   local q=P.guns[m.reloadGun or m.gun]
+   reloadStart=m.reloading-q.reload*(if m.perks.frost then .5 else 1)
+   sound("clickfast.wav",.3,.7)
+   task.delay(math.max(0,reloadEnd-reloadStart-.35),function() if reloadEnd==m.reloading then sound("clickfast.wav",.34,1.15) end end)
+  elseif not reloading then reloadEnd=0 end
  end
  if not play and device then device.rig:Destroy() device=nil devkey=nil end
  local forge=map.Automaten.forge.Kern:FindFirstChildOfClass("ProximityPrompt")
@@ -190706,6 +190855,8 @@ Input.InputBegan:Connect(function(i,used)
  elseif name=="F" or name=="DPadUp" then lightOn=not lightOn
  elseif name=="G" or name=="ButtonL1" then throw()
  elseif name=="Q" or name=="ButtonY" then event:FireServer("swap")
+ elseif name=="R" or name=="ButtonR1" then reload()
+ elseif name=="V" or name=="ButtonR3" then stab()
  else
   local g=({One=1,Two=2,Three=3,Four=4,Five=5,Six=6,Seven=7})[name]
   if g then event:FireServer("swap",g) end
@@ -190718,7 +190869,7 @@ end)
 Input.WindowFocusReleased:Connect(function() held=false sprint(false) end)
 local function remove(id)
  local a=enemies[id]
- if a then a.rig:Destroy() a.dot:Destroy() enemies[id]=nil end
+ if a then a.rig:Destroy() enemies[id]=nil end
 end
 local function wipe()
  for id in enemies do remove(id) end
@@ -190783,6 +190934,7 @@ local function castray(uid,origin,dest,gun,level,jumps,hit,cash,crit,amount)
   kick=1
   sound("impact_explosion_03.mp3",if gun==3 then .23 else .135,({2.1,1.74,1.07,2.4,1.52,1.24,1.41})[gun]+math.random()*.09)
   if hit then
+   burst(dest,(origin-dest).Unit*.3+V(0,.4,0),if crit then 18 else 8)
    hitAt=now()
    critical=crit==true
    damageText.Text=(if critical then "KOPF  ×2,25    " else "")..tostring(amount or 0)
@@ -190797,6 +190949,7 @@ local function castray(uid,origin,dest,gun,level,jumps,hit,cash,crit,amount)
    end
   end
  end
+ if not own and hit then burst(dest,(origin-dest).Unit*.3+V(0,.4,0),8) end
  local c=col(P.guns[gun].color)
  beam(origin,dest,c)
  local radius=if gun==3 and hit then 6 else (if hit then 1.2 else .48)
@@ -190828,11 +190981,90 @@ local function cameraMode()
   lock=false
  end
 end
+-- Seitenfenster: Score nach dem Tod mit zwei Bestenlisten, oder Skin-Spind
+local scoreData=nil
+local lastSkinKey=""
+local openSide
+local function clearSide() for _,o in sideBody:GetChildren() do o:Destroy() end end
+local function boardTable(x,title,list,empty)
+ local f=box(sideBody,x,150,232,224,col("10161A"),8)
+ text(f,title,10,6,212,20,15,gold)
+ if #list==0 then text(f,empty,10,34,212,40,13,gray) return end
+ text(f,"#",10,30,20,16,12,gray) text(f,"Name",32,30,110,16,12,gray)
+ text(f,"Wellen",140,30,44,16,12,gray,right) text(f,"Kills",184,30,40,16,12,gray,right)
+ for i,r in list do
+  if i>10 then break end
+  local y=48+(i-1)*17
+  local c=if r.id==me.UserId then gold else white
+  text(f,tostring(i),10,y,20,16,13,c) text(f,r.name,32,y,108,16,13,c)
+  text(f,tostring(r.waves),140,y,44,16,13,c,right) text(f,tostring(r.kills),184,y,40,16,13,c,right)
+ end
+end
+local function renderScore()
+ sideTitle.Text="SCHICHTBERICHT"
+ local sc=scoreData
+ if not sc then text(sideBody,"Noch kein Lauf beendet.",22,10,470,30,16,gray) return end
+ local stats={{"Wellen überlebt",sc.waves},{"Zombies getötet",sc.kills},{"Kopfschüsse",sc.headshots},
+  {"Messer-Kills",sc.stabs},{"Verdient",tostring(sc.earned).." CR"},{"Gestorben (gesamt)",sc.deaths}}
+ for i,v in stats do
+  local x=22+((i-1)%3)*162
+  local y=4+math.floor((i-1)/3)*64
+  local f=box(sideBody,x,y,152,56,col("10161A"),8)
+  text(f,v[1],10,6,132,16,12,gray)
+  text(f,tostring(v[2]),10,24,132,28,24,white)
+ end
+ text(sideBody,if sc.paid then "Dieser Lauf zählt zu  ·  Mit Käufen (Wiederbelebung gekauft)" else "Dieser Lauf zählt zu  ·  Legit",22,128,476,18,13,if sc.paid then gold else mint)
+ boardTable(22,"Bestenliste  ·  Legit",sc.legit or {},"Noch keine Einträge.")
+ boardTable(266,"Bestenliste  ·  Mit Käufen",sc.bought or {},"Noch keine Einträge mit gekauften Vorteilen.")
+end
+local function renderLocker()
+ sideTitle.Text="WAFFENSKINS"
+ local m=data or {}
+ local owned=m.skins or {}
+ for i,k in P.skins do
+  local x=22+((i-1)%2)*244
+  local y=4+math.floor((i-1)/2)*80
+  local on=m.skin==k.id
+  local b=new("TextButton",sideBody,{Text="",Position=off(x,y),Size=off(232,72),BackgroundColor3=if on then col("1C2A28") else col("10161A"),BorderSizePixel=0,AutoButtonColor=true})
+  round(b,8)
+  stroke(b,if on then mint else slate,if on then .1 else .5)
+  local sw=box(b,10,12,48,48,col(k.metal or "2B2E31"),6)
+  if k.poly then box(sw,24,0,24,48,col(k.poly),0) end
+  text(b,k.name,68,10,154,24,17,white)
+  local state
+  if owned[k.id] then state=if on then "Ausgerüstet" else "Freigeschaltet  ·  wählen"
+  elseif k.need then state=if k.need.waves then "Freispielen: Welle "..k.need.waves else "Freispielen: "..k.need.kills.." Kills"
+  elseif k.robux then state="Kaufen  ·  "..k.robux.." Robux"
+  else state="" end
+  text(b,state,68,38,154,22,13,if owned[k.id] then mint elseif k.robux then gold else gray)
+  b.Activated:Connect(function()
+   if owned[k.id] then event:FireServer("skin",k.id)
+   elseif k.robux then event:FireServer("skinbuy",k.id) end
+  end)
+ end
+ text(sideBody,if m.demo then "Im Studio sind Robux-Skins kostenlos testbar." else "Robux-Skins sind reine Optik und geben keinen Spielvorteil.",22,334,476,30,13,gray)
+end
+openSide=function(mode)
+ sideMode=mode
+ side.Visible=mode~=nil
+ clearSide()
+ if mode=="score" then renderScore() elseif mode=="skins" then renderLocker() end
+ layout()
+end
+sideClose.Activated:Connect(function() openSide(nil) end)
+lockerButton.Activated:Connect(function() openSide(if sideMode=="skins" then nil else "skins") end)
+boardButton.Activated:Connect(function() openSide(if sideMode=="score" then nil else "score") end)
 event.OnClientEvent:Connect(function(action,...)
  local a,b=...
  if action=="state" then
+  local skinKey=tostring(a.skin)
+  for id in a.skins or {} do skinKey..=id end
+  local refresh=sideMode=="skins" and skinKey~=lastSkinKey
+  lastSkinKey=skinKey
   data=a
   update()
+  if refresh then openSide("skins") end
+  if sideMode and (a.phase=="fight" or a.phase=="pause") and a.alive then openSide(nil) end
   cameraMode()
   if data.phase=="pause" then wipe() end
  elseif action=="note" then show(a)
@@ -190848,6 +191080,9 @@ event.OnClientEvent:Connect(function(action,...)
   charges={} hitAt=0 moneyPop.Text=""
   for _,o in debris do o:Destroy() end
   debris={}
+  for _,o in pools do o:Destroy() end
+  pools={}
+  for id in powers do unpower(id,false) end
  elseif action=="draw" then beginDraw(...)
  elseif action=="dive" then beginDive(...)
  elseif action=="beam" then castray(...)
@@ -190856,6 +191091,13 @@ event.OnClientEvent:Connect(function(action,...)
  elseif action=="orb" then orb(...)
  elseif action=="wood" then splinters(...)
  elseif action=="pulse" then waveFX(...)
+ elseif action=="power" then power(...)
+ elseif action=="unpower" then unpower(...)
+ elseif action=="stab" then
+  if b then burst(b,V(0,.6,0),22) sound("ouch.ogg",.18,1.3) end
+ elseif action=="score" then
+  scoreData=a
+  openSide("score")
  elseif action=="hurt" then
   flash.BackgroundTransparency=.63
   ease(flash,.33,{BackgroundTransparency=1})
@@ -190873,8 +191115,6 @@ move.OnClientEvent:Connect(function(b,t)
   local a=enemies[id]
   if not a then
    a=I.new(id,kind,pos)
-   a.dot=box(radar,66,66,if kind==3 then 10 else 6,if kind==3 then 10 else 6,if kind==3 then col("CB90FF") elseif kind==2 then gold else red,4)
-   a.dot.AnchorPoint=V2(.5,.5)
    enemies[id]=a
   end
   a.stage=buffer.readu8(b,offset+12)
@@ -190954,6 +191194,7 @@ Run:BindToRenderStep("Nachtschicht",Enum.RenderPriority.Camera.Value+2,function(
  local t=now()
  showDraw(t)
  animateOrbs(t)
+ animatePowers(t)
  if not playing() then
   torch.Enabled=false bounce.Enabled=false
   cam.CFrame=CFrame.lookAt(V(11+3*math.sin(time*.15),7,19),V(-3,6,-9))
@@ -190979,29 +191220,52 @@ Run:BindToRenderStep("Nachtschicht",Enum.RenderPriority.Camera.Value+2,function(
    waveText.Text="WELLE   "..m.wave
    detail.Text=if m.wave%5==0 then "KOLOSS   /   "..m.left.." ÜBRIG" else m.left.." VON "..m.total.." ÜBRIG"
   end
+  local bl={}
+  local b=m.boosts or {}
+  if t<(b.kill or 0) then table.insert(bl,"TODESSTOSS  "..math.ceil(b.kill-t)) end
+  if t<(b.cash or 0) then table.insert(bl,"DOPPELSOLD  "..math.ceil(b.cash-t)) end
+  boostLine.Text=table.concat(bl,"     ")
+  boostLine.TextColor3=if t<(b.kill or 0) then col("FF4A3A") else col("FFD24A")
   helper.Visible=true
   if t<m.protect and m.wave>0 then hint.Text="Schutz  ·  "..math.ceil(m.protect-t).." s"
   elseif m.wave==0 then hint.Text=if touch then "Am Fenster Brett anbringen" else "E halten   /   Fenster verbarrikadieren"
   elseif m.phase=="pause" and m.wave==1 then hint.Text="Fenster prüfen   /   Bretter sind kostenlos"
   elseif m.phase=="pause" and m.wave==2 then hint.Text="Schleuse 600 CR   /   Kiste 750 CR"
   elseif m.phase=="pause" then hint.Text="Resonator im OP  ·  "..P.price(m.level).." CR"
-  elseif m.hot then hint.Text="Kühlung aktiv"
+  elseif (m.mag or 0)==0 and (m.res or 0)==0 then hint.Text="Keine Munition  ·  Waffe wechseln oder am Automaten nachkaufen"
+  elseif (m.mag or 0)<=math.floor((m.cap or 1)*.25) and (m.reloading or 0)==0 then hint.Text=if touch then "LADEN tippen" else "R  ·  Nachladen"
   else helper.Visible=false end
-  if held and t>=nextFire and not m.hot and t-diveStart>.68 then
+  local busy=(m.reloading or 0)>0 or t-knifeAt<.45
+  if held and t>=nextFire and not busy and t-diveStart>.68 then
    nextFire=t+P.guns[m.gun].interval*(if m.perks.storm then .74 else 1)
-   event:FireServer("fire",cam.CFrame.LookVector,lastPacket)
+   if (m.mag or 0)>0 then
+    m.mag-=1
+    event:FireServer("fire",cam.CFrame.LookVector,lastPacket)
+   else
+    nextFire=t+.35
+    sound("clickfast.wav",.25,2.2)
+    event:FireServer("fire",cam.CFrame.LookVector,lastPacket)
+   end
   end
   kick*=math.exp(-dt*15)
-  if device then device:animate(cam.CFrame,time,kick,speedBlend,dip) end
+  -- Nachladen: Waffe kippt weg und kommt zurück; Messer: Waffe taucht ab
+  local rl=0
+  if (m.reloading or 0)>0 and reloadEnd>reloadStart then
+   local q=math.clamp((t-reloadStart)/(reloadEnd-reloadStart),0,1)
+   rl=math.sin(math.pi*math.min(1,q*1.15))
+  end
+  local ks=math.clamp(1-math.abs((t-knifeAt)-.22)/.23,0,1)
+  if device then device:animate(cam.CFrame,time,kick,speedBlend,dip,rl,ks) end
+  if knife then
+   local alpha=(t-knifeAt)/.45
+   if alpha>=1 then knife.rig:Destroy() knife=nil else knife:animate(cam.CFrame,alpha) end
+  end
   local fade=math.clamp((t-hitAt-.24)*4,0,1)
   damageText.TextTransparency=fade damageText.TextStrokeTransparency=.37+.63*fade
   for _,o in ticks do o.BackgroundColor3=if t-hitAt<.15 then (if critical then gold else red) else white end
   aim.Rotation=if t-hitAt<.15 then 45 else 0
  end
  local eye=cam.CFrame.Position
- local forward=cam.CFrame.LookVector
- local heading=math.atan2(-forward.X,-forward.Z)
- local rot=CFrame.Angles(0,heading,0)
  local closest=100
  for _,e in enemies do
   e.acc=(e.acc or 0)+dt
@@ -191011,10 +191275,6 @@ Run:BindToRenderStep("Nachtschicht",Enum.RenderPriority.Camera.Value+2,function(
    e:animate(e.acc,eye,t)
    e.acc=0
   end
-  local offset=rot:VectorToObjectSpace(e.pos-eye)
-  local dx,dz=offset.X*1.35,offset.Z*1.35
-  local fac=math.max(1,math.sqrt(dx*dx+dz*dz)/59)
-  e.dot.Position=off(66+dx/fac,66+dz/fac)
  end
  local activeHorde=playing() and data.phase=="fight"
  steps.Volume=if activeHorde then math.clamp((24-closest)/120,0,.15) else 0

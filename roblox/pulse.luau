@@ -2,7 +2,7 @@ math.randomseed(13)
 local fs=require("@lune/fs")
 local r=require("@lune/roblox")
 local luau=require("@lune/luau")
-local d=r.deserializePlace(fs.readFile("Nachtschicht-3-Neubau.rbxl"))
+local d=r.deserializePlace(fs.readFile("Nachtschicht-4.rbxl"))
 local mods={}
 for _,o in d:GetDescendants() do
  if o:IsA("LuaSourceContainer") then

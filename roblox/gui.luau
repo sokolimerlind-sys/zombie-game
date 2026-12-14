@@ -1,7 +1,7 @@
 local fs=require("@lune/fs")
 local r=require("@lune/roblox")
 local luau=require("@lune/luau")
-local d=r.deserializePlace(fs.readFile("Nachtschicht-3-Neubau.rbxl"))
+local d=r.deserializePlace(fs.readFile("Nachtschicht-4.rbxl"))
 local user=r.Instance.new("Player")
 user.Name="Tester"
 local gui=r.Instance.new("PlayerGui")
@@ -33,6 +33,7 @@ env.clk=function() return 100 end
 local mods={}
 for _,o in d.ReplicatedStorage:GetChildren() do if o:IsA("ModuleScript") then mods[o.Name]=luau.load(o.Source,{environment=env})() end end
 env.require=function(n) return mods[n] end
+local P=mods.Plan
 local src=d.StarterPlayer.StarterPlayerScripts.Visite.Source:gsub("overlay.AbsoluteSize","sizeMock()"):gsub("workspace.CurrentCamera","cameramock"):gsub("workspace:GetServerTimeNow%(%)","clk()"):gsub("o.Position.Y","o.CFrame.Position.Y"):gsub("o.Position.X","o.CFrame.Position.X"):gsub("o.Position.Z","o.CFrame.Position.Z")
 local run=luau.load(src,{environment=env})
 local ok,why=pcall(run)
@@ -41,7 +42,7 @@ local t=100
 for _,dims in {{1200,720},{375,720},{320,568},{640,315},{840,360},{428,802}} do
  size=r.Vector2.new(dims[1],dims[2])
  sig.f()
- local m={phase="lobby",wave=0,ends=100,left=0,total=0,credits=250,kills=0,hp=100,max=100,alive=false,heat=0,hot=false,gun=1,owned={true,false,false},level=0,perks={},best=0,living=0,protect=0,demo=true,tokens=0}
+ local m={phase="lobby",wave=0,ends=100,left=0,total=0,credits=250,kills=0,hp=100,max=100,alive=false,mag=12,res=96,cap=12,reloading=0,reloadGun=1,skin="std",skins={std=true,coal=true},boosts={kill=0,cash=0},headshots=0,stabs=0,earned=0,paid=false,gun=1,owned={true,false,false},level=0,perks={},best=0,living=0,protect=0,demo=true,tokens=0}
  local function show()
   ev.OnClientEvent.f("state",m)
   cam(.1)
@@ -59,6 +60,8 @@ for _,dims in {{1200,720},{375,720},{320,568},{640,315},{840,360},{428,802}} do
  t+=1 mov.OnClientEvent.f(b,t) cam(.1)
  for gun=1,7 do
   m.gun=gun m.level=gun m.best=gun*5
+  m.skin=P.skins[gun].id m.mag=P.guns[gun].mag m.cap=P.guns[gun].mag
+  m.reloading=if gun%2==0 then t+1 else 0
   show()
   ev.OnClientEvent.f("beam",1,r.Vector3.zero,r.Vector3.new(10,4,0),gun,gun,{r.Vector3.new(5,3,0)},true,35,true,90)
   cam(.1)
@@ -75,8 +78,19 @@ for _,dims in {{1200,720},{375,720},{320,568},{640,315},{840,360},{428,802}} do
  ev.OnClientEvent.f("reward","Test")
  ev.OnClientEvent.f("hurt")
  ev.OnClientEvent.f("drop",1,r.Vector3.zero,1)
+ ev.OnClientEvent.f("drop",2,r.Vector3.new(4,3,2),2,r.Vector3.new(0,0,1),{blast=true,power=2.5})
+ ev.OnClientEvent.f("drop",3,r.Vector3.new(2,3,6),3,r.Vector3.new(1,0,0),{head=true,power=2.2})
+ for i,d in P.drops do ev.OnClientEvent.f("power",i,d.id,r.Vector3.new(i*3,2.6,0),t+20) end
+ cam(.1)
+ ev.OnClientEvent.f("unpower",1,true,"ammo","Tester")
+ ev.OnClientEvent.f("unpower",2,false)
+ ev.OnClientEvent.f("stab",1,r.Vector3.new(0,3,4))
+ m.boosts={kill=t+10,cash=t+5} show()
  m.alive=false show()
  m.phase="over" m.tokens=2 show()
+ ev.OnClientEvent.f("score",{waves=7,kills=88,headshots=20,stabs=3,earned=4200,deaths=4,paid=false,
+  legit={{name="Tester",waves=7,kills=88,id=1},{name="Ana",waves=5,kills=60,id=2}},bought={}})
+ m.skins={std=true,coal=true,gold=true} m.skin="gold" show()
  ev.OnClientEvent.f("clear")
  print("Screen",size,"OK")
 end

@@ -28,7 +28,10 @@ l.FogEnd=106
 l.ClockTime=1.3
 l.EnvironmentDiffuseScale=.23
 l.EnvironmentSpecularScale=.35
+-- Future: echtzeitige Schatten aller Lampen, Taschenlampe inklusive
+pcall(function() l.Technology=E.Technology.Future end)
 new("BloomEffect",l,"Nachglühen",{Intensity=.26,Size=28,Threshold=1.25})
+new("DepthOfFieldEffect",l,"Tiefe",{FarIntensity=.16,NearIntensity=0,FocusDistance=26,InFocusRadius=34})
 new("ColorCorrectionEffect",l,"Film",{Contrast=.135,Saturation=-.27,TintColor=col("E6F4FF")})
 local map=group(w,"Klinik13")
 local rooms=group(map,"Stationen")
@@ -458,6 +461,8 @@ end
 
 new("SpawnLocation",w,"Ankunft",{Size=V(6,.25,6),CFrame=at(0,.16,15),Anchored=true,CanCollide=false,Transparency=1,Neutral=true,Duration=0})
 w.CurrentCamera=new("Camera",w,"Camera",{CFrame=C.lookAt(V(11,7,19),V(-3,6,-9)),Focus=C.new(0,5,0),FieldOfView=70})
+-- Bis zu vier Spieler; maßgeblich ist die Servergröße in den Spieleinstellungen
+pcall(function() d:GetService("Players").MaxPlayers=P.maxPlayers end)
 local rs=d:GetService("ReplicatedStorage")
 new("RemoteEvent",rs,"Funk")
 new("UnreliableRemoteEvent",rs,"Bewegung")
@@ -472,7 +477,7 @@ for _,name in {"Plan","Wege","Kasse","Dienst","Visite","Infizierte"} do
  end
 end
 local bin=rb.serializePlace(d)
-fs.writeFile("Nachtschicht-3-Neubau.rbxl",bin)
+fs.writeFile("Nachtschicht-4.rbxl",bin)
 local copy=rb.deserializePlace(bin)
 print(#copy:GetDescendants(),#bin,copy.Workspace.CurrentCamera)
-fs.writeFile("Nachtschicht-3-Neubau.rbxlx",rb.serializePlace(copy,true))
+fs.writeFile("Nachtschicht-4.rbxlx",rb.serializePlace(copy,true))

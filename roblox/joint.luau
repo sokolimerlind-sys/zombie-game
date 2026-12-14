@@ -1,7 +1,7 @@
 local fs=require("@lune/fs")
 local r=require("@lune/roblox")
 local luau=require("@lune/luau")
-local d=r.deserializePlace(fs.readFile("Nachtschicht-3-Neubau.rbxl"))
+local d=r.deserializePlace(fs.readFile("Nachtschicht-4.rbxl"))
 local env=table.clone(r)
 env.workspace=d.Workspace
 r.implementMethod("Workspace","BulkMoveTo",function(_,parts,cf) for i,p in parts do p.CFrame=cf[i] end end)
@@ -37,6 +37,36 @@ for kind=1,3 do
   for _,o in rig2:GetDescendants() do if o.ClassName=="BallSocketConstraint" then n+=1 end end
   assert(#cuts>0 and #wounds==#cuts and n==10-#cuts,("cuts %d wounds %d joints %d"):format(#cuts,#wounds,n))
   rig2:Destroy()
+  -- Kopfschuss mit großer Wucht: Kopf platzt, Halsstumpf bleibt
+  local c=I.new(v+40,kind,r.Vector3.new(12,0,9))
+  c:animate(.055,r.Vector3.new(12,4,10))
+  local rig3,wounds3,head=I.collapse(c,r.Vector3.new(0,0,-6),{head=true,power=2.2})
+  assert(head and #wounds3==1 and wounds3[1].name=="Kopf","head burst")
+  for _,o in rig3:GetChildren() do assert(o.Name~="Kopf") end
+  rig3:Destroy()
  end
 end
 print("12 variants with 11 bodies and 10 aligned joints each; blast cuts limbs")
+-- Waffen in Ego-Ansicht und Auslage, mit jedem Skin; Messer
+local P=luau.load(d.ReplicatedStorage.Plan.Source,{environment=env})()
+local cam=r.CFrame.new(0,5,0)
+for gun=1,7 do
+ for _,k in P.skins do
+  local dev=I.device(gun,P.guns[gun].color,3,"FFCC66",2,false,k)
+  dev:animate(cam,1,.5,.3,0,.4,.2)
+  local n=0
+  for _,o in dev.rig:GetChildren() do
+   n+=1
+   assert((o.CFrame.Position-cam.Position).Magnitude<9,"part far away "..gun.." "..o.Name)
+  end
+  assert(n>40,"gun "..gun.." parts "..n)
+  dev.rig:Destroy()
+ end
+ local show=I.device(gun,P.guns[gun].color,0,nil,0,true)
+ show:move({Basis=r.CFrame.new(10,3,0)})
+ show.rig:Destroy()
+end
+local kn=I.knife()
+kn:animate(cam,.3)
+kn.rig:Destroy()
+print("7 guns x "..#P.skins.." skins and knife built")
