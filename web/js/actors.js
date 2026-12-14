@@ -381,6 +381,21 @@ I.device = function (gun, h, level, trim, rank, display) {
 };
 
 
+// Kampfmesser mit Handschuh für den Nahkampf
+I.knife = function () {
+  const B = Smith();
+  B.prism("bare", [[0.0, -0.035], [0.62, -0.03], [0.82, 0.02], [0.7, 0.045], [0.0, 0.045]], 0.022, 0, { bevel: 0.004 });
+  B.prism("steel", [[0.05, 0.02], [0.55, 0.02], [0.68, 0.045], [0.05, 0.045]], 0.026, 0, { bevel: 0.003 });
+  B.prism("steel", [[-0.04, -0.09], [0.02, -0.09], [0.02, 0.1], [-0.04, 0.1]], 0.07, 0, { bevel: 0.01 });
+  B.prism("rubber", [[-0.46, -0.06], [-0.04, -0.05], [-0.04, 0.06], [-0.46, 0.06], [-0.5, 0.0]], 0.08, 0, { bevel: 0.025 });
+  for (let i = 0; i < 4; i++) B.ring("glove", 0.072, 0.036, -0.12 - i * 0.085, 0, 0);
+  B.ball("glove", P3(-0.25, -0.02, -0.07), 0.12, 0.1, 0.24);
+  B.limb("sleeve", P3(-0.3, -0.05, 0), P3(-1.6, -0.35, 0.2), 0.13, 0.2);
+  const obj = new THREE.Group();
+  for (const key in B.parts) obj.add(new THREE.Mesh(mergeGeos(B.parts[key]), gunMat(key)));
+  return obj;
+};
+
 I.bear = function () {
   const b = new KIT.Batch("Flick");
   const g = { batch: b };

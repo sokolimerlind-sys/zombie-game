@@ -16,20 +16,20 @@ P.machines = [
   { id: "vital", name: "Vitalplus", desc: "180 maximale LP", color: "FA677A", price: 900, room: 1, x: -26, z: -16, yaw: 90 },
   { id: "storm", name: "Sturmzelle", desc: "Schnellere Impulse", color: "FFD764", price: 1100, room: 2, x: 86, z: 1, yaw: -90 },
   { id: "sprint", name: "Adrenalin", desc: "Schneller laufen", color: "4DEBDA", price: 800, room: 2, x: 44, z: 26, yaw: 180 },
-  { id: "frost", name: "Kryokern", desc: "Doppelte Kühlung", color: "67CAFF", price: 950, room: 4, x: -26, z: -76, yaw: 90 },
+  { id: "frost", name: "Schnellhand", desc: "Doppelt so schnell nachladen", color: "67CAFF", price: 950, room: 4, x: -26, z: -76, yaw: 90 },
   { id: "heal", name: "Transfusion", desc: "+12 LP pro Abschuss", color: "FF89CC", price: 1650, room: 3, x: 86, z: -60, yaw: -90 },
   { id: "arc", name: "Stromkarabiner", desc: "Springt auf zwei Ziele über", color: "78E6FF", price: 1250, room: 4, x: 0, z: -86, yaw: 0, gun: 2 },
   { id: "nova", name: "Nova-Flinte", desc: "Flächenimpuls", color: "FFB75C", price: 1450, room: 2, x: 76, z: 26, yaw: 180, gun: 3 },
   { id: "forge", name: "Resonator", desc: "Alle Waffen verstärken", color: "D6A0FF", price: 1600, room: 3, x: 60, z: -85, yaw: 0 },
 ];
 P.guns = [
-  { name: "Pistole 13", damage: 40, interval: 0.2, heat: 8, color: "F8BC74" },
-  { name: "Stromkarabiner", damage: 47, interval: 0.26, heat: 10, color: "62CEFF" },
-  { name: "Nova-Flinte", damage: 88, interval: 0.52, heat: 18, color: "FFAE54" },
-  { name: "MP Nebel", damage: 31, interval: 0.087, heat: 4.2, color: "63DBC6" },
-  { name: "Gewehr Rabe", damage: 73, interval: 0.18, heat: 7, color: "FFC091" },
-  { name: "Wächter", damage: 114, interval: 0.29, heat: 10, color: "DEABED" },
-  { name: "Nachtruf", damage: 98, interval: 0.215, heat: 7.8, color: "F16B69" },
+  { name: "Pistole 13", damage: 40, interval: 0.2, heat: 8, color: "F8BC74", mag: 12, reserve: 96, reload: 1.35 },
+  { name: "Stromkarabiner", damage: 47, interval: 0.26, heat: 10, color: "62CEFF", mag: 30, reserve: 180, reload: 2.0 },
+  { name: "Nova-Flinte", damage: 88, interval: 0.52, heat: 18, color: "FFAE54", mag: 6, reserve: 48, reload: 2.5 },
+  { name: "MP Nebel", damage: 31, interval: 0.087, heat: 4.2, color: "63DBC6", mag: 32, reserve: 224, reload: 1.8 },
+  { name: "Gewehr Rabe", damage: 73, interval: 0.18, heat: 7, color: "FFC091", mag: 20, reserve: 160, reload: 2.1 },
+  { name: "Wächter", damage: 114, interval: 0.29, heat: 10, color: "DEABED", mag: 25, reserve: 150, reload: 2.4 },
+  { name: "Nachtruf", damage: 98, interval: 0.215, heat: 7.8, color: "F16B69", mag: 10, reserve: 90, reload: 2.4 },
 ];
 P.boxCost = 750;
 P.boxes = [

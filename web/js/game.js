@@ -239,7 +239,7 @@
   const player = { p: V(0, 0, 9), vel: V(), yaw: Math.PI, pitch: 0, air: 0, vy: 0 };
   let T = 0;
   function reset() {
-    Object.assign(S, { orbs: P.stock, nextOrb: 0, credits: P.startCredits, kills: 0, perks: {}, owned: P.guns.map((_, i) => i === 0), running: false, diving: 0, nextDive: 0, gun: 1, level: 0, hp: 100, max: 100, heat: 0, hot: false, lastHit: 0, lastShot: 0, nextFire: 0, purchase: 0, protect: 0, headshots: 0 });
+    Object.assign(S, { orbs: P.stock, nextOrb: 0, credits: P.startCredits, kills: 0, perks: {}, owned: P.guns.map((_, i) => i === 0), running: false, diving: 0, nextDive: 0, gun: 1, level: 0, hp: 100, max: 100, ammo: P.guns.map((g) => ({ mag: g.mag, res: g.reserve })), boost: { kill: 0, cash: 0, ammo: 0 }, reloading: 0, reloadStart: 0, reloadGun: 0, lastHit: 0, lastShot: 0, nextFire: 0, purchase: 0, protect: 0, headshots: 0 });
   }
   reset();
   function access() {
@@ -326,6 +326,79 @@
     scene.add(m); pools.push(m);
     if (pools.length > 40) { const o = pools.shift(); scene.remove(o); o.material.dispose(); }
   }
+  // --- Power-ups, die Infizierte fallen lassen ---------------------------------
+  const DROPS = [
+    { id: "ammo", name: "Volle Munition", color: "6CFF8A" },
+    { id: "boards", name: "Bretterwerk", color: "FFB84A" },
+    { id: "kill", name: "Todesstoß", color: "FF4A3A" },
+    { id: "double", name: "Doppelsold", color: "FFD24A" },
+    { id: "purge", name: "Säuberung", color: "BFEFFF" },
+  ];
+  function dropIcon(d) {
+    const c = document.createElement("canvas"); c.width = c.height = 256;
+    const g = c.getContext("2d"), col = "#" + d.color;
+    g.translate(128, 128);
+    g.shadowColor = col; g.shadowBlur = 24; g.fillStyle = col; g.strokeStyle = col; g.lineWidth = 12; g.lineCap = "round"; g.lineJoin = "round";
+    g.beginPath(); g.arc(0, 0, 112, 0, 7); g.lineWidth = 6; g.globalAlpha = 0.6; g.stroke(); g.globalAlpha = 1; g.lineWidth = 12;
+    if (d.id === "ammo") {
+      for (const x of [-46, 0, 46]) { g.beginPath(); g.moveTo(x - 15, 60); g.lineTo(x - 15, -20); g.quadraticCurveTo(x - 15, -62, x, -74); g.quadraticCurveTo(x + 15, -62, x + 15, -20); g.lineTo(x + 15, 60); g.closePath(); g.fill(); }
+      g.fillStyle = "#000"; g.globalAlpha = 0.5; g.fillRect(-70, 30, 140, 8); g.globalAlpha = 1;
+    } else if (d.id === "boards") {
+      g.rotate(0.5); g.fillRect(-85, -16, 170, 32); g.rotate(-1); g.fillRect(-85, -16, 170, 32); g.rotate(0.5);
+      g.fillStyle = "#000"; for (const [x, y] of [[-50, -26], [50, -26], [-50, 26], [50, 26]]) { g.beginPath(); g.arc(x, y, 6, 0, 7); g.fill(); }
+    } else if (d.id === "kill") {
+      g.beginPath(); g.ellipse(0, -16, 62, 58, 0, 0, 7); g.fill(); g.fillRect(-36, 20, 72, 42);
+      g.fillStyle = "#000"; g.beginPath(); g.ellipse(-24, -14, 17, 20, 0, 0, 7); g.ellipse(24, -14, 17, 20, 0, 0, 7); g.fill();
+      g.beginPath(); g.moveTo(0, 6); g.lineTo(-9, 24); g.lineTo(9, 24); g.fill();
+      for (let i = -2; i <= 2; i++) g.fillRect(i * 14 - 2, 40, 4, 22);
+    } else if (d.id === "double") {
+      g.font = "800 132px 'Barlow Condensed', Arial, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("2×", 0, 8);
+    } else {
+      for (let i = 0; i < 12; i++) { g.rotate(Math.PI / 6); g.beginPath(); g.moveTo(0, -30); g.lineTo(9, -88); g.lineTo(-9, -88); g.fill(); }
+      g.beginPath(); g.arc(0, 0, 30, 0, 7); g.fill();
+    }
+    const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t;
+  }
+  const drops = [];
+  function spawnDrop(x, z) {
+    const d = DROPS[Math.floor(Math.random() * DROPS.length)];
+    d.tex = d.tex || dropIcon(d);
+    const icon = new THREE.Sprite(new THREE.SpriteMaterial({ map: d.tex, color: new THREE.Color(2.2, 2.2, 2.2), transparent: true, depthWrite: false, fog: false }));
+    icon.scale.setScalar(2.4);
+    const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: KIT.dot, color: KIT.col(d.color).multiplyScalar(0.9), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, fog: false }));
+    halo.scale.setScalar(6);
+    const grp = new THREE.Group(); grp.add(halo, icon); grp.position.set(x, 2.6, z); scene.add(grp);
+    drops.push({ d, grp, icon, halo, t: 0, x, z });
+    G.drops = (G.drops || 0) + 1; G.sinceDrop = 0;
+    SFX.spawnDrop(V(x, 2, z));
+  }
+  function updateDrops(dt) {
+    for (let i = drops.length - 1; i >= 0; i--) {
+      const o = drops[i];
+      o.t += dt;
+      o.grp.position.y = 2.6 + 0.35 * Math.sin(T * 2.4 + i);
+      o.icon.material.rotation = 0.15 * Math.sin(T * 1.7 + i);
+      o.halo.material.opacity = 0.55 + 0.25 * Math.sin(T * 6);
+      o.grp.visible = o.t < 20 || Math.floor(o.t * (o.t > 24 ? 10 : 5)) % 2 === 0;
+      const take = S.alive && Math.hypot(player.p.x - o.x, player.p.z - o.z) < 3.8;
+      if (take) collect(o.d);
+      if (take || o.t > 27) { scene.remove(o.grp); drops.splice(i, 1); }
+    }
+  }
+  function collect(d) {
+    SFX.powerup();
+    note(d.name.toUpperCase(), "#" + d.color, 3);
+    if (d.id === "ammo") { S.ammo.forEach((_, i) => { if (S.owned[i]) refill(i + 1); }); S.orbs = P.limit; S.reloading = 0; }
+    else if (d.id === "boards") { for (const w of W.windows) boards(w, P.planks); S.credits += 200; SFX.board(player.p, true); moneyPop("+200"); }
+    else if (d.id === "kill") S.boost.kill = T + 20;
+    else if (d.id === "double") S.boost.cash = T + 20;
+    else if (d.id === "purge") {
+      boom = 1; boomLight.position.copy(player.p).add(V(0, 8, 0));
+      for (const e of [...infected.values()]) { const off = V(e.x - player.p.x, 0, e.z - player.p.z).normalize(); damage(e, 1e9, off, { blast: Math.random() < 0.5, power: 1.4 }); }
+      S.credits += 400; moneyPop("+400");
+    }
+    update();
+  }
   I.fx = {
     blood: (p, dir, n) => bloodBurst(p, dir, n, true),
     spurt: (p, dir, k) => { for (let i = 0; i < 3; i++) gore.add(p.clone(), V(dir.x * 5 * k + rnd(1.2), dir.y * 5 * k + 1 + Math.random() * 2, dir.z * 5 * k + rnd(1.2)), new THREE.Color(0.2, 0.006, 0.006), 0.7 + Math.random() * 0.5, 0.04 + Math.random() * 0.04, 30); },
@@ -382,9 +455,10 @@
     $("weapon").textContent = g.name;
     $("weapon").style.color = "#" + g.color;
     $("level").textContent = "Stufe " + S.level + (S.owned.filter(Boolean).length > 1 ? "   ·   Q wechseln" : "");
-    $("heat").style.width = S.heat + "%";
-    $("heat").style.background = S.hot ? "#c3271e" : "#" + g.color;
-    $("thermal").textContent = S.hot ? "KÜHLT AB" : "Hitze " + Math.floor(S.heat) + " %";
+    const am = S.ammo[S.gun - 1];
+    $("heat").style.background = am.mag === 0 ? "#c3271e" : "#" + g.color;
+    $("thermal").innerHTML = `<b>${am.mag}</b> / ${am.res}`;
+    $("thermal").classList.toggle("empty", am.mag === 0);
     $("orbs").innerHTML = Array.from({ length: P.limit }, (_, i) => `<b class="${i < S.orbs ? "on" : ""}"></b>`).join("");
   }
 
@@ -404,6 +478,7 @@
     for (const a of actors.values()) a.dispose(); actors.clear(); infected.clear();
     for (const f of fallen) f.dispose(); fallen.length = 0;
     for (const g of I.gibs) scene.remove(g.obj); I.gibs.length = 0;
+    for (const o of drops) scene.remove(o.grp); drops.length = 0;
     G.count = 0; G.remaining = 0; G.total = 0; G.orbs = [];
     G.roll = null; G.nextBoxAt = 0; relocate(1); endDraw();
     resetWindows();
@@ -417,7 +492,7 @@
     update();
   }
   function waveStart() {
-    G.wave++;
+    G.wave++; G.drops = 0;
     const old = G.total;
     [G.total, G.hpBase, G.speedBase] = P.wave(G.wave, 1);
     G.total = Math.max(G.total, old + 3);
@@ -438,7 +513,9 @@
     S.orbs = Math.min(P.limit, S.orbs + 1);
     S.credits += P.bonus(G.wave);
     if (G.wave % 5 === 0) S.level++;
-    S.hp = S.max; S.hot = false; S.heat = 0;
+    S.hp = S.max;
+    // Notration, damit niemand ganz ohne Munition dasteht
+    if (S.ammo.every((a, i) => !S.owned[i] || a.mag + a.res === 0)) { S.ammo[0].res += P.guns[0].mag * 2; note("Notration  /  Pistolenmunition", "#ffcb72", 2.5); }
     note(rank > old ? "Abzeichen  ·  " + P.medals[rank - 1][1] + "  /  +1 Resonanz" : G.wave % 5 === 0 ? "+1 Resonanz  /  +250 CR" : "Welle geschafft  /  +60 CR", "#ffcb72", 3.8);
     update();
   }
@@ -470,10 +547,13 @@
     if (!infected.has(e.id)) return 0;
     e.hp -= amount;
     if (e.hp > 0) return 0;
+    const outside = !!e.window && e.stage < 101;
     release(e);
+    G.sinceDrop = (G.sinceDrop || 0) + 1;
+    if (!outside && G.phase === "fight" && (G.drops || 0) < 4 && (Math.random() < 0.035 || G.sinceDrop > 34)) spawnDrop(e.x, e.z);
     infected.delete(e.id); G.count--;
     S.kills++;
-    const cash = P.rewards[e.kind - 1];
+    const cash = P.rewards[e.kind - 1] * (T < S.boost.cash ? 2 : 1);
     S.credits += cash;
     if (S.perks.heal && S.alive) S.hp = Math.min(S.max, S.hp + 12);
     const a = actors.get(e.id);
@@ -624,21 +704,56 @@
     if (top < normal) return [top, true];
     return [normal, false];
   }
+  // Nahkampf: kurzer Stich in einem Kegel vor dem Spieler
+  function stab() {
+    if (!active() || T - knifeAt < 0.6) return;
+    knifeAt = T; S.reloading = 0;
+    SFX.dive();
+    setTimeout(() => {
+      const fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion); fwd.y = 0; fwd.normalize();
+      let best = null, bd = 6.2;
+      for (const e of infected.values()) {
+        if (e.window && e.stage < 101) continue;
+        const off = V(e.x - player.p.x, 0, e.z - player.p.z), d = off.length();
+        if (d < bd && off.normalize().dot(fwd) > 0.55) { best = e; bd = d; }
+      }
+      if (!best) return;
+      const dmg = Math.floor(150 * P.power(S.level)) * (S.boost && T < S.boost.kill ? 100 : 1);
+      const c = center(best);
+      bloodBurst(c, fwd, 22, true);
+      SFX.hit(false); hitAt = T; critical = false;
+      S.credits += 10;
+      damage(best, dmg, fwd, { power: 1.2 });
+      update();
+    }, 140);
+  }
+  function refill(gun) { const g = P.guns[gun - 1]; S.ammo[gun - 1].mag = g.mag; S.ammo[gun - 1].res = g.reserve; }
+  function reload() {
+    if (!active() || S.reloading) return;
+    const am = S.ammo[S.gun - 1], cap = P.guns[S.gun - 1].mag;
+    if (am.mag >= cap || am.res <= 0) return;
+    S.reloadGun = S.gun; S.reloadStart = T;
+    S.reloading = T + P.guns[S.gun - 1].reload * (S.perks.frost ? 0.5 : 1);
+    SFX.reload(S.gun, 0); update();
+  }
   function emit(dir) {
-    if (!active() || S.hot) return;
+    if (!active() || S.reloading) return;
+    const am = S.ammo[S.gun - 1];
+    if (am.mag <= 0) { if (T >= S.nextFire) { SFX.empty(); S.nextFire = T + 0.3; reload(); } return; }
     if (T < S.nextFire) return;
     const gun = P.guns[S.gun - 1];
     const interval = gun.interval * (S.perks.storm ? 0.74 : 1);
     S.nextFire = Math.max(T - 0.025, S.nextFire) + interval;
     S.lastShot = T;
-    S.heat = Math.min(100, S.heat + gun.heat);
-    if (S.heat >= 100) S.hot = true;
+    if (!(S.boost && T < S.boost.ammo)) am.mag--;
+    if (am.mag === 0) setTimeout(reload, 250);
+    update();
     const origin = camera.position.clone();
     const wall = raycast(origin, dir.clone().multiplyScalar(140));
     let dist = wall ?? 140, targetE = null, critical_ = false;
     for (const e of infected.values()) { const [entry, head] = zone(e, origin, dir); if (entry < dist) { dist = entry; targetE = e; critical_ = head; } }
     const endPoint = origin.clone().addScaledVector(dir, dist);
-    const dmg = Math.floor(gun.damage * P.power(S.level));
+    const dmg = Math.floor(gun.damage * P.power(S.level)) * (T < S.boost.kill ? 1000 : 1);
     const direct = Math.floor(dmg * (critical_ ? P.headMultiplier : 1));
     let cash = 0;
     const jumps = [];
@@ -839,8 +954,8 @@
       const c = t.m.cfg;
       if (!permitted(t.m.pos, 9)) return;
       let info = c.name;
-      if (c.gun) { if (!S.owned[c.gun - 1] && !spend(c.price)) return; S.owned[c.gun - 1] = true; S.gun = c.gun; }
-      else if (c.id === "forge") { if (!spend(P.price(S.level))) return; S.level++; info = "Resonanz " + S.level + "  ·  Alle Waffen verstärkt"; }
+      if (c.gun) { if (!S.owned[c.gun - 1] && !spend(c.price)) return; S.owned[c.gun - 1] = true; S.gun = c.gun; refill(c.gun); }
+      else if (c.id === "forge") { if (!spend(P.price(S.level))) return; S.level++; S.ammo.forEach((_, i) => refill(i + 1)); info = "Resonanz " + S.level + "  ·  Alle Waffen verstärkt und aufgefüllt"; }
       else {
         if (S.perks[c.id]) { note(c.name + " ist schon aktiv", "#c8ded6", 1.4); return; }
         if (!spend(c.price)) return;
@@ -861,7 +976,7 @@
       endDraw();
       reveal = { index: b.id, result, start: T, payout };
       SFX.box();
-      if (result !== 0) { S.owned[result - 1] = true; S.gun = result; }
+      if (result !== 0) { S.owned[result - 1] = true; S.gun = result; refill(result); }
     }
     update();
   }
@@ -901,6 +1016,8 @@
     else if (e.code === "KeyC" || e.code === "ControlLeft") { e.preventDefault(); dive(); }
     else if (e.code === "KeyF") lightOn = !lightOn;
     else if (e.code === "KeyG") castOrb();
+    else if (e.code === "KeyR") reload();
+    else if (e.code === "KeyV") stab();
     else if (e.code === "KeyQ") { for (let i = 1; i <= P.guns.length; i++) { const k = (S.gun + i - 1) % P.guns.length + 1; if (S.owned[k - 1]) { S.gun = k; break; } } update(); }
     else if (/^Digit[1-7]$/.test(e.code)) { const g = +e.code.slice(5); if (S.owned[g - 1]) { S.gun = g; update(); } }
   });
@@ -1001,7 +1118,8 @@
   access(); resetWindows(); relocate(1); update();
   $("loading").classList.add("done");
   if (touchOnly) $("mobile").classList.add("on");
-  let device = null, devKey = "";
+  let device = null, devKey = "", knifeAt = -10, boostHTML = "";
+  const knife = I.knife(); knife.visible = false; camera.add(knife);
   let last = performance.now();
   let groanAt = 0, heartAt = 0;
   const torchAim = new THREE.Quaternion();
@@ -1026,7 +1144,13 @@
       const moving = move(dt);
       speedBlend += ((S.running && moving ? 1 : 0) - speedBlend) * (1 - Math.exp(-dt * 9));
       // Server-Takt
-      if (!S.hot && T - S.lastShot > 0.29 || S.hot) { S.heat = Math.max(0, S.heat - dt * (S.perks.frost ? 90 : 45)); if (S.heat <= 0) S.hot = false; }
+      if (S.reloading) {
+        if (S.gun !== S.reloadGun) S.reloading = 0;
+        else if (T >= S.reloading) {
+          const am = S.ammo[S.gun - 1], take = Math.min(P.guns[S.gun - 1].mag - am.mag, am.res);
+          am.mag += take; am.res -= take; S.reloading = 0; SFX.reload(S.gun, 1); update();
+        }
+      }
       if (T - S.lastHit > 5) S.hp = Math.min(S.max, S.hp + dt * 9);
       pulse();
       if (G.roll) finishBox();
@@ -1039,7 +1163,7 @@
           think(Math.min(dt, 0.095));
         }
       }
-      if (held && !S.hot && T - diveStart > 0.68) emit(new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion));
+      if (held && !S.reloading && T - diveStart > 0.68) emit(new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion));
       // E halten
       const tgt = findTarget();
       if (!tgt || !holdTarget || tgt.kind !== holdTarget.kind || (tgt.w || tgt.g || tgt.m || tgt.b) !== (holdTarget.w || holdTarget.g || holdTarget.m || holdTarget.b)) holdT = 0;
@@ -1069,6 +1193,7 @@
     }
     for (let i = fallen.length - 1; i >= 0; i--) if (fallen[i].fall(dt)) { fallen[i].dispose(); fallen.splice(i, 1); }
     I.updateGibs(scene, dt);
+    if (play) updateDrops(dt);
     $("boss").classList.toggle("on", !!boss);
     if (boss) $("bossBar").style.width = 100 * boss.hp / boss.max + "%";
     SFX.tension(play && G.phase === "fight" ? clamp((25 - closest) / 20, 0, 1) : 0);
@@ -1131,8 +1256,17 @@
       const pistol = S.gun === 1, pace = speedBlend, low_ = clamp(Math.min((T - diveStart) / 0.16, (0.68 - T + diveStart) / 0.3), 0, 1);
       const bob = Math.sin(bobT * 1.0) * 0.043 * (0.4 + pace);
       const x = pistol ? 0.535 : 0.72, y = pistol ? -0.445 : -0.644, z = pistol ? -1.27 : -1.82;
-      device.position.set(x + bob, y + 0.012 * Math.sin(3 * T) - pace * 0.18 - low_ * 0.84 - Math.abs(Math.cos(bobT)) * 0.02, z + kick * 0.145);
-      device.rotation.set(kick * 0.118 - 0.21 * pace, 0.12 + 0.38 * pace, -0.16 * pace + 0.01 * Math.sin(T * 2), "XYZ");
+      const rl = S.reloading ? Math.sin(Math.PI * clamp((T - S.reloadStart) / (S.reloading - S.reloadStart), 0, 1)) : 0;
+      const kn = clamp((T - knifeAt) / 0.42, 0, 1), ks = kn < 1 ? Math.sin(Math.PI * kn) : 0;
+      device.position.set(x + bob + 0.15 * ks, y + 0.012 * Math.sin(3 * T) - pace * 0.18 - low_ * 0.84 - Math.abs(Math.cos(bobT)) * 0.02 - rl * 0.32 - ks * 0.55, z + kick * 0.145);
+      device.rotation.set(kick * 0.118 - 0.21 * pace + rl * 0.55, 0.12 + 0.38 * pace, -0.16 * pace + 0.01 * Math.sin(T * 2) + rl * 0.75, "XYZ");
+      // Messerstich von rechts nach links quer durchs Bild
+      knife.visible = kn < 1;
+      if (kn < 1) {
+        const e = kn < 0.3 ? kn / 0.3 : 1 - (kn - 0.3) / 0.7 * 0.3;
+        knife.position.set(0.9 - 1.4 * e, -0.55 + 0.2 * Math.sin(Math.PI * e), -1.5 + 0.2 * e);
+        knife.rotation.set(-0.1, 0.9 - 1.3 * e, 0.6 - 0.9 * e, "YXZ");
+      }
       device.visible = true;
     } else if (device) device.visible = false;
     muzzleT *= Math.exp(-dt * 30);
@@ -1178,11 +1312,17 @@
       else if (G.phase === "pause" && G.wave === 1) hint = "Bretter sind kostenlos   /   G Impulsgranate";
       else if (G.phase === "pause" && G.wave === 2) hint = "Schleuse 600 CR   /   Kiste 750 CR";
       else if (G.phase === "pause") hint = "Resonator im OP   ·   " + P.price(S.level) + " CR";
-      else if (S.hot) hint = "Kühlung aktiv";
+      else if (S.reloading) hint = "Nachladen …";
+      else if (S.ammo[S.gun - 1].mag === 0 && S.ammo[S.gun - 1].res === 0) hint = "Keine Munition   ·   Q Waffe wechseln";
+      else if (S.ammo[S.gun - 1].mag <= P.guns[S.gun - 1].mag * 0.25) hint = "R   Nachladen";
       $("hint").textContent = hint; $("hint").classList.toggle("on", !!hint && !holdTarget);
-      $("heat").style.width = S.heat + "%";
+      $("heat").style.width = (S.reloading ? 100 * clamp((T - S.reloadStart) / (S.reloading - S.reloadStart), 0, 1) : 100 * S.ammo[S.gun - 1].mag / P.guns[S.gun - 1].mag) + "%";
       $("hpBar").style.width = (100 * S.hp / S.max) + "%";
       $("hpText").textContent = Math.ceil(S.hp) + " / " + S.max;
+      let bh = "";
+      if (T < S.boost.kill) bh += `<span style="--c:#FF4A3A">TODESSTOSS ${Math.ceil(S.boost.kill - T)}</span>`;
+      if (T < S.boost.cash) bh += `<span style="--c:#FFD24A">DOPPELSOLD ${Math.ceil(S.boost.cash - T)}</span>`;
+      if (bh !== boostHTML) { $("boosts").innerHTML = bh; boostHTML = bh; }
     }
     if (T > noteTimer) $("note").classList.remove("on");
     if (T > dmgTimer) $("dmg").classList.remove("on");
@@ -1202,5 +1342,5 @@
     grade.uniforms.res.value.set(innerWidth, innerHeight);
   });
   requestAnimationFrame(frame);
-  window.__game = { sim: (sec) => { let n = performance.now(); for (let i = 0; i < sec / 0.05; i++) { n += 50; tick(0.05, n); } }, look: (x, z, yaw, pitch) => { player.p.set(x, 0, z); player.yaw = yaw; player.pitch = pitch || 0; }, fire: (on) => { held = on; }, G, S, player, W, camera, scene, renderer, start, T: () => T, infected, emit, castOrb, trigger: () => holdTarget && trigger(holdTarget) };
+  window.__game = { sim: (sec) => { let n = performance.now(); for (let i = 0; i < sec / 0.05; i++) { n += 50; tick(0.05, n); } }, look: (x, z, yaw, pitch) => { player.p.set(x, 0, z); player.yaw = yaw; player.pitch = pitch || 0; }, fire: (on) => { held = on; }, G, S, player, W, camera, scene, renderer, start, T: () => T, infected, emit, castOrb, stab, spawnDrop, reload, trigger: () => holdTarget && trigger(holdTarget) };
 })();
