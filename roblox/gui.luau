@@ -44,7 +44,7 @@ local t=100
 for _,dims in {{1200,720},{375,720},{320,568},{640,315},{840,360},{428,802}} do
  size=r.Vector2.new(dims[1],dims[2])
  sig.f()
- local m={phase="lobby",wave=0,ends=100,left=0,total=0,credits=250,kills=0,hp=100,max=100,alive=false,mag=12,res=96,cap=12,reloading=0,reloadGun=1,skin="std",skins={std=true,coal=true},boosts={kill=0,cash=0},headshots=0,stabs=0,earned=0,paid=false,gun=1,owned={true,false,false},level=0,perks={},best=0,living=0,protect=0,demo=true,tokens=0}
+ local m={phase="lobby",wave=0,ends=100,left=0,total=0,credits=250,kills=0,hp=100,max=100,alive=false,mag=12,res=96,cap=12,reloading=0,reloadGun=1,skin="std",skins={std=true},boosts={kill=0,cash=0},headshots=0,stabs=0,earned=0,paid=false,gun=1,owned={true,false,false},level=0,perks={},best=0,living=0,protect=0,demo=true,tokens=0}
  local function show()
   ev.OnClientEvent.f("state",m)
   cam(.1)

@@ -25,7 +25,7 @@ NEU IN VERSION 4
   • Messer wie in CoD (V).
   • Power-ups: Volle Munition, Bretterwerk, Todesstoß, Doppelsold, Säuberung.
   • Realistischere Waffenmodelle aus Zylindern und Rundungen, mit Händen.
-  • Waffenskins: freispielbar oder per Game Pass für Robux.
+  • Waffenskins für Robux (Game Pass).
   • Schichtbericht nach dem Tod mit zwei Bestenlisten:
     „Legit“ und „Mit Käufen“ (Läufe mit gekaufter Wiederbelebung).
   • Future-Beleuchtung: jede Deckenlampe und die Taschenlampe werfen echte
@@ -84,14 +84,18 @@ verschwindet sie, kurz vorher blinkt sie.
 
 WAFFENSKINS
 
-Im Menü auf „Waffenskins“ klicken.
-  Werkszustand, Kohle      sofort
-  Rost                     ab Welle 5
-  Knochen                  ab 100 Kills insgesamt
-  Blutlack                 99 Robux
-  Waldtarn, Nachtraster    149 Robux
-  Gold                     299 Robux
-Im Studio sind die Robux-Skins kostenlos testbar. Skins sind reine Optik.
+Im Menü auf „Waffenskins“ klicken. Skins kosten Robux (Game Pass) und
+gelten dauerhaft für alle Waffen. Gratis ist nur der Werkszustand.
+  Werkszustand        gratis
+  Kohle                49 Robux
+  Rost                 79 Robux
+  Knochen              99 Robux
+  Blutlack            129 Robux
+  Waldtarn            149 Robux
+  Nachtraster         149 Robux
+  Gold                299 Robux
+Im Studio werden die Käufe nur simuliert (0 Robux). Skins sind reine Optik
+und geben keinen Spielvorteil.
 
 SCHICHTBERICHT UND BESTENLISTEN
 
@@ -133,12 +137,14 @@ VERÖFFENTLICHEN (einmalig auf roblox.com)
 4. Wiederbelebung (Entwicklerprodukt): Monetization → Developer Products →
    ein Produkt mit genau dem Namen „Klinik 13 - Wiederbelebung“ anlegen.
    Bild: Wiederbelebung.png. Preis z. B. 15 Robux.
-5. Skins (Game Pässe): Monetization → Passes → je einen Pass für Blutlack,
-   Waldtarn, Nachtraster und Gold anlegen und den Preis setzen. Die Pass-ID
-   (Zahl aus der Adresse) in ReplicatedStorage → Plan bei P.skins unter
+5. Skins (Game Pässe): Monetization → Passes → für jeden der 7 Skins
+   (Kohle, Rost, Knochen, Blutlack, Waldtarn, Nachtraster, Gold) einen Pass
+   anlegen, „Item for Sale“ einschalten und den Preis setzen. Die Pass-ID
+   (die Zahl in der Adresse) in ReplicatedStorage → Plan bei P.skins unter
    pass=0 eintragen, z. B. {id="gold", … ,pass=123456789,robux=299,…}.
-   Danach neu veröffentlichen. Ohne Pass-ID zeigt das Spiel „noch nicht
-   eingerichtet“, alles andere läuft weiter.
+   Wenn du einen anderen Preis nimmst, auch robux=… anpassen, damit das Menü
+   den richtigen Preis zeigt. Danach neu veröffentlichen. Ohne Pass-ID zeigt
+   das Spiel „noch nicht eingerichtet“, alles andere läuft weiter.
 6. Fragebogen zur Altersfreigabe ausfüllen: Das Spiel enthält jetzt Blut
    und abgetrennte Körperteile. Bei „Violence“/„Blood“ ehrlich angeben,
    sonst kann Roblox das Spiel sperren.

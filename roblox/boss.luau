@@ -334,10 +334,13 @@ local function run(demo)
   assert(stabbed,"knife")
   p.root.Position=V(0,3.8,9)
   -- Skins
-  assert(current[p].skins.rust and not current[p].skins.gold)
-  act("skin","rust") tick(3) assert(current[p].skin=="rust")
+  -- Alle Skins außer dem Werkszustand kosten Robux, auch nach Welle 8 und 100+ Kills
+  assert(current[p].skins.std and not current[p].skins.rust and not current[p].skins.bone and not current[p].skins.gold)
+  act("skin","rust") tick(3) assert(current[p].skin=="std")
+  act("skinbuy","rust") tick(3) assert(current[p].skin=="rust" and current[p].skins.rust)
   act("skin","gold") tick(3) assert(current[p].skin=="rust")
   act("skinbuy","gold") tick(3) assert(current[p].skin=="gold" and current[p].skins.gold)
+  act("skin","std") tick(3) assert(current[p].skin=="std")
   -- Bestenliste beim Tod
   p.hum.Died.f()
   tick(3)

@@ -189812,14 +189812,14 @@ P.dropLimit=4
 P.boostTime=20
 -- Messer
 P.knife={damage=150,range=6.2,cooldown=.6}
--- Waffenskins. Mit pass>0 sind sie per Game Pass für Robux erhältlich,
--- sonst werden sie durch Spielen freigeschaltet. Die Pass-IDs auf roblox.com anlegen und hier eintragen.
+-- Waffenskins kosten Robux (Game Pass). Nur der Werkszustand ist gratis.
+-- Die Pass-IDs auf roblox.com anlegen und hier bei pass eintragen (statt 0).
 P.skins={
  {id="std",name="Werkszustand"},
- {id="coal",name="Kohle",metal="0E0F10",poly="0B0B0C",steel="161718",mat="SmoothPlastic"},
- {id="rust",name="Rost",need={waves=5},metal="5A3220",poly="3A2418",steel="6A3A22",mat="CorrodedMetal"},
- {id="bone",name="Knochen",need={kills=100},metal="B8AD94",poly="9C9078",steel="8A8070",mat="SmoothPlastic"},
- {id="blood",name="Blutlack",pass=0,robux=99,metal="5A0808",poly="2A0404",steel="3A0606",mat="Glass"},
+ {id="coal",name="Kohle",pass=0,robux=49,metal="0E0F10",poly="0B0B0C",steel="161718",mat="SmoothPlastic"},
+ {id="rust",name="Rost",pass=0,robux=79,metal="5A3220",poly="3A2418",steel="6A3A22",mat="CorrodedMetal"},
+ {id="bone",name="Knochen",pass=0,robux=99,metal="B8AD94",poly="9C9078",steel="8A8070",mat="SmoothPlastic"},
+ {id="blood",name="Blutlack",pass=0,robux=129,metal="5A0808",poly="2A0404",steel="3A0606",mat="Glass"},
  {id="wood",name="Waldtarn",pass=0,robux=149,metal="3C4A2C",poly="59603C",steel="2A2A1E",mat="Fabric"},
  {id="digi",name="Nachtraster",pass=0,robux=149,metal="2E3A4C",poly="1E2632",steel="141A22",mat="DiamondPlate"},
  {id="gold",name="Gold",pass=0,robux=299,metal="C89A3A",poly="1A1612",steel="D8AA48",mat="Foil"},
